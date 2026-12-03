@@ -19,6 +19,7 @@ public class CreateElectroEnergetics implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        LOGGER.info("Ported by Nikki (https://mitsuki.cc)... and Claude code ;3");
         // ElectricStatsTooltipModifier подключается в GameEvents.registerClient (ItemTooltipCallback).
         // Порядок важен: сначала блоки (вместе с BlockItem), потом предметы, BlockEntity и всё, что на них ссылается.
         CEERegistries.init();

@@ -20,10 +20,9 @@ public abstract class BlockStateBaseMixin {
     @Shadow
     protected abstract BlockState asState();
 
-    @Inject(method = "onRemove", at = @At("TAIL"), remap = false)
-    public void onRemove(Level l, BlockPos pos, BlockState newState, boolean movedByPiston, CallbackInfo ci) {
-        if (!(l instanceof ServerLevel level))
-            return;
+    @Inject(method = "affectNeighborsAfterRemoval", at = @At("TAIL"), remap = false)
+    public void onRemove(ServerLevel level, BlockPos pos, boolean movedByPiston, CallbackInfo ci) {
+        BlockState newState = level.getBlockState(pos);
 
         DevicesSavedData sd = DevicesSavedData.load(level);
         BlockState oldState = asState();
