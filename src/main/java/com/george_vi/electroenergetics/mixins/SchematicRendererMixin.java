@@ -53,7 +53,7 @@ public class SchematicRendererMixin {
 
     @Shadow
     @Final
-    protected SchematicLevel schematic;
+    protected com.zurrtum.create.client.catnip.levelWrappers.SchematicRenderLevel schematic;
 
     @Inject(method = "render", at=@At("TAIL"), remap = false)
     public void createElectroEnergetics$render(Minecraft mc, PoseStack ms, SubmitNodeCollector buffers, SchematicTransformation transformation, CameraRenderState camera, CallbackInfo ci) {

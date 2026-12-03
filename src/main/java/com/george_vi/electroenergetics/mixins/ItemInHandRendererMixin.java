@@ -20,7 +20,7 @@ public class ItemInHandRendererMixin {
 
     @Inject(method = "renderItem", at=@At("HEAD"), remap = false, cancellable = true)
     public void electroEnergetics$renderItem(LivingEntity entity, ItemStack itemStack,
-                                             ItemDisplayContext displayContext, boolean leftHand, PoseStack poseStack,
+                                             ItemDisplayContext displayContext, PoseStack poseStack,
                                              SubmitNodeCollector queue, int seed, CallbackInfo ci) {
 
         if (entity instanceof Player player)

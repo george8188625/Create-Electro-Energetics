@@ -44,11 +44,11 @@ public class LinemansStickRenderer {
     protected static final PartialModel BASE = PartialModel.of(CreateElectroEnergetics.rl("item/linemans_stick"));
     protected static final PartialModel TELESCOPE = PartialModel.of(CreateElectroEnergetics.rl("item/linemans_stick_telescope"));
 
-    public static void setupAnimAfter(AbstractClientPlayer player, HumanoidModel<?> humanoidModel) {
-        ItemStack stackInHand = player.getMainHandItem();
+    public static void setupAnimAfter(net.minecraft.client.renderer.entity.state.HumanoidRenderState state, HumanoidModel<?> humanoidModel) {
+        ItemStack stackInHand = state.getMainHandItemStack();
         if (stackInHand.getItem() != CEEItems.LINEMANS_STICK.get())
             return;
-        HumanoidArm mainArm = player.getMainArm();
+        HumanoidArm mainArm = state.mainArm;
         ModelPart armModel = mainArm == HumanoidArm.RIGHT ? humanoidModel.rightArm : humanoidModel.leftArm;
 
         armModel.resetPose();
