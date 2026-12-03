@@ -1,0 +1,31 @@
+
+    @Override
+    public void renderInContraption(MovementContext context, VirtualRenderWorld renderWorld, ContraptionMatrices matrices, MultiBufferSource buffer) {
+        double distanceY = Mth.lerp(AnimationTickHolder.getPartialTicks(), context.data.getDoubleOr("PrevDistanceY", 0.0), context.data.getDoubleOr("DistanceY", 0.0));
+
+        PoseStack ms = matrices.getViewProjection();
+        BlockState state = context.state;
+        int light = LevelRenderer.getLightColor(renderWorld, context.localPos);
+
+        float yRot = state.getValue(FACING).toYRot();
+        if (state.getValue(FACING).getAxis() == Direction.Axis.X)
+            yRot += 180;
+
+        CachedBuffers.partial(CEEPartialModels.RAIL_CONTACT_SHOE_CONTACT, state)
+                .transform(matrices.getModel())
+                .center().rotateYDegrees(yRot).uncenter()
+                .translate(0.5f, -distanceY, 0.5f)
+                .light(light)
+                .useLevelLight(context.world, matrices.getWorld())
+                .renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+
+        CachedBuffers.partial(CEEPartialModels.RAIL_CONTACT_SHOE_HINGES, state)
+                .transform(matrices.getModel())
+                .center().rotateYDegrees(yRot).uncenter()
+                .translate(0.5f, -distanceY, 0.5f)
+                .rotateX((float) -Mth.atan2(-distanceY - 0.25f, 0.5f) + Mth.PI)
+                .scaleZ(1.5f)
+                .light(light)
+                .useLevelLight(context.world, matrices.getWorld())
+                .renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+    }
