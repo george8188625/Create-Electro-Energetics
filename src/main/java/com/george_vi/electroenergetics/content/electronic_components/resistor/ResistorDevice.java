@@ -50,7 +50,7 @@ public class ResistorDevice extends SimpleElectricalDevice {
     public void update() {
         super.update();
 
-        oilLogged = level.getFluidState(pos).is(CEEFluids.TRANSFORMER_OIL.get().getSource());
+        oilLogged = level.getFluidState(pos).is(CEEFluids.TRANSFORMER_OIL.still);
     }
 
     @Override

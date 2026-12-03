@@ -5,7 +5,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.client.AllPartialModels;
-import com.zurrtum.create.client.content.kinetics.base.KineticBlockEntityRenderer;
+import com.george_vi.electroenergetics.client.render.CEEKineticRenderer;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -13,18 +13,16 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class PotentiometerRenderer extends KineticBlockEntityRenderer<PotentiometerBlockEntity> {
+public class PotentiometerRenderer extends CEEKineticRenderer<PotentiometerBlockEntity> {
 
     public PotentiometerRenderer(BlockEntityRendererProvider.Context context) {
         super(context);
     }
 
     @Override
-    protected void renderSafe(PotentiometerBlockEntity be, float partialTicks, PoseStack ms, SubmitNodeCollector queue, int light, int overlay) {
+    protected void renderExtra(PotentiometerBlockEntity be, float partialTicks, PoseStack ms, SubmitNodeCollector queue, int light, int overlay) {
 
         BlockState state = getRenderedBlockState(be);
-        RenderType type = getRenderType(be, state);
-        renderRotatingBuffer(be, getRotatedModel(be, state), ms, queue.getBuffer(type), light);
 
         int rot = 0;
 
@@ -48,7 +46,7 @@ public class PotentiometerRenderer extends KineticBlockEntityRenderer<Potentiome
     }
 
     @Override
-    protected SuperByteBuffer getRotatedModel(PotentiometerBlockEntity be, BlockState state) {
-        return CachedBuffers.partialFacing(CEEPartialModels.POTENTIOMETER_SHAFT, state, Direction.WEST);
+    protected SuperByteBuffer getRotatedModel(PotentiometerBlockEntity be, State<PotentiometerBlockEntity> state) {
+        return CachedBuffers.partialFacing(CEEPartialModels.POTENTIOMETER_SHAFT, state.blockState, Direction.WEST);
     }
 }

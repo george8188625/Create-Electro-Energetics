@@ -5,7 +5,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.client.content.kinetics.base.KineticBlockEntityRenderer;
-import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
+import com.george_vi.electroenergetics.client.render.CEEBlockEntityRenderer;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import com.zurrtum.create.catnip.theme.Color;
@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class RedstonePotentiometerRenderer extends SafeBlockEntityRenderer<RedstonePotentiometerBlockEntity> {
+public class RedstonePotentiometerRenderer extends CEEBlockEntityRenderer<RedstonePotentiometerBlockEntity> {
 
     public RedstonePotentiometerRenderer(BlockEntityRendererProvider.Context context) {
     }

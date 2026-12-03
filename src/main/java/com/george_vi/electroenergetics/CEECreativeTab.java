@@ -2,7 +2,6 @@ package com.george_vi.electroenergetics;
 
 import net.fabricmc.loader.api.FabricLoader;
 
-import com.george_vi.electroenergetics.compat.strut_your_stuff.StrutYourStuffRegistryEntries;
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.content.electric_motor.ElectricMotorBlock;
 import com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlock;
@@ -15,20 +14,20 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
-import net.neoforged.fml.loading.FMLLoader;
-import com.george_vi.electroenergetics.foundation.registry.DeferredHolder;
-import com.george_vi.electroenergetics.foundation.registry.DeferredRegister;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.ItemStack;
 
 @SuppressWarnings("unused")
 public class CEECreativeTab {
-    private static final DeferredRegister<CreativeModeTab> REGISTER =
-            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CreateElectroEnergetics.ID);
+    public static final ResourceKey<CreativeModeTab> CREATIVE_TAB =
+            ResourceKey.create(Registries.CREATIVE_MODE_TAB, CreateElectroEnergetics.rl("base"));
 
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CREATIVE_TAB = REGISTER.register("base",
-            () -> CreativeModeTab.builder()
+    private static CreativeModeTab build() {
+        return CreativeModeTab.builder(null, -1)
                     .title(Component.translatable("itemGroup.electroenergetics"))
-                    .withTabsBefore(AllCreativeModeTabs.PALETTES_CREATIVE_TAB.getId())
-                    .icon(CEEBlocks.CONNECTOR::asStack)
+                    .withTabsBefore(AllCreativeModeTabs.PALETTES_GROUP)
+                    .icon(() -> new ItemStack(CEEBlocks.CONNECTOR.get()))
                     .displayItems(((parameters, output) -> {
                         output.accept(CEEBlocks.CONNECTOR.asStack());
                         output.accept(CEEBlocks.DOUBLE_CONNECTOR.asStack());
@@ -81,8 +80,8 @@ public class CEECreativeTab {
                         output.accept(CEEBlocks.TRANSFORMER.asStack());
                         output.accept(CEEBlocks.VOLTAGE_REGULATOR.asStack());
                         output.accept(CEEBlocks.CURRENT_TRANSFORMER.asStack());
-                        output.accept(CEEFluids.TRANSFORMER_OIL.getBucket().orElseThrow());
-                        output.accept(CEEFluids.PLANT_OIL.getBucket().orElseThrow());
+                        output.accept(CEEFluids.TRANSFORMER_OIL.bucket);
+                        output.accept(CEEFluids.PLANT_OIL.bucket);
                         for (BlockEntry<ElectricMotorBlock> e : CEEBlocks.ELECTRIC_MOTORS)
                             output.accept(e.asStack(), e == CEEBlocks.ELECTRIC_MOTORS[DyeColor.RED.ordinal()] ?
                                     CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS :
@@ -99,8 +98,6 @@ public class CEECreativeTab {
                         output.accept(CEEBlocks.CONVERTER.asStack());
                         output.accept(CEEBlocks.RESISTIVE_HEATER.asStack());
                         output.accept(CEEBlocks.CONCRETE_POLE.asStack());
-                        if (FabricLoader.getInstance().isModLoaded("struts"))
-                            StrutYourStuffRegistryEntries.fillCreativeTab(output);
                         output.accept(CEEBlocks.INSULATOR.asStack());
                         output.accept(CEEBlocks.POLE_MOUNT.asStack());
                         output.accept(CEEBlocks.CATENARY_HOLDER.asStack());
@@ -131,7 +128,8 @@ public class CEECreativeTab {
                         output.accept(CEEItems.GLASS_INSULATOR_SEGMENT.asStack());
                         output.accept(CEEItems.HANGING_GLASS_INSULATION.asStack());
                     }))
-                    .build());
+                    .build();
+    }
 
     private static boolean shouldAddElectrum() {
         for (Holder<Item> ignored : BuiltInRegistries.ITEM.getTagOrEmpty(CEETags.ELECTRUM_NUGGET))
@@ -140,7 +138,7 @@ public class CEECreativeTab {
     }
 
     public static void register() {
-        REGISTER.register();
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, CREATIVE_TAB, build());
     }
 
 }

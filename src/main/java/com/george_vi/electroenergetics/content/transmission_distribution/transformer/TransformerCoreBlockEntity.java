@@ -110,9 +110,9 @@ public class TransformerCoreBlockEntity extends SmartBlockEntity implements IHav
             dissipationFactor += 1d / Math.sqrt(pos.getCenter().distanceTo(worldPosition.getCenter().relative(facing, 0.5)));
         }
 
-        if (!level.getFluidState(worldPosition).is(CEEFluids.TRANSFORMER_OIL.get().getSource()))
+        if (!level.getFluidState(worldPosition).is(CEEFluids.TRANSFORMER_OIL.still))
             dissipationFactor *= 0.7;
-        if (!level.getFluidState(worldPosition.relative(getBlockState().getValue(TransformerCoreBlock.FACING))).is(CEEFluids.TRANSFORMER_OIL.get().getSource()))
+        if (!level.getFluidState(worldPosition.relative(getBlockState().getValue(TransformerCoreBlock.FACING))).is(CEEFluids.TRANSFORMER_OIL.still))
             dissipationFactor *= 0.7;
         dissipationFactor = dissipationFactor * 60000;
 
@@ -122,7 +122,7 @@ public class TransformerCoreBlockEntity extends SmartBlockEntity implements IHav
 
     private void heatDissipatorsDFS(Set<BlockPos> visited, BlockPos currentPos) {
         boolean waterlogged = level.getFluidState(currentPos).is(FluidTags.WATER) ||
-                level.getFluidState(currentPos).is(CEEFluids.TRANSFORMER_OIL.get().getSource());
+                level.getFluidState(currentPos).is(CEEFluids.TRANSFORMER_OIL.still);
 
         for (Direction direction : Iterate.directions) {
             BlockPos nextPos = currentPos.relative(direction);

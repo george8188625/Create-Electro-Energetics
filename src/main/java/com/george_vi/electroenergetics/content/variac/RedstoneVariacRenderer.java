@@ -4,17 +4,17 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
+import com.george_vi.electroenergetics.client.render.CEEBlockEntityRenderer;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.catnip.theme.Color;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 
-public class RedstoneVariacRenderer extends SafeBlockEntityRenderer<RedstoneVariacBlockEntity> {
+public class RedstoneVariacRenderer extends CEEBlockEntityRenderer<RedstoneVariacBlockEntity> {
 
     public RedstoneVariacRenderer(BlockEntityRendererProvider.Context context) {
-        super();
+        super(context);
     }
 
     @Override

@@ -86,7 +86,7 @@ public class TransformerCoreBlock extends SimpleElectricalDeviceBlock<Transforme
         level.setBlockAndUpdate(pos.relative(facing), defaultBlockState().setValue(FACING, facing.getOpposite())
                 .setValue(LOGGED_STATE,
                         fluidState.getType() == Fluids.WATER ? LoggedState.WATERLOGGED :
-                        fluidState.getType() == CEEFluids.TRANSFORMER_OIL.getSource() ? LoggedState.OILLOGGED :
+                        fluidState.getType() == CEEFluids.TRANSFORMER_OIL.still ? LoggedState.OILLOGGED :
                         LoggedState.DRY
                 ));
     }
@@ -112,7 +112,7 @@ public class TransformerCoreBlock extends SimpleElectricalDeviceBlock<Transforme
             if (otherState.is(state.getBlock()) && otherState.getValue(FACING) == facing.getOpposite()) {
                 BlockState newState =
                         otherState.getFluidState().is(Fluids.WATER) ? Blocks.WATER.defaultBlockState() :
-                        otherState.getFluidState().is(CEEFluids.TRANSFORMER_OIL.get().getSource()) ? otherState.getFluidState().createLegacyBlock() :
+                        otherState.getFluidState().is(CEEFluids.TRANSFORMER_OIL.still) ? otherState.getFluidState().createLegacyBlock() :
                                 Blocks.AIR.defaultBlockState();
                 level.setBlock(otherPos, newState, 35);
                 level.levelEvent(player, 2001, otherPos, Block.getId(otherState));
