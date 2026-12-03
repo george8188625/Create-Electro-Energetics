@@ -18,7 +18,7 @@ import com.zurrtum.create.client.catnip.outliner.AABBOutline;
 import com.zurrtum.create.client.catnip.outliner.LineOutline;
 import com.zurrtum.create.client.catnip.outliner.Outline;
 import com.zurrtum.create.client.catnip.outliner.Outliner;
-import net.createmod.catnip.render.SuperRenderTypeBuffer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.zurrtum.create.catnip.theme.Color;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -267,10 +267,10 @@ public class OutlinesOnWireRenderer {
         }
 
         @Override
-        public void render(@NotNull PoseStack ms, @NotNull SuperRenderTypeBuffer buffer, @NotNull Vec3 camera, float pt) {
+        public void submit(net.minecraft.client.Minecraft mc, @NotNull PoseStack ms, @NotNull SubmitNodeCollector queue, @NotNull Vec3 camera, float pt) {
             // avoid offsets caused by sublevel
             setBounds(AABB.ofSize(pos.getHitPos(pt), bbSize.x, bbSize.y, bbSize.z));
-            super.render(ms, buffer, camera, pt);
+            super.submit(mc, ms, queue, camera, pt);
         }
 
         @Override
@@ -342,14 +342,14 @@ public class OutlinesOnWireRenderer {
             }
 
             @Override
-            public void render(@NotNull PoseStack ms, @NotNull SuperRenderTypeBuffer buffer, @NotNull Vec3 camera, float pt) {
+            public void submit(net.minecraft.client.Minecraft mc, @NotNull PoseStack ms, @NotNull SubmitNodeCollector queue, @NotNull Vec3 camera, float pt) {
                 Vec3 pos1 = getPoint(index, pt);
                 Vec3 pos2 = getPoint(index + 1, pt);
                 if (pos1 == null || pos2 == null) {
                     return;
                 }
                 set(pos1, pos2);
-                super.render(ms, buffer, camera, pt);
+                super.submit(mc, ms, queue, camera, pt);
             }
         }
     }

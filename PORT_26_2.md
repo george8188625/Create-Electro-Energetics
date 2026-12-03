@@ -45,3 +45,4 @@
 5. Меню с дополнительными данными (`RegistryFriendlyByteBuf`) через Fabric API.
 6. Миксины: сверить цели (`CarriageSounds`, `SafeBlockEntityRenderer` и др.), `MouseHandler` -> `GameEvents.mouseScrolled`.
 7. Ресурсы: `assets/.../items/*.json`, проверка форматов. Потом CC: Tweaked, затем отложенные интеграции.
+CarriageSoundsMixin: в Create Fly нет CarriageSounds — отключён, см. todo-integrations

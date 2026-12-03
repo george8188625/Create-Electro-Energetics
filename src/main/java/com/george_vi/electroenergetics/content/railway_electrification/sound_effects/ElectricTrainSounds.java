@@ -1,7 +1,7 @@
 package com.george_vi.electroenergetics.content.railway_electrification.sound_effects;
 
 import com.george_vi.electroenergetics.content.railway_electrification.sound_effects.sound_types.ElectricTrainSoundBehaviour;
-import com.simibubi.create.CreateClient;
+import com.zurrtum.create.client.Create;
 import com.zurrtum.create.content.trains.entity.Carriage;
 import com.zurrtum.create.content.trains.entity.Train;
 import com.zurrtum.create.catnip.data.Pair;
@@ -27,7 +27,7 @@ public class ElectricTrainSounds {
             Pair<UUID, Integer> carriagePair = e.getKey();
             UUID trainID = carriagePair.getFirst();
             int carriageID = carriagePair.getSecond();
-            Train train = CreateClient.RAILWAYS.trains.get(trainID);
+            Train train = Create.RAILWAYS.trains.get(trainID);
             if (train == null) {
                 sounds.remove(carriagePair);
                 soundProperties.remove(carriagePair);
