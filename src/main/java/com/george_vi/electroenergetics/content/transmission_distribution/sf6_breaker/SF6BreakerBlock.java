@@ -57,7 +57,7 @@ public class SF6BreakerBlock extends SimpleElectricalDeviceBlock<SF6BreakerDevic
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockPos pos = context.getClickedPos();
         Level level = context.getLevel();
-        if (pos.getY() < level.getMaxBuildHeight() - 1 && level.getBlockState(pos.above()).canBeReplaced(context))
+        if (pos.getY() < level.getMaxY() - 1 && level.getBlockState(pos.above()).canBeReplaced(context))
             return withWater(defaultBlockState().setValue(AXIS, context.getHorizontalDirection().getAxis()), context);
         else
             return null;

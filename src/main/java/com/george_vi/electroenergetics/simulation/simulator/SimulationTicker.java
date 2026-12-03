@@ -73,7 +73,7 @@ public class SimulationTicker {
             return;
         microTicks = CEEConfigs.server().simulationConfig.microTicks.get();
 
-        profiler.push(level.dimension().location().toString());
+        profiler.push(level.dimension().identifier().toString());
         // Setup
         profiler.push("setupNodes");
 
@@ -214,7 +214,7 @@ public class SimulationTicker {
         if (simulationResults == null)
             return;
 
-        profiler.push(level.dimension().location().toString());
+        profiler.push(level.dimension().identifier().toString());
 
         profiler.push("postTick");
         DevicesSavedData deviceSD = DevicesSavedData.load(level);

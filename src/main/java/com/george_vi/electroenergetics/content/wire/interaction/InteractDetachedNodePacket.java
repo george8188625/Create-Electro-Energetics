@@ -22,7 +22,7 @@ public record InteractDetachedNodePacket(InWorldNode node) implements Serverboun
     @Override
     public void handle(ServerPlayer player) {
         ItemStack stackInHand = player.getMainHandItem();
-        if (AllItems.WRENCH.isIn(stackInHand)) {
+        if (stackInHand.is(AllItems.WRENCH)) {
             InfrastructureSavedData sd = InfrastructureSavedData.load((ServerLevel) player.level());
 
             InWorldNodeData nodeData = sd.getNodeData(node);

@@ -43,7 +43,7 @@ public class DevicesSavedData extends SavedData {
             SimulatedDevice device = e.getValue();
             CompoundTag deviceTag = new CompoundTag();
 
-            deviceTag.put("Pos", NbtUtils.writeBlockPos(pos));
+            deviceTag.store("Pos", BlockPos.CODEC, pos);
             deviceTag.putString("ID", device.type.id().toString());
             CompoundTag deviceDataTag = new CompoundTag();
             device.write(deviceDataTag);
@@ -223,7 +223,7 @@ public class DevicesSavedData extends SavedData {
     // Backwards compatible with 1.20
     // Credit: Taken from Create
     public static BlockPos readBlockPos(CompoundTag nbt, String key) {
-        Optional<BlockPos> pos = NbtUtils.readBlockPos(nbt, key);
+        Optional<BlockPos> pos = nbt.read(key, BlockPos.CODEC);
         if (pos.isPresent())
             return pos.get();
         CompoundTag oldTag = nbt.getCompoundOrEmpty(key);

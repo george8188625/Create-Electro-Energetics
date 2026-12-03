@@ -152,8 +152,8 @@ public class StructureTemplateMixin {
         for (CatenaryConnection connection : electroEnergetics$allCatenaryConnections) {
             CompoundTag catenaryTag = new CompoundTag();
 
-            catenaryTag.put("Pos1", NbtUtils.writeBlockPos(connection.pos1()));
-            catenaryTag.put("Pos2", NbtUtils.writeBlockPos(connection.pos2()));
+            catenaryTag.store("Pos1", BlockPos.CODEC, connection.pos1());
+            catenaryTag.store("Pos2", BlockPos.CODEC, connection.pos2());
 
             catenaryList.add(catenaryTag);
         }

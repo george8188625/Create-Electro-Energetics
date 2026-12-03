@@ -127,7 +127,7 @@ public class InfrastructureSavedData extends SavedData {
 
             CompoundTag nodeTag = new CompoundTag();
 
-            nodeTag.put("Pos", NbtUtils.writeBlockPos(node.sourcePos()));
+            nodeTag.store("Pos", BlockPos.CODEC, node.sourcePos());
             nodeTag.putInt("ID", node.id());
             nodeTag.putBoolean("DynamicPos", nodeData.isDynamic);
             if (nodeData.detachedNodeType != null) {
@@ -162,7 +162,7 @@ public class InfrastructureSavedData extends SavedData {
 
                 CompoundTag subNodeTag = new CompoundTag();
 
-                subNodeTag.put("Pos", NbtUtils.writeBlockPos(adjacentNode.sourcePos()));
+                subNodeTag.store("Pos", BlockPos.CODEC, adjacentNode.sourcePos());
                 subNodeTag.putInt("ID", adjacentNode.id());
 
                 ListTag attachmentList = new ListTag();
@@ -195,7 +195,7 @@ public class InfrastructureSavedData extends SavedData {
             ListTag connectionList = new ListTag();
             for (BlockPos otherPos : e.getValue()) {
                 CompoundTag tg = new CompoundTag();
-                tg.put("Pos", NbtUtils.writeBlockPos(otherPos));
+                tg.store("Pos", BlockPos.CODEC, otherPos);
                 CatenaryConnectionData data = CATENARY_DATA.get(new CatenaryConnection(e.getKey(), otherPos));
                 if (data == null) {
                     LOGGER.warn("Corrupted catenary adjacency data during serialization! Skipping...");
@@ -206,7 +206,7 @@ public class InfrastructureSavedData extends SavedData {
                 tg.putDouble("Length", data.length);
                 connectionList.add(tg);
             }
-            catenaryTag.put("From", NbtUtils.writeBlockPos(e.getKey()));
+            catenaryTag.store("From", BlockPos.CODEC, e.getKey());
             catenaryTag.put("Connections", connectionList);
             catenaryList.add(catenaryTag);
         }
@@ -292,7 +292,7 @@ public class InfrastructureSavedData extends SavedData {
 
                 if (wireType == null) {
                     LOGGER.warn("Could not load wire type between: {}, {} with id: {} in: {}, changing to standard...",
-                            node, adjacentNode, wireTypeID, level.dimension().location());
+                            node, adjacentNode, wireTypeID, level.dimension().identifier());
                     wireType = CEEWireTypes.STANDARD.get();
                 }
 
@@ -335,7 +335,7 @@ public class InfrastructureSavedData extends SavedData {
                 int[] arr = ((IntArrayTag)connectionTag).getAsIntArray();
                 if (arr.length != 3) {
                     LOGGER.warn("Could not load catenary connection, at pos: {} in: {}",
-                            from.toShortString(), level.dimension().location());
+                            from.toShortString(), level.dimension().identifier());
                     return;
                 }
 
@@ -351,7 +351,7 @@ public class InfrastructureSavedData extends SavedData {
                 int[] arr = connectionTag.getIntArray("Pos");
                 if (arr.length != 3) {
                     LOGGER.warn("Could not load catenary connection, invalid position at pos: {} in: {}",
-                            from.toShortString(), level.dimension().location());
+                            from.toShortString(), level.dimension().identifier());
                     return;
                 }
 

@@ -19,7 +19,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
@@ -41,7 +40,7 @@ public class WireSpoolItem extends Item implements IInteractDetachedNodes {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
+    public InteractionResult use(Level level, Player player, InteractionHand usedHand) {
         if (!player.isShiftKeyDown())
             return super.use(level, player, usedHand);
 
@@ -49,9 +48,9 @@ public class WireSpoolItem extends Item implements IInteractDetachedNodes {
         if (heldItem.has(CEEDataComponents.SELECTED_NODE)) {
             heldItem.remove(CEEDataComponents.SELECTED_NODE);
             if (level.isClientSide())
-                player.displayClientMessage(CEELang.translateDirect("wire_spool.cancelled_connection"), true);
+                player.sendOverlayMessage(CEELang.translateDirect("wire_spool.cancelled_connection"));
         }
-        return InteractionResultHolder.success(heldItem);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -71,7 +70,7 @@ public class WireSpoolItem extends Item implements IInteractDetachedNodes {
             if (heldItem.has(CEEDataComponents.SELECTED_NODE)) {
                 heldItem.remove(CEEDataComponents.SELECTED_NODE);
                 if (level.isClientSide())
-                    player.displayClientMessage(CEELang.translateDirect("wire_spool.cancelled_connection"), true);
+                    player.sendOverlayMessage(CEELang.translateDirect("wire_spool.cancelled_connection"));
             }
             return InteractionResult.SUCCESS;
         }
@@ -169,7 +168,7 @@ public class WireSpoolItem extends Item implements IInteractDetachedNodes {
             if (heldItem.getComponents().has(CEEDataComponents.SELECTED_NODE)) {
                 heldItem.remove(CEEDataComponents.SELECTED_NODE);
                 if (level.isClientSide())
-                    player.displayClientMessage(CEELang.translateDirect("wire_spool.cancelled_connection"), true);
+                    player.sendOverlayMessage(CEELang.translateDirect("wire_spool.cancelled_connection"));
             }
             return;
         }

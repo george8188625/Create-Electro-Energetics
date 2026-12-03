@@ -126,7 +126,7 @@ public class ThreePhaseAlternatorBrushesDevice extends SimpleElectricalDevice {
         tag.putFloat("Angle", (float) this.virtualRotor.angle);
         tag.putDouble("StoredEnergy", this.storedEnergy.get());
         if (this.otherBrush != null)
-            tag.put("OtherBrush", NbtUtils.writeBlockPos(this.otherBrush));
+            tag.store("OtherBrush", BlockPos.CODEC, this.otherBrush);
         if (this.slow != 0)
             tag.putInt("Slow", slow);
         if (this.fast != 0)

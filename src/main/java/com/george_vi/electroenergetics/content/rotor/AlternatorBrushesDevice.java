@@ -83,6 +83,6 @@ public class AlternatorBrushesDevice extends GeneratingDevice {
         tag.putFloat("Voltage", this.voltage);
         tag.putDouble("StoredEnergy", this.storedEnergy);
         if (this.otherBrush != null)
-            tag.put("OtherBrush", NbtUtils.writeBlockPos(this.otherBrush));
+            tag.store("OtherBrush", BlockPos.CODEC, this.otherBrush);
     }
 }

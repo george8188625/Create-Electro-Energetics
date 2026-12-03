@@ -13,7 +13,7 @@ import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
 import com.zurrtum.create.catnip.data.Pair;
 import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -29,12 +29,12 @@ public class ClampMeterItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
+    public InteractionResult use(Level level, Player player, InteractionHand usedHand) {
 
         if (level.isClientSide()) {
             NodeConnectionPoint point = WireInteractionHandler.targetedPoint;
             if (point == null || usedHand != InteractionHand.MAIN_HAND)
-                return InteractionResultHolder.pass(player.getItemInHand(usedHand));
+                return InteractionResult.PASS;
             CEENetwork.sendToServer(new InteractWirePacket(point));
             player.startUsingItem(usedHand);
         }

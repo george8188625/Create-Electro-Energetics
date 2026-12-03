@@ -124,8 +124,8 @@ public class CarriageMixin implements IPantographList {
         ListTag pantographTag = new ListTag();
         for (TrainPantographEntry e : List.copyOf(electroEnergetics$pantographs)) {
             CompoundTag pt = new CompoundTag();
-            pt.put("Pos", NbtUtils.writeBlockPos(e.rotatedPos));
-            pt.put("OriginalPos", NbtUtils.writeBlockPos(e.originalPos));
+            pt.store("Pos", BlockPos.CODEC, e.rotatedPos);
+            pt.store("OriginalPos", BlockPos.CODEC, e.originalPos);
             pt.putBoolean("Forward", e.facingForward);
             pt.putBoolean("Active", e.active);
             Identifier key = CEERegistries.PANTOGRAPH_TYPE.getKey(e.type);

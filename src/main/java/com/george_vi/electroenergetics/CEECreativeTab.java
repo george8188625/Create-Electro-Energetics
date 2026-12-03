@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics;
 
+import net.fabricmc.loader.api.FabricLoader;
+
 import com.george_vi.electroenergetics.compat.strut_your_stuff.StrutYourStuffRegistryEntries;
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.content.electric_motor.ElectricMotorBlock;
@@ -13,7 +15,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
-import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLLoader;
 import com.george_vi.electroenergetics.foundation.registry.DeferredHolder;
 import com.george_vi.electroenergetics.foundation.registry.DeferredRegister;
@@ -98,7 +99,7 @@ public class CEECreativeTab {
                         output.accept(CEEBlocks.CONVERTER.asStack());
                         output.accept(CEEBlocks.RESISTIVE_HEATER.asStack());
                         output.accept(CEEBlocks.CONCRETE_POLE.asStack());
-                        if (ModList.get().isLoaded("struts"))
+                        if (FabricLoader.getInstance().isModLoaded("struts"))
                             StrutYourStuffRegistryEntries.fillCreativeTab(output);
                         output.accept(CEEBlocks.INSULATOR.asStack());
                         output.accept(CEEBlocks.POLE_MOUNT.asStack());

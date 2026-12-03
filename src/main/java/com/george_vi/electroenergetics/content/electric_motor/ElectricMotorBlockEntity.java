@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.electric_motor;
 
+import net.fabricmc.loader.api.FabricLoader;
+
 import net.minecraft.world.level.storage.ValueOutput;
 
 import net.minecraft.world.level.storage.ValueInput;
@@ -34,7 +36,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.neoforged.fml.ModList;
 
 import java.util.List;
 
@@ -62,7 +63,7 @@ public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity {
     public ElectricMotorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
         averageVoltage = new RMSHolder(3 * CEEConfigs.server().simulationConfig.microTicks.get());
-        speedChangeThreshold = ModList.get().isLoaded("simulated") ? 1 : 12;
+        speedChangeThreshold = FabricLoader.getInstance().isModLoaded("simulated") ? 1 : 12;
     }
 
     @Override

@@ -125,7 +125,7 @@ public class VelocitySensorPanelAttachment extends PanelAttachment {
     @Override
     public InteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
 
-        if (AllItems.WRENCH.isIn(stack)) {
+        if (stack.is(AllItems.WRENCH)) {
             speedUnit = SpeedUnit.values()[(speedUnit.ordinal() + 1) % SpeedUnit.values().length];
             sendData();
             return InteractionResult.SUCCESS;

@@ -17,7 +17,6 @@ import com.zurrtum.create.infrastructure.config.AllConfigs;
 import com.zurrtum.create.catnip.placement.IPlacementHelper;
 import com.zurrtum.create.catnip.placement.PlacementHelpers;
 import com.zurrtum.create.catnip.placement.PlacementOffset;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -179,8 +178,7 @@ public class ConcretePoleBlock extends SimpleElectricalDeviceBlock<ConcretePoleD
         return rotation == Rotation.CLOCKWISE_90 || rotation == Rotation.COUNTERCLOCKWISE_90 ? state.cycle(AXIS) : state;
     }
 
-    @MethodsReturnNonnullByDefault
-    public static class PlacementHelper implements IPlacementHelper {
+        public static class PlacementHelper implements IPlacementHelper {
         @Override
         public Predicate<ItemStack> getItemPredicate() {
             return CEEBlocks.CONCRETE_POLE::isIn;

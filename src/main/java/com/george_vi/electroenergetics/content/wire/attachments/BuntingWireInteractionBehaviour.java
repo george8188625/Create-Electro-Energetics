@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.wire.attachments;
 
+import net.fabricmc.loader.api.FabricLoader;
+
 import com.george_vi.electroenergetics.CEEWireAttachments;
 import com.george_vi.electroenergetics.content.wire.WireAttachment;
 import com.george_vi.electroenergetics.content.wire.interaction.WireInteractionBehaviour;
@@ -8,12 +10,11 @@ import net.mehvahdjukaar.supplementaries.common.items.BuntingItem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.fml.ModList;
 
 public class BuntingWireInteractionBehaviour extends WireInteractionBehaviour {
     @Override
     public void interactWire(NodeConnectionPoint point, Level level, Player player, ItemStack stack) {
-        if (!ModList.get().isLoaded("supplementaries"))
+        if (!FabricLoader.getInstance().isModLoaded("supplementaries"))
             return;
 
         WireAttachment attachment = new WireAttachment(CEEWireAttachments.BUNTING.get());
@@ -25,7 +26,7 @@ public class BuntingWireInteractionBehaviour extends WireInteractionBehaviour {
 
     @Override
     public boolean isActiveFor(ItemStack stack, Player player) {
-        if (!ModList.get().isLoaded("supplementaries"))
+        if (!FabricLoader.getInstance().isModLoaded("supplementaries"))
             return false;
         return stack.getItem() instanceof BuntingItem;
     }

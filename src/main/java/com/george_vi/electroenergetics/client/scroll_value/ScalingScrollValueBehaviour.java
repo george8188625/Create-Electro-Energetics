@@ -8,15 +8,10 @@ import java.util.function.Predicate;
 
 import net.minecraft.world.level.storage.ValueInput;
 import com.george_vi.electroenergetics.foundation.net.CEENetwork;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Mth;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import java.util.UUID;
-import java.util.function.Predicate;
 
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.george_vi.electroenergetics.foundation.scroll_value.ServerScalingScrollValueBehaviour;

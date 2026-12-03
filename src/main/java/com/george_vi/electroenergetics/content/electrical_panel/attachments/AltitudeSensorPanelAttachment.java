@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.electrical_panel.attachments;
 
+import net.fabricmc.loader.api.FabricLoader;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlockEntity;
 import com.george_vi.electroenergetics.foundation.CEELang;
@@ -23,7 +25,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.fml.ModList;
 
 import java.util.List;
 
@@ -49,7 +50,7 @@ public class AltitudeSensorPanelAttachment extends PanelAttachment {
                 .light(light)
                 .renderInto(ms, buffer.getBuffer(RenderType.CUTOUT));
 
-        if (!ModList.get().isLoaded("simulated"))
+        if (!FabricLoader.getInstance().isModLoaded("simulated"))
             return;
 
         PartialModel dial = radial ?
@@ -61,7 +62,7 @@ public class AltitudeSensorPanelAttachment extends PanelAttachment {
         if (radial) {
             dialBuffer.rotateZCentered((float) (visualHeight * Math.PI / 2.0));
         } else {
-            double value = (visualHeight - level.getMinBuildHeight()) / (level.getMaxBuildHeight() - level.getMinBuildHeight());
+            double value = (visualHeight - level.getMinBuildHeight()) / (level.getMaxY() - level.getMinBuildHeight());
             dialBuffer.translate(0, (value * 8f - 4f) / 16f, 0);
         }
 

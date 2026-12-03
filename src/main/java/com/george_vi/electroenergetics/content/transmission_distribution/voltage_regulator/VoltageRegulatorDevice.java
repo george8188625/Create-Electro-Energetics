@@ -173,7 +173,7 @@ public class VoltageRegulatorDevice extends SimpleElectricalDevice {
     }
 
     private int findPoleLength(BlockPos pos, Level level, InfrastructureSavedData sd) {
-        for (int i = 1; i + pos.getY() < level.getMaxBuildHeight(); i += 2) {
+        for (int i = 1; i + pos.getY() < level.getMaxY(); i += 2) {
             VoltageRegulatorDevice otherRegulator = deviceSD.getDevice(pos.above(i), VoltageRegulatorDevice.class);
 
             if (otherRegulator == null) {

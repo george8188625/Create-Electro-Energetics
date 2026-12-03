@@ -48,7 +48,7 @@ public class BundledWireItem extends Item {
             if (heldItemStack.getComponents().has(CEEDataComponents.SELECTED_WIRE_TERMINATION)) {
                 heldItemStack.remove(CEEDataComponents.SELECTED_WIRE_TERMINATION);
                 if (level.isClientSide())
-                    player.displayClientMessage(CEELang.translateDirect("wire_spool.cancelled_connection"), true);
+                    player.sendOverlayMessage(CEELang.translateDirect("wire_spool.cancelled_connection"));
             }
             return InteractionResult.SUCCESS;
         }
@@ -65,7 +65,7 @@ public class BundledWireItem extends Item {
             return InteractionResult.PASS;
 
         if (selectedType != null && selectedType != wireType) {
-            player.displayClientMessage(CEELang.translateDirect("bundled_wire_spool.incompatible_types"), true);
+            player.sendOverlayMessage(CEELang.translateDirect("bundled_wire_spool.incompatible_types"));
             AllSoundEvents.DENY.playOnServer(level, pos);
             return InteractionResult.FAIL;
         }

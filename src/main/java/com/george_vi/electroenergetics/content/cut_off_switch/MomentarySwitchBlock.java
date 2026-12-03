@@ -61,7 +61,7 @@ public class MomentarySwitchBlock extends DirectionalRolledDeviceBlock<Momentary
 
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (AllItems.WRENCH.isIn(stack) || stack.getItem() instanceof WireSpoolItem || CEEItems.EMPTY_SPOOL.isIn(stack))
+        if (stack.is(AllItems.WRENCH) || stack.getItem() instanceof WireSpoolItem || CEEItems.EMPTY_SPOOL.isIn(stack))
             return InteractionResult.TRY_WITH_EMPTY_HAND;
 
         if (level instanceof ServerLevel serverLevel) {

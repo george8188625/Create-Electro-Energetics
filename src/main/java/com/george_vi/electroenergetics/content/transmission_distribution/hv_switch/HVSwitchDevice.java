@@ -119,7 +119,7 @@ public class HVSwitchDevice extends SimpleElectricalDevice {
         tag.putInt("State", state.ordinal());
         tag.putDouble("AirResistance", airResistance);
         tag.putFloat("Progress", progress);
-        tag.put("Target", NbtUtils.writeBlockPos(target));
+        tag.store("Target", BlockPos.CODEC, target);
         tag.putBoolean("Connected", isConnecting);
     }
 

@@ -69,7 +69,7 @@ public class WireApplyingBehaviour {
                 !CEEItems.EMPTY_SPOOL.isIn(heldItem) &&
                 !heldItem.is(CEETags.SEE_NODE_DATA) ||
                 (heldItem.is(CEETags.PANEL_ATTACHMENT_RENAME_ITEM) && cursorOnState.getBlock() instanceof ElectricalPanelBlock)) {
-            if (AllItems.WRENCH.isIn(heldItem) && player.isShiftKeyDown()) {
+            if (heldItem.is(AllItems.WRENCH) && player.isShiftKeyDown()) {
                 InWorldNode hoveredNode = InWorldNode.getHitNode(result, level);
 
                 if (hoveredNode == null) {

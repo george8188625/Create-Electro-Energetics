@@ -33,8 +33,8 @@ public record SendQuadraticParticlesPacket(Vec3 pos1, Vec3 pos2, ParticleOptions
             Vec3 point = cablePoints.get(i);
             Vec3 nextPoint = cablePoints.get(i + 1);
             for (int j = 0; j < chance; j++) {
-                if (player.level().random.nextFloat() > 1 - chance) {
-                    point = VecHelper.lerp(player.level().random.nextFloat(), point, nextPoint);
+                if (player.level().getRandom().nextFloat() > 1 - chance) {
+                    point = VecHelper.lerp(player.level().getRandom().nextFloat(), point, nextPoint);
                     player.level().addParticle(options, point.x, point.y, point.z, 0, 0, 0);
                 }
             }

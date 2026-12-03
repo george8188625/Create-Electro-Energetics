@@ -49,33 +49,33 @@ public class CEECommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("cee")
-            .requires(cs -> cs.hasPermission(0))
+            .requires(cs -> Commands.LEVEL_ALL.check(cs.permissions()))
             .then(
                 Commands.literal("performance")
-                      .requires(cs -> cs.hasPermission(2))
+                      .requires(cs -> Commands.LEVEL_GAMEMASTERS.check(cs.permissions()))
                       .executes(CEECommands::performance)
             ).then(
                 Commands.literal("stats")
-                        .requires(cs -> cs.hasPermission(2))
+                        .requires(cs -> Commands.LEVEL_GAMEMASTERS.check(cs.permissions()))
                         .executes(CEECommands::stats)
             ).then(
                     Commands.literal("debug")
-                            .requires(cs -> cs.hasPermission(2))
+                            .requires(cs -> Commands.LEVEL_GAMEMASTERS.check(cs.permissions()))
                             .then(Commands.literal("cross_contact").executes(CEECommands::showCrossContact))
                             .then(Commands.literal("points").executes(CEECommands::points))
             ).then(
                     Commands.literal("device_data")
-                            .requires(cs -> cs.hasPermission(2))
+                            .requires(cs -> Commands.LEVEL_GAMEMASTERS.check(cs.permissions()))
                             .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                 .executes(CEECommands::deviceData))
             ).then(
                     Commands.literal("devices")
-                            .requires(cs -> cs.hasPermission(2))
+                            .requires(cs -> Commands.LEVEL_GAMEMASTERS.check(cs.permissions()))
                             .then(Commands.argument("distance", IntegerArgumentType.integer(1))
                             .executes(CEECommands::devices))
             ).then(
                     Commands.literal("detached_node")
-                            .requires(cs -> cs.hasPermission(2))
+                            .requires(cs -> Commands.LEVEL_GAMEMASTERS.check(cs.permissions()))
                             .then(Commands.literal("create_fixed")
                                     .executes(ctx -> nodeCreate(ctx, false)))
                             .then(Commands.literal("create_physics")

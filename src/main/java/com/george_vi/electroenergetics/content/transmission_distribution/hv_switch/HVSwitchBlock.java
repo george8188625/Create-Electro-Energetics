@@ -14,7 +14,6 @@ import com.zurrtum.create.foundation.block.IBE;
 import com.zurrtum.create.catnip.placement.IPlacementHelper;
 import com.zurrtum.create.catnip.placement.PlacementHelpers;
 import com.zurrtum.create.catnip.placement.PlacementOffset;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -108,7 +107,7 @@ public class HVSwitchBlock extends SimpleElectricalDeviceBlock<HVSwitchDevice> i
             }
         }
 
-        if (AllItems.WRENCH.isIn(stack) || stack.getItem() instanceof WireSpoolItem || CEEItems.EMPTY_SPOOL.isIn(stack))
+        if (stack.is(AllItems.WRENCH) || stack.getItem() instanceof WireSpoolItem || CEEItems.EMPTY_SPOOL.isIn(stack))
             return InteractionResult.TRY_WITH_EMPTY_HAND;
 
         if (level instanceof ServerLevel serverLevel) {
@@ -180,8 +179,7 @@ public class HVSwitchBlock extends SimpleElectricalDeviceBlock<HVSwitchDevice> i
         return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
     }
 
-    @MethodsReturnNonnullByDefault
-    private static class PlacementHelper implements IPlacementHelper {
+        private static class PlacementHelper implements IPlacementHelper {
         @Override
         public Predicate<ItemStack> getItemPredicate() {
             return CEEBlocks.CONNECTOR::isIn;

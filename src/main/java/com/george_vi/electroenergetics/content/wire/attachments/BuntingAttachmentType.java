@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.wire.attachments;
 
+import net.fabricmc.loader.api.FabricLoader;
+
 import com.george_vi.electroenergetics.content.wire.WireAttachment;
 import com.george_vi.electroenergetics.content.wire.WireAttachmentType;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -16,7 +18,6 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.fml.ModList;
 
 import java.util.Collections;
 import java.util.List;
@@ -35,7 +36,7 @@ public class BuntingAttachmentType extends WireAttachmentType {
     @Override
     public void render(PoseStack pose, MultiBufferSource buffer, WireAttachment attachment, Vec3 pos, int light, float pitch) {
         Minecraft mc = Minecraft.getInstance();
-        if (!ModList.get().isLoaded("supplementaries"))
+        if (!FabricLoader.getInstance().isModLoaded("supplementaries"))
             return;
         PoseTransformStack msr = TransformStack.of(pose);
         msr.rotateXDegrees(180);
@@ -48,7 +49,7 @@ public class BuntingAttachmentType extends WireAttachmentType {
 
     @Override
     public List<ItemStack> getDrops(WireAttachment attachment, Level level) {
-        if (!ModList.get().isLoaded("supplementaries"))
+        if (!FabricLoader.getInstance().isModLoaded("supplementaries"))
             return Collections.emptyList();
         DyeColor color = DyeColor.byName(attachment.data.getStringOr("BaseColor", ""), DyeColor.WHITE);
         return List.of(ModRegistry.BUNTING_BLOCKS.get(color).get().asItem().getDefaultInstance());
@@ -56,7 +57,7 @@ public class BuntingAttachmentType extends WireAttachmentType {
 
     @Override
     public List<ItemStack> getItemRequirements(WireAttachment attachment) {
-        if (!ModList.get().isLoaded("supplementaries"))
+        if (!FabricLoader.getInstance().isModLoaded("supplementaries"))
             return Collections.emptyList();
         DyeColor color = DyeColor.byName(attachment.data.getStringOr("BaseColor", ""), DyeColor.WHITE);
         return List.of(ModRegistry.BUNTING_BLOCKS.get(color).get().asItem().getDefaultInstance());

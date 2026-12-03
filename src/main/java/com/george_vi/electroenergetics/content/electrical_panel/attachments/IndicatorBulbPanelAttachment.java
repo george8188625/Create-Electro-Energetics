@@ -156,7 +156,7 @@ public class IndicatorBulbPanelAttachment extends PanelAttachment {
     public InteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (stack.getItem() instanceof WireSpoolItem ||
                 stack.getItem() instanceof EmptySpoolItem ||
-                AllItems.WRENCH.isIn(stack))
+                stack.is(AllItems.WRENCH))
             return InteractionResult.TRY_WITH_EMPTY_HAND;
 
         if (stack.getItem() instanceof DyeItem di) {

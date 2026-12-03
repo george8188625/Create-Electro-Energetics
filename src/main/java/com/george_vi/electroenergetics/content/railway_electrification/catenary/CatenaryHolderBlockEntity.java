@@ -85,14 +85,14 @@ public class CatenaryHolderBlockEntity extends SmartBlockEntity {
     @Override
     protected void read(ValueInput tag, boolean clientPacket) {
         super.read(tag, clientPacket);
-        attachedTo = NbtUtils.readBlockPos(tag, "AttachedTo").orElse(null);
+        attachedTo = tag.read("AttachedTo", BlockPos.CODEC).orElse(null);
     }
 
     @Override
     protected void write(ValueOutput tag, boolean clientPacket) {
         super.write(tag, clientPacket);
         if (attachedTo != null)
-            tag.put("AttachedTo", NbtUtils.writeBlockPos(attachedTo));
+            tag.store("AttachedTo", BlockPos.CODEC, attachedTo);
     }
 
     public BlockPos getAttachedTo() {

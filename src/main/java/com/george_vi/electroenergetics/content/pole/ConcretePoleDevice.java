@@ -27,7 +27,7 @@ public class ConcretePoleDevice extends SimpleElectricalDevice {
             // If it skips the top-most device of a pole, then it just goes back one.
             // If it lands in the right place, it lands in the right place.
             // A pole always ends with a top-most pole state.
-            for (int i = 1; i + pos.getY() < level.getMaxBuildHeight(); i += 2) {
+            for (int i = 1; i + pos.getY() < level.getMaxY(); i += 2) {
                 ConcretePoleDevice device = deviceSD.getDevice(pos.above(i), ConcretePoleDevice.class);
                 if (device == null) {
                     length = i - 1;

@@ -9,7 +9,6 @@ import com.zurrtum.create.catnip.data.Iterate;
 import com.zurrtum.create.catnip.placement.IPlacementHelper;
 import com.zurrtum.create.catnip.placement.PlacementHelpers;
 import com.zurrtum.create.catnip.placement.PlacementOffset;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -96,8 +95,7 @@ public class AlternatorRotorBlock extends RotatedPillarKineticBlock implements I
         return CEEBlockEntityTypes.ALTERNATOR_ROTOR.get();
     }
 
-    @MethodsReturnNonnullByDefault
-    private static class PlacementHelper implements IPlacementHelper {
+        private static class PlacementHelper implements IPlacementHelper {
 
         @Override
         public Predicate<ItemStack> getItemPredicate() {
