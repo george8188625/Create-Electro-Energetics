@@ -237,12 +237,18 @@ public class CEERegistrate {
             return p;
         }
 
-        /** Регистрация самостоятельного предмета (не BlockItem). */
-        public ItemEntry<T> register() {
+        /**
+         * Как в Registrate: у предмета блока {@code register()} регистрирует родительский блок и возвращает запись блока,
+         * у самостоятельного предмета - запись предмета. Тип результата выводится из присваивания.
+         */
+        @SuppressWarnings("unchecked")
+        public <E> E register() {
+            if (blockBuilder != null)
+                return (E) blockBuilder.register();
             Identifier id = parent.id(name);
             T item = Registry.register(BuiltInRegistries.ITEM, ResourceKey.create(Registries.ITEM, id), factory.apply(null, newProperties(id, false)));
             onRegister.forEach(c -> c.accept(item));
-            return new ItemEntry<>(id, item);
+            return (E) new ItemEntry<>(id, item);
         }
     }
 

@@ -26,11 +26,11 @@ public class CreateElectroEnergetics implements ModInitializer {
         CEEItems.register();
         CEEFluids.register();
         CEEBlockEntityTypes.register();
+        CEEDisplaySources.register();
         CEEMenuTypes.register();
         CEEEntityTypes.register();
         CEEPackets.register();
         CEEPartialModels.register();
-        CEEDisplaySources.register();
         CEEWireTypes.register();
         CEEMobEffects.register();
         CEESoundEvents.register();

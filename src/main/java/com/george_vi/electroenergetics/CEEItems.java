@@ -26,9 +26,6 @@ import static com.george_vi.electroenergetics.CreateElectroEnergetics.REGISTRATE
 
 public class CEEItems {
 
-    static {
-        REGISTRATE.defaultCreativeTab((ResourceKey<CreativeModeTab>) null);
-    }
 
     public static final ItemEntry<WireSpoolItem> WIRE_SPOOL = insulatedWireSpoolItem("wire_spool", CEEWireTypes.STANDARD, () -> CEEConfigs.server().voltageValues.wireMaxVoltage.get());
 

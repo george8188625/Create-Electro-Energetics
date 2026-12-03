@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics;
 
+import com.zurrtum.create.api.behaviour.movement.MovementBehaviour;
+
 import com.george_vi.electroenergetics.foundation.registry.CEERegistrate;
 
 import com.george_vi.electroenergetics.client.ElectricStatsTooltipModifier;
@@ -67,9 +69,7 @@ import com.george_vi.electroenergetics.content.transmission_distribution.voltage
 import com.george_vi.electroenergetics.content.variac.RedstoneVariacBlock;
 import com.george_vi.electroenergetics.content.variac.VariacBlock;
 import com.george_vi.electroenergetics.foundation.base.DirectionalRolledDeviceBlock;
-import com.simibubi.create.AllTags;
 import com.zurrtum.create.api.boiler.BoilerHeater;
-import com.simibubi.create.content.kinetics.gauge.GaugeGenerator;
 import com.george_vi.electroenergetics.foundation.registry.BlockEntry;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
@@ -89,12 +89,8 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePrope
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 
 import static com.george_vi.electroenergetics.CreateElectroEnergetics.REGISTRATE;
-import static com.zurrtum.create.api.behaviour.movement.MovementBehaviour.movementBehaviour;
 
 public class CEEBlocks {
-    static {
-        REGISTRATE.defaultCreativeTab((ResourceKey<CreativeModeTab>) null);
-    }
 
     public static final BlockEntry<ConnectorBlock> CONNECTOR = REGISTRATE.block("connector", ConnectorBlock::new)
             .initialProperties(CEERegistrate::stone)
@@ -287,7 +283,7 @@ public class CEEBlocks {
             .initialProperties(CEERegistrate::stone)
             .properties(p -> p.mapColor(MapColor.COLOR_BLACK))
             .transform(CEERegistrate.pickaxeOnly())
-            .onRegister(movementBehaviour(new ElectricGaugeMovementBehaviour(false)))
+            .onRegister(b -> MovementBehaviour.REGISTRY.register(b, new ElectricGaugeMovementBehaviour(false)))
             .item()
             .onRegister(i -> ElectricStatsTooltipModifier.ALL_ENTRIES.register(i, new ElectricStatsTooltipModifier.ElectricStatSet()
                     .addMaxCurrent(CEEConfigs.server().voltageValues.maxAmmeterCurrent::get)))
@@ -297,7 +293,7 @@ public class CEEBlocks {
             .initialProperties(CEERegistrate::stone)
             .properties(p -> p.mapColor(MapColor.COLOR_BLACK))
             .transform(CEERegistrate.pickaxeOnly())
-            .onRegister(movementBehaviour(new ElectricGaugeMovementBehaviour(true)))
+            .onRegister(b -> MovementBehaviour.REGISTRY.register(b, new ElectricGaugeMovementBehaviour(true)))
             .item()
             .onRegister(i -> ElectricStatsTooltipModifier.ALL_ENTRIES.register(i, new ElectricStatsTooltipModifier.ElectricStatSet()
                     .addMaxVoltage(CEEConfigs.server().voltageValues.maxVoltmeterVoltage::get)))
@@ -432,7 +428,7 @@ public class CEEBlocks {
             .initialProperties(CEERegistrate::netheriteMetal)
             .properties(p -> p.mapColor(MapColor.COLOR_GRAY))
             .transform(CEERegistrate.pickaxeOnly())
-            .onRegister(movementBehaviour(new PantographMovementBehaviour()))
+            .onRegister(b -> MovementBehaviour.REGISTRY.register(b, new PantographMovementBehaviour()))
             .item()
             .build()
             .register();
@@ -441,7 +437,7 @@ public class CEEBlocks {
             .initialProperties(CEERegistrate::netheriteMetal)
             .properties(p -> p.mapColor(MapColor.COLOR_GRAY))
             .transform(CEERegistrate.pickaxeOnly())
-            .onRegister(movementBehaviour(new RailContactShoeMovementBehaviour()))
+            .onRegister(b -> MovementBehaviour.REGISTRY.register(b, new RailContactShoeMovementBehaviour()))
             .item()
             .build()
             .register();
