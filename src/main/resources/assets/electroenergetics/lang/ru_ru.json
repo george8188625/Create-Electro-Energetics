@@ -509,5 +509,6 @@
   "item.electroenergetics.wire_damper": "Гаситель вибрации провода",
   "item.electroenergetics.wire_damper.tooltip.summary": "Декоративная насадка на _электрический провод_.",
   "item.electroenergetics.wire_spool": "Катушка с изолированным проводом",
-  "itemGroup.electroenergetics": "Create: Electro Energetics"
+  "itemGroup.electroenergetics": "Create: Electro Energetics",
+  "item.electroenergetics.seed_meal": "Жмых"
 }

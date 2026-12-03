@@ -1,12 +1,21 @@
 {
   "type": "create:mixing",
+  "heat_requirement": "heated",
   "ingredients": [
-    "#c:seeds"
+    "electroenergetics:seed_meal",
+    "electroenergetics:seed_meal"
+  ],
+  "fluid_ingredients": [
+    {
+      "type": "fluid_stack",
+      "amount": 20250,
+      "fluid": "minecraft:water"
+    }
   ],
   "fluid_results": [
     {
       "id": "electroenergetics:plant_oil",
-      "amount": 8100
+      "amount": 20250
     }
   ]
 }

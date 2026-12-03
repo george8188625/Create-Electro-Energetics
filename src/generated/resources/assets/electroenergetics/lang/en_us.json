@@ -528,5 +528,6 @@
   "item.electroenergetics.wire_damper": "Wire Damper",
   "item.electroenergetics.wire_damper.tooltip.summary": "Just a decorative _wire attachment_",
   "item.electroenergetics.wire_spool": "Wire Spool",
-  "itemGroup.electroenergetics": "Create: Electro Energetics"
+  "itemGroup.electroenergetics": "Create: Electro Energetics",
+  "item.electroenergetics.seed_meal": "Seed Meal"
 }

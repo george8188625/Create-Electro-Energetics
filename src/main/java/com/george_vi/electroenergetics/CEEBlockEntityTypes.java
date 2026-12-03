@@ -210,7 +210,9 @@ public class CEEBlockEntityTypes {
             .register();
 
     public static void register() {
-
+        // Электрический насос наследует PumpBlockEntity, чей конструктор проверяет блок по типу механического насоса.
+        ((net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityType) com.zurrtum.create.AllBlockEntityTypes.MECHANICAL_PUMP)
+                .addValidBlock(CEEBlocks.ELECTRIC_PUMP.get());
     }
 }
 

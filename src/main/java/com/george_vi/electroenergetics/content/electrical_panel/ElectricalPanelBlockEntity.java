@@ -71,7 +71,28 @@ public class ElectricalPanelBlockEntity extends SmartBlockEntity implements IHav
         super.read(tag, clientPacket);
         PanelAttachment[] attachments = getAttachments();
         CompoundTag root = tag.read("Attachments", CompoundTag.CODEC).orElseGet(CompoundTag::new);
+        if (level == null) {
+            // При загрузке из чанка уровень ещё не задан: применим данные в setLevel.
+            pendingRoot = root;
+            pendingRegistries = tag.lookup();
+            pendingClientPacket = clientPacket;
+            return;
+        }
         readAttachments(root, attachments, worldPosition, level, level.registryAccess(), clientPacket, getBlockState().getValue(ElectricalPanelBlock.FACING));
+    }
+
+    private CompoundTag pendingRoot;
+    private HolderLookup.Provider pendingRegistries;
+    private boolean pendingClientPacket;
+
+    @Override
+    public void setLevel(Level level) {
+        super.setLevel(level);
+        if (pendingRoot != null && level != null) {
+            CompoundTag root = pendingRoot;
+            pendingRoot = null;
+            readAttachments(root, getAttachments(), worldPosition, level, pendingRegistries, pendingClientPacket, getBlockState().getValue(ElectricalPanelBlock.FACING));
+        }
     }
 
     static void readLegacyAttachments(CompoundTag tag, PanelAttachment[] toFill, BlockPos worldPosition, Level level,

@@ -77,6 +77,9 @@ public class CEEItems {
     public static final ItemEntry<Item> TRANSFORMER_CORE_LAMINATION = REGISTRATE.item("transformer_core_lamination", Item::new)
             .register();
 
+    public static final ItemEntry<Item> SEED_MEAL = REGISTRATE.item("seed_meal", Item::new)
+            .register();
+
     public static final ItemEntry<Item> COMMUTATOR = REGISTRATE.item("commutator", Item::new)
             .register();
 

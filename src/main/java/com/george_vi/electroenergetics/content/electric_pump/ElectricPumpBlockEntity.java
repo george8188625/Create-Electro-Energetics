@@ -26,16 +26,9 @@ import java.util.List;
 public class ElectricPumpBlockEntity extends PumpBlockEntity implements com.zurrtum.create.client.api.goggles.IHaveGoggleInformation {
     float voltage = 0;
 
-    private final BlockEntityType<?> electricType;
-
-    @Override
-    public BlockEntityType<?> getType() {
-        return electricType;
-    }
-
     public ElectricPumpBlockEntity(BlockEntityType<?> typeIn, BlockPos pos, BlockState state) {
         super(pos, state);
-        this.electricType = typeIn;
+        ((com.george_vi.electroenergetics.mixins.BlockEntityTypeAccessor) this).electroEnergetics$setType(typeIn);
     }
 
     @Override
