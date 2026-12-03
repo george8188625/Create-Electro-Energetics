@@ -73,3 +73,13 @@ publishing {
         maven { url "file://${project.projectDir}/repo" }
     }
 }
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "electroenergetics-test"
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+    }
+}

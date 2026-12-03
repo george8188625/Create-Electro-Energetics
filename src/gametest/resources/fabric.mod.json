@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "electroenergetics-test",
+  "version": "1.0.0",
+  "name": "CEE client test",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": ["com.george_vi.electroenergetics.test.CEEClientGameTest"]
+  },
+  "depends": { "electroenergetics": "*" }
+}
