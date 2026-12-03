@@ -1,22 +1,26 @@
 package com.george_vi.electroenergetics.content.resistive_heater;
 
+import com.george_vi.electroenergetics.client.render.CEEBlockEntityRenderer;
+
+import net.minecraft.util.LightCoordsUtil;
+
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.Mth;
 
-public class ResistiveHeaterRenderer extends SmartBlockEntityRenderer<ResistiveHeaterBlockEntity> {
+public class ResistiveHeaterRenderer extends CEEBlockEntityRenderer<ResistiveHeaterBlockEntity> {
     public ResistiveHeaterRenderer(BlockEntityRendererProvider.Context context) {
         super(context);
     }
 
     @Override
-    protected void renderSafe(ResistiveHeaterBlockEntity blockEntity, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+    protected void renderSafe(ResistiveHeaterBlockEntity blockEntity, float partialTicks, PoseStack ms, SubmitNodeCollector queue, int light, int overlay) {
         super.renderSafe(blockEntity, partialTicks, ms, buffer, light, overlay);
 
         float t = blockEntity.smoothHeat.getValue(partialTicks);
@@ -26,7 +30,7 @@ public class ResistiveHeaterRenderer extends SmartBlockEntityRenderer<ResistiveH
         heatingElement
                 .rotateYCenteredDegrees(blockEntity.getBlockState().getValue(ResistiveHeaterBlock.FACING).toYRot())
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                .submit(ms, queue);
         if (t > 0.2) {
             int alpha = (int) Mth.clamp(((t - 0.2f)) * 255, 0, 127);
             t /= 3;
@@ -35,7 +39,7 @@ public class ResistiveHeaterRenderer extends SmartBlockEntityRenderer<ResistiveH
                     .color(255, (int) (t * 255), (int) (t * 127), alpha)
                     .disableDiffuse()
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.translucent()));
+                    .submit(ms, queue);
         }
     }
 }

@@ -1,23 +1,27 @@
 package com.george_vi.electroenergetics.content.fuse;
 
+import com.george_vi.electroenergetics.client.render.CEEBlockEntityRenderer;
+
+import net.minecraft.util.LightCoordsUtil;
+
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.content.fuse.fuse_held.FuseHoldable;
 import com.george_vi.electroenergetics.foundation.base.DirectionalRolledDeviceBlock;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import com.zurrtum.create.catnip.data.Pair;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 
-public class FuseHolderRenderer extends SmartBlockEntityRenderer<FuseHolderBlockEntity> {
+public class FuseHolderRenderer extends CEEBlockEntityRenderer<FuseHolderBlockEntity> {
     public FuseHolderRenderer(BlockEntityRendererProvider.Context context) {
         super(context);
     }
 
     @Override
-    protected void renderSafe(FuseHolderBlockEntity blockEntity, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+    protected void renderSafe(FuseHolderBlockEntity blockEntity, float partialTicks, PoseStack ms, SubmitNodeCollector queue, int light, int overlay) {
         Pair<FuseHoldable, CompoundTag> firstFuse = blockEntity.firstFuse;
         Pair<FuseHoldable, CompoundTag> secondFuse = blockEntity.secondFuse;
 

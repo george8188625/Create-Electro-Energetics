@@ -1,27 +1,29 @@
 package com.george_vi.electroenergetics.content.bulb;
 
+import com.george_vi.electroenergetics.client.render.CEEBlockEntityRenderer;
+
+import net.minecraft.util.LightCoordsUtil;
+
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEBlocks;
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
-import com.simibubi.create.foundation.render.RenderTypes;
 import com.zurrtum.create.client.flywheel.lib.transform.PoseTransformStack;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class BulbBlockEntityRenderer extends SmartBlockEntityRenderer<BulbBlockEntity> {
+public class BulbBlockEntityRenderer extends CEEBlockEntityRenderer<BulbBlockEntity> {
     public BulbBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
         super(context);
     }
 
     @Override
-    protected void renderSafe(BulbBlockEntity blockEntity, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+    protected void renderSafe(BulbBlockEntity blockEntity, float partialTicks, PoseStack ms, SubmitNodeCollector queue, int light, int overlay) {
         BlockState state = blockEntity.getBlockState();
         PoseTransformStack transformStack = TransformStack.of(ms);
         transformStack.center()
@@ -41,12 +43,12 @@ public class BulbBlockEntityRenderer extends SmartBlockEntityRenderer<BulbBlockE
                 if (bulbLight < 0.65)
                     CachedBuffers.partial(CEEPartialModels.BULB_GLASS, state)
                             .light(light)
-                            .renderInto(ms, buffer.getBuffer(RenderType.CUTOUT));
+                            .submit(ms, queue);
 
                 CachedBuffers.partial(CEEPartialModels.BULB_FILAMENT_BRIGHT, state)
                         .color(newColor)
                         .disableDiffuse()
-                        .renderInto(ms, buffer.getBuffer(RenderTypes.additive()));
+                        .submit(ms, queue);
 
                 CachedBuffers.partial(CEEPartialModels.INDICATOR_BULB_GLOW, state)
                         .light(0xf000f0)
@@ -55,7 +57,7 @@ public class BulbBlockEntityRenderer extends SmartBlockEntityRenderer<BulbBlockE
                         .translate(8/16f, 7/16f, 8/16f)
                         .scale(3.5f, 3.5f, 3.5f)
                         .translate(-4/16f, -5/16f, -8/16f)
-                        .renderInto(ms, buffer.getBuffer(RenderTypes.additive()));
+                        .submit(ms, queue);
 
                 CachedBuffers.partial(CEEPartialModels.INDICATOR_BULB_GLOW, state)
                         .light(0xf000f0)
@@ -64,24 +66,24 @@ public class BulbBlockEntityRenderer extends SmartBlockEntityRenderer<BulbBlockE
                         .translate(8/16f, 7/16f, 8/16f)
                         .scale(3.0625f, 3.0625f, 3.0625f)
                         .translate(-4/16f, -5/16f, -8/16f)
-                        .renderInto(ms, buffer.getBuffer(RenderTypes.additive()));
+                        .submit(ms, queue);
             } else {
                 CachedBuffers.partial(CEEPartialModels.BULB_FILAMENT, state)
-                        .light(bulbLight > 0.05 ? LightTexture.FULL_BRIGHT : light)
+                        .light(bulbLight > 0.05 ? LightCoordsUtil.FULL_BRIGHT : light)
                         .color(bulbLight > 0.7 ? 255 : (int) (bulbLight * 330) + 22, bulbLight > 0.7 ? 255 : (int) (bulbLight * 330) + 22, bulbLight > 0.7 ? 255 : (int) (bulbLight * 330) + 22, 255)
-                        .renderInto(ms, buffer.getBuffer(RenderType.CUTOUT));
+                        .submit(ms, queue);
                 CachedBuffers.partial(CEEPartialModels.BULB_GLASS, state)
                         .light(light)
-                        .renderInto(ms, buffer.getBuffer(RenderType.CUTOUT));
+                        .submit(ms, queue);
             }
         } else {
             CachedBuffers.partial(CEEPartialModels.BULB_BROKEN_FILAMENT, state)
                     .light(light)
                     .color(22, 22, 22, 255)
-                    .renderInto(ms, buffer.getBuffer(RenderType.CUTOUT));
+                    .submit(ms, queue);
             CachedBuffers.partial(CEEPartialModels.BULB_GLASS, state)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.CUTOUT));
+                    .submit(ms, queue);
         }
     }
 }

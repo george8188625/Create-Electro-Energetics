@@ -1,24 +1,28 @@
 package com.george_vi.electroenergetics.content.electronic_components.resistor;
 
+import com.george_vi.electroenergetics.client.render.CEEBlockEntityRenderer;
+
+import net.minecraft.util.LightCoordsUtil;
+
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.foundation.base.DirectionalRolledDeviceBlock;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 
 import java.util.Map;
 
-public class ResistorRenderer extends SmartBlockEntityRenderer<ResistorBlockEntity> {
+public class ResistorRenderer extends CEEBlockEntityRenderer<ResistorBlockEntity> {
     public ResistorRenderer(BlockEntityRendererProvider.Context context) {
         super(context);
     }
 
     @Override
-    protected void renderSafe(ResistorBlockEntity blockEntity, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+    protected void renderSafe(ResistorBlockEntity blockEntity, float partialTicks, PoseStack ms, SubmitNodeCollector queue, int light, int overlay) {
         double resistance = blockEntity.resistance.value / 1000d;
         if (resistance > 1000000 || resistance < 0.1)
             return;
@@ -74,7 +78,7 @@ public class ResistorRenderer extends SmartBlockEntityRenderer<ResistorBlockEnti
                 .uncenter()
                 .color(digitColor[d1])
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                .submit(ms, queue);
 
         CachedBuffers.partial(CEEPartialModels.RESISTOR_STRIP, blockEntity.getBlockState())
                 .center()
@@ -86,7 +90,7 @@ public class ResistorRenderer extends SmartBlockEntityRenderer<ResistorBlockEnti
                 .translate(-2/16f, 0, 0)
                 .color(digitColor[d2])
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                .submit(ms, queue);
 
         CachedBuffers.partial(CEEPartialModels.RESISTOR_STRIP, blockEntity.getBlockState())
                 .center()
@@ -98,6 +102,6 @@ public class ResistorRenderer extends SmartBlockEntityRenderer<ResistorBlockEnti
                 .color(multiplierColor.get(exponent))
                 .translate(-4/16f, 0, 0)
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                .submit(ms, queue);
     }
 }

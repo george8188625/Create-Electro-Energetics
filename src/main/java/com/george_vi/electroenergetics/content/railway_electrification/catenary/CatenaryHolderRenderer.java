@@ -1,25 +1,29 @@
 package com.george_vi.electroenergetics.content.railway_electrification.catenary;
 
+import com.george_vi.electroenergetics.client.render.CEEBlockEntityRenderer;
+
+import net.minecraft.util.LightCoordsUtil;
+
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-public class CatenaryHolderRenderer extends SmartBlockEntityRenderer<CatenaryHolderBlockEntity> {
+public class CatenaryHolderRenderer extends CEEBlockEntityRenderer<CatenaryHolderBlockEntity> {
     public CatenaryHolderRenderer(BlockEntityRendererProvider.Context context) {
         super(context);
     }
 
     @Override
-    protected void renderSafe(CatenaryHolderBlockEntity blockEntity, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+    protected void renderSafe(CatenaryHolderBlockEntity blockEntity, float partialTicks, PoseStack ms, SubmitNodeCollector queue, int light, int overlay) {
         BlockPos attachedTo = blockEntity.getAttachedTo();
         if (blockEntity.poleWidth == 0 || attachedTo == null)
             return;
@@ -52,7 +56,7 @@ public class CatenaryHolderRenderer extends SmartBlockEntityRenderer<CatenaryHol
             grip.translate(attachedTo.subtract(blockEntity.getBlockPos()))
                     .translate(0.5, 11/32f, 0.5)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                    .submit(ms, queue);
 
             CachedBuffers.partial(insulatorModel, blockEntity.getBlockState())
                     .translate(attachedTo.subtract(blockEntity.getBlockPos()))
@@ -60,7 +64,7 @@ public class CatenaryHolderRenderer extends SmartBlockEntityRenderer<CatenaryHol
                     .rotateYDegrees(yaw)
                     .translate(0, 0, 1/16f + blockEntity.poleWidth / 32f)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                    .submit(ms, queue);
 
             float shortLength = 17 / 16f;
             float longLength = 28 / 16f;
@@ -74,7 +78,7 @@ public class CatenaryHolderRenderer extends SmartBlockEntityRenderer<CatenaryHol
                     .rotateYDegrees(yaw)
                     .scaleZ(size)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                    .submit(ms, queue);
 
             CachedBuffers.partial(CEEPartialModels.CATENARY_HOLDER_CONNECTOR, blockEntity.getBlockState())
                     .translate(attachedTo.subtract(blockEntity.getBlockPos()))
@@ -82,14 +86,14 @@ public class CatenaryHolderRenderer extends SmartBlockEntityRenderer<CatenaryHol
                     .rotateYDegrees(yaw)
                     .translate(0, 10/16f, horizontalDistance)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+                    .submit(ms, queue);
             return;
         }
 
         grip.translate(attachedTo.subtract(blockEntity.getBlockPos()))
                 .translate(0.5, 43/32f, 0.5)
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                .submit(ms, queue);
 
         CachedBuffers.partial(insulatorModel, blockEntity.getBlockState())
                 .translate(attachedTo.subtract(blockEntity.getBlockPos()))
@@ -97,7 +101,7 @@ public class CatenaryHolderRenderer extends SmartBlockEntityRenderer<CatenaryHol
                 .rotateYDegrees(yaw)
                 .translate(0, 0, 1/16f + blockEntity.poleWidth / 32f)
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                .submit(ms, queue);
         float shortLength = 17 / 16f;
         float longLength = 28 / 16f;
 
@@ -110,7 +114,7 @@ public class CatenaryHolderRenderer extends SmartBlockEntityRenderer<CatenaryHol
                 .rotateYDegrees(yaw)
                 .scale(0.95f, 0.95f, size)
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                .submit(ms, queue);
 
         float angle = -(float) Mth.atan2(2, horizontalDistance);
         // Thick rod
@@ -121,7 +125,7 @@ public class CatenaryHolderRenderer extends SmartBlockEntityRenderer<CatenaryHol
                 .rotateX(angle)
                 .scaleZ(Mth.sqrt(4f + horizontalDistance * horizontalDistance) / longLength)
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                .submit(ms, queue);
 
         // Bottom insulator
         CachedBuffers.partial(insulatorModel, blockEntity.getBlockState())
@@ -131,7 +135,7 @@ public class CatenaryHolderRenderer extends SmartBlockEntityRenderer<CatenaryHol
                 .rotateX(angle)
                 .translate(0, 0, 0.25f)
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                .submit(ms, queue);
 
         // Holding?? rod
         CachedBuffers.partial(longRodModel, blockEntity.getBlockState())
@@ -141,7 +145,7 @@ public class CatenaryHolderRenderer extends SmartBlockEntityRenderer<CatenaryHol
                 .translate(0, 15/16f, horizontalDistance / 2 - 0.1)
                 .scale(0.95f, 0.95f, (horizontalDistance + 1.1f) / (2 * longLength))
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                .submit(ms, queue);
 
         // Connector
         CachedBuffers.partial(CEEPartialModels.CATENARY_HOLDER_CONNECTOR, blockEntity.getBlockState())
@@ -150,12 +154,12 @@ public class CatenaryHolderRenderer extends SmartBlockEntityRenderer<CatenaryHol
                 .rotateYDegrees(yaw)
                 .translate(0, 10/16f, horizontalDistance)
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+                .submit(ms, queue);
 
         grip.translate(attachedTo.subtract(blockEntity.getBlockPos()))
                 .translate(0.5, -10/16f, 0.5)
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                .submit(ms, queue);
     }
 
     @Override

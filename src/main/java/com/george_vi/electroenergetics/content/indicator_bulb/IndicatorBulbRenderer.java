@@ -1,28 +1,31 @@
 package com.george_vi.electroenergetics.content.indicator_bulb;
 
+import com.george_vi.electroenergetics.client.render.CEEBlockEntityRenderer;
+
+import net.minecraft.util.LightCoordsUtil;
+
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.content.bulb.BulbBlock;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
-import com.simibubi.create.foundation.render.RenderTypes;
 import com.zurrtum.create.client.flywheel.lib.transform.PoseTransformStack;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import com.zurrtum.create.catnip.data.Iterate;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class IndicatorBulbRenderer extends SmartBlockEntityRenderer<IndicatorBulbBlockEntity> {
+public class IndicatorBulbRenderer extends CEEBlockEntityRenderer<IndicatorBulbBlockEntity> {
     public IndicatorBulbRenderer(BlockEntityRendererProvider.Context context) {
         super(context);
     }
 
     @Override
-    protected void renderSafe(IndicatorBulbBlockEntity blockEntity, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+    protected void renderSafe(IndicatorBulbBlockEntity blockEntity, float partialTicks, PoseStack ms, SubmitNodeCollector queue, int light, int overlay) {
         BlockState state = blockEntity.getBlockState();
         int side = state.getValue(IndicatorBulbBlock.SIDE);
         TransformStack<PoseTransformStack> msr = TransformStack.of(ms);
@@ -44,7 +47,7 @@ public class IndicatorBulbRenderer extends SmartBlockEntityRenderer<IndicatorBul
                     .color(color.getTextColor())
                     .light(light)
                     .disableDiffuse()
-                    .renderInto(ms, buffer.getBuffer(lightStrength > 0.05f ? RenderTypes.additive() : RenderType.translucent()));
+                    .submit(ms, queue);
 
 
             if (lightStrength > 0.05f) {
@@ -60,7 +63,7 @@ public class IndicatorBulbRenderer extends SmartBlockEntityRenderer<IndicatorBul
                         .translate(4/16f, 5/16f, 8/16f)
                         .scale(2, 5, 2)
                         .translate(-4/16f, -5/16f, -8/16f)
-                        .renderInto(ms, buffer.getBuffer(RenderTypes.additive()));
+                        .submit(ms, queue);
 
                 int cubeColor = ((int)(((0xffffff >> 16) & 0xFF) * factor) << 16)
                         | ((int)(((0xffffff >> 8) & 0xFF) * factor) << 8)
@@ -73,7 +76,7 @@ public class IndicatorBulbRenderer extends SmartBlockEntityRenderer<IndicatorBul
                         .translate(4/16f, 5/16f, 8/16f)
                         .scale(1f, 4.3f, 1f)
                         .translate(-4/16f, -5/16f, -8/16f)
-                        .renderInto(ms, buffer.getBuffer(RenderTypes.additive()));
+                        .submit(ms, queue);
             }
 
             ms.popPose();
