@@ -26,7 +26,7 @@ public class LevelChunkMixin {
     private Level level;
 
     @Inject(method = "setBlockState", at = @At("TAIL"), remap = false)
-    public void setBlockState(BlockPos pos, BlockState state, boolean isMoving, CallbackInfoReturnable<BlockState> cir) {
+    public void setBlockState(BlockPos pos, BlockState state, int isMoving, CallbackInfoReturnable<BlockState> cir) {
         if (!(level instanceof ServerLevel level))
             return;
 

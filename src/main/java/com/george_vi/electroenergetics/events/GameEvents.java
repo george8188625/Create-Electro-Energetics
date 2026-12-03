@@ -87,66 +87,6 @@ public class GameEvents {
         ConverterBlockEntity.registerCapabilities();
     }
 
-    @Environment(EnvType.CLIENT)
-    public static void registerClient() {
-        ClientTickEvents.START_CLIENT_TICK.register(client -> tickClient());
-        ClientTickEvents.START_LEVEL_TICK.register(level -> {
-            for (Player player : level.players())
-                LinemansStickItem.tickPlayerRange(player);
-        });
-        net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.george_vi.electroenergetics.client.WireRenderer::render);
-        net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((ctx, outline) -> {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.level == null || !(mc.hitResult instanceof BlockHitResult hit) || mc.hitResult.getType() == net.minecraft.world.phys.HitResult.Type.MISS)
-                return true;
-            net.minecraft.world.level.block.state.BlockState state = mc.level.getBlockState(hit.getBlockPos());
-            net.minecraft.world.phys.Vec3 cam = mc.gameRenderer.mainCamera().position();
-            boolean handled = false;
-            if (state.getBlock() instanceof com.george_vi.electroenergetics.content.accumulator.AccumulatorBlock)
-                handled = com.george_vi.electroenergetics.content.accumulator.AccumulatorBlock.renderHighlightBlock(hit, ctx.poseStack(), ctx.submitNodeCollector(), cam, state);
-            else if (state.getBlock() instanceof com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlock)
-                handled = com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelClientTicker.renderHighlightBlock(hit, ctx.poseStack(), ctx.submitNodeCollector(), cam, state);
-            return !handled;
-        });
-        ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
-            if (com.george_vi.electroenergetics.client.ElectricStatsTooltipModifier.ALL_ENTRIES.get(stack.getItem()) != null)
-                new com.george_vi.electroenergetics.client.ElectricStatsTooltipModifier(stack.getItem()).modify(lines, Minecraft.getInstance().player);
-            if (stack.is(CEETags.ELECTRICAL_PANEL_ATTACHMENT) && CEEConfigs.client().displayPanelTooltip.get())
-                lines.add(CEELang.translateDirect("hint.placeable_in_electrical_panel"));
-        });
-    }
-
-    @Environment(EnvType.CLIENT)
-    private static void tickClient() {
-        if (Minecraft.getInstance().level == null || Minecraft.getInstance().player == null)
-            return;
-        WireApplyingBehaviour.tick();
-        WireInteractionHandler.tick();
-        OutlinesOnWireRenderer.OutlinerExt.tick();
-        WireEffects.tick();
-        CEEHoldInteractionHandler.tick();
-        ElectricTrainSounds.tick();
-        ClientTrainGaugeData.tick();
-        LinemansStickClientHandler.tick();
-        FuseBlockItem.tickClient();
-        ElectricalPanelClientTicker.tick();
-
-        ElectricPropertiesOverlay.INSTANCE.ticks++;
-
-        // Safety?
-        WireInteractionHandler.preventUseOnBlockPacket = false;
-
-        for (ClientNodeData nodeData : WireRenderer.NODE_DATA.values()) {
-            nodeData.tick();
-        }
-    }
-
-    /** Колесо мыши. Возвращает true, если событие поглощено (вызывается из миксина на MouseHandler). */
-    @Environment(EnvType.CLIENT)
-    public static boolean mouseScrolled(double deltaY) {
-        return FuseBlockItem.mouseScrolled(deltaY) || ChangeLengthWireInteractionBehaviour.mouseScrolled(deltaY);
-    }
-
     private static void serverTick(net.minecraft.server.MinecraftServer server) {
         if (ModEvents.changedConfigs.getAndSet(false))
             for (ServerLevel level : server.getAllLevels()) {

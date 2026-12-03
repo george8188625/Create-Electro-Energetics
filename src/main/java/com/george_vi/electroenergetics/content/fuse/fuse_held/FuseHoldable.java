@@ -74,6 +74,7 @@ public abstract class FuseHoldable {
             return NonNullList.of(Items.AIR.getDefaultInstance(), CEETags.itemFromTag(CEETags.FUSE_BYPASS_ITEM).getDefaultInstance());
         }
 
+        @net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
         @Override
         public void render(CompoundTag data, PoseStack pose, SubmitNodeCollector queue, int light) {
             CachedBuffers.partial(CEEPartialModels.FUSE_HOLDER_COPPER_CONDUCTOR, Blocks.ANDESITE.defaultBlockState())

@@ -28,7 +28,7 @@ public class CEERegistries {
 
     public static final Registry<PantographType> PANTOGRAPH_TYPE = synced("pantograph_type", "standard");
 
-    public static final Registry<PanelAttachmentType> PANEL_ATTACHMENT_TYPE = synced("panel_attachment_type", "empty");
+    public static final Registry<PanelAttachmentType> PANEL_ATTACHMENT_TYPE = syncedSimple("panel_attachment_type");
 
     public static final Registry<SimulatedDeviceType<?>> SIMULATED_DEVICE_TYPE = local("simulated_device_type");
 
@@ -46,6 +46,13 @@ public class CEERegistries {
     private static <T> Registry<T> synced(String name, String defaultId) {
         ResourceKey<Registry<T>> key = ResourceKey.createRegistryKey(CreateElectroEnergetics.rl(name));
         return FabricRegistryBuilder.createDefaulted(key, CreateElectroEnergetics.rl(defaultId))
+                .attribute(RegistryAttribute.SYNCED)
+                .buildAndRegister();
+    }
+
+    private static <T> Registry<T> syncedSimple(String name) {
+        ResourceKey<Registry<T>> key = ResourceKey.createRegistryKey(CreateElectroEnergetics.rl(name));
+        return FabricRegistryBuilder.create(key)
                 .attribute(RegistryAttribute.SYNCED)
                 .buildAndRegister();
     }

@@ -51,6 +51,7 @@ public class ThrottleWheelPanelAttachment extends PanelAttachment implements Ele
         super(type);
     }
 
+    @net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
     @Override
     public void render(ElectricalPanelBlockEntity be, float partialTicks, PoseStack ms,
                        SubmitNodeCollector queue, int light, int overlay) {

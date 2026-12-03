@@ -70,6 +70,7 @@ public class FuseHeldSwitch extends FuseHoldable {
         return true;
     }
 
+    @net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
     @Override
     public void render(CompoundTag data, PoseStack pose, SubmitNodeCollector queue, int light) {
         CachedBuffers.partial(data.getBooleanOr("Closed", false) ? CEEPartialModels.FUSE_HOLDER_SWITCH_CLOSED :

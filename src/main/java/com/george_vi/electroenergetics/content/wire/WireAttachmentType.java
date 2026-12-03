@@ -53,6 +53,7 @@ public abstract class WireAttachmentType {
             return 0;
         }
 
+        @net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
         @Override
         public void render(PoseStack pose, SubmitNodeCollector queue, WireAttachment attachment, Vec3 pos, int light, float pitch) {
 

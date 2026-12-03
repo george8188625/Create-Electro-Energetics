@@ -56,6 +56,7 @@ public class FuseHeldIndicatorBulb extends FuseHoldable {
         return true;
     }
 
+    @net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
     @Override
     public void render(CompoundTag data, PoseStack pose, SubmitNodeCollector queue, int light) {
         float lightStrength = data.getFloatOr("Light", 0f);

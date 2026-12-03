@@ -63,13 +63,13 @@ public class CarriageMixin implements IPantographList {
         return false;
     }
 
-    @Inject(method = "read(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/core/HolderLookup$Provider;Lcom/simibubi/create/content/trains/graph/TrackGraph;Lcom/simibubi/create/content/trains/graph/DimensionPalette;)Lcom/simibubi/create/content/trains/entity/Carriage;", at=@At("RETURN"), remap = false)
-    private static void electroEnergetics$read(CompoundTag tag, HolderLookup.Provider registries, TrackGraph graph, DimensionPalette dimensions, CallbackInfoReturnable<Carriage> cir) {
+    @Inject(method = "read", at=@At("RETURN"))
+    private static void electroEnergetics$read(net.minecraft.world.level.storage.ValueInput tag, TrackGraph graph, DimensionPalette dimensions, CallbackInfoReturnable<Carriage> cir) {
         Carriage carriage = cir.getReturnValue();
         List<TrainPantographEntry> pantographs = new ArrayList<>();
-        NBTHelper.iterateCompoundList(tag.getListOrEmpty("CEEPantographs"), pt -> {
-            BlockPos pos = NBTHelper.readBlockPos(pt, "Pos");
-            BlockPos originalPos = NBTHelper.readBlockPos(pt, "OriginalPos");
+        for (net.minecraft.world.level.storage.ValueInput pt : tag.childrenListOrEmpty("CEEPantographs")) {
+            BlockPos pos = pt.read("Pos", BlockPos.CODEC).orElse(BlockPos.ZERO);
+            BlockPos originalPos = pt.read("OriginalPos", BlockPos.CODEC).orElse(BlockPos.ZERO);
             boolean forward = pt.getBooleanOr("Forward", false);
             boolean active = pt.getBooleanOr("Active", false);
             Identifier pantographTypeId = Identifier.tryParse(pt.getStringOr("TypeID", ""));
@@ -84,7 +84,7 @@ public class CarriageMixin implements IPantographList {
             }
 
             pantographs.add(new TrainPantographEntry(originalPos, pos, type, active, forward));
-        });
+        }
         ((IPantographList)carriage).electroEnergetics$setPantographList(pantographs);
         ((IPantographList)carriage).electroEnergetics$setElectricMotor(tag.getBooleanOr("CEEHasElectricMotor", false));
     }
@@ -118,12 +118,11 @@ public class CarriageMixin implements IPantographList {
             trainExtension.setSoundType(choice.soundType());
     }
 
-    @Inject(method = "write(Lcom/simibubi/create/content/trains/graph/DimensionPalette;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/nbt/CompoundTag;", at=@At("RETURN"), remap = false)
-    public void electroEnergetics$write(DimensionPalette dimensions, HolderLookup.Provider registries, CallbackInfoReturnable<CompoundTag> cir) {
-        CompoundTag tag = cir.getReturnValue();
-        ListTag pantographTag = new ListTag();
+    @Inject(method = "write", at=@At("RETURN"))
+    public void electroEnergetics$write(net.minecraft.world.level.storage.ValueOutput view, DimensionPalette dimensions, CallbackInfo ci) {
+        net.minecraft.world.level.storage.ValueOutput.ValueOutputList list = view.childrenList("CEEPantographs");
         for (TrainPantographEntry e : List.copyOf(electroEnergetics$pantographs)) {
-            CompoundTag pt = new CompoundTag();
+            net.minecraft.world.level.storage.ValueOutput pt = list.addChild();
             pt.store("Pos", BlockPos.CODEC, e.rotatedPos);
             pt.store("OriginalPos", BlockPos.CODEC, e.originalPos);
             pt.putBoolean("Forward", e.facingForward);
@@ -131,10 +130,8 @@ public class CarriageMixin implements IPantographList {
             Identifier key = CEERegistries.PANTOGRAPH_TYPE.getKey(e.type);
             if (key != null)
                 pt.putString("TypeID", key.toString());
-            pantographTag.add(pt);
         }
-        tag.put("CEEPantographs", pantographTag);
-        tag.putBoolean("CEEHasElectricMotor", electroEnergetics$hasMotor);
+        view.putBoolean("CEEHasElectricMotor", electroEnergetics$hasMotor);
     }
 
     @Inject(method = "setTrain", at=@At("TAIL"), remap = false)

@@ -91,6 +91,7 @@ public class FuseHeldFuse extends FuseHoldable {
         return NonNullList.of(Items.AIR.getDefaultInstance(), stack);
     }
 
+    @net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
     @Override
     public void render(CompoundTag data, PoseStack pose, SubmitNodeCollector queue, int light) {
         CachedBuffers.partial(data.getBooleanOr("Broken", false) ? CEEPartialModels.FUSE_HOLDER_BROKEN_FUSE : CEEPartialModels.FUSE_HOLDER_FUSE, Blocks.ANDESITE.defaultBlockState())

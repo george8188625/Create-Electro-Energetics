@@ -46,3 +46,5 @@
 6. Миксины: сверить цели (`CarriageSounds`, `SafeBlockEntityRenderer` и др.), `MouseHandler` -> `GameEvents.mouseScrolled`.
 7. Ресурсы: `assets/.../items/*.json`, проверка форматов. Потом CC: Tweaked, затем отложенные интеграции.
 CarriageSoundsMixin: в Create Fly нет CarriageSounds — отключён, см. todo-integrations
+ComparatorBlockMixin удалён: в 26.2 ваниль уже передаёт Direction в getAnalogOutputSignal
+plant_oil: compacting -> mixing (Create Fly compacting требует предметный результат)
