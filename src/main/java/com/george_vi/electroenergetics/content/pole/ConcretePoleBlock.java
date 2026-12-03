@@ -135,10 +135,10 @@ public class ConcretePoleBlock extends SimpleElectricalDeviceBlock<ConcretePoleD
 
         if (!bottom && direction == Direction.DOWN &&
                 below.getValue(AXIS) != state.getValue(AXIS))
-                level.setBlock(pos, state.cycle(AXIS), 3);
+                ((net.minecraft.world.level.LevelAccessor) level).setBlock(pos, state.cycle(AXIS), 3);
         if (!top && direction == Direction.UP &&
                 above.getValue(AXIS) != state.getValue(AXIS))
-            level.setBlock(pos, state.cycle(AXIS), 3);
+            ((net.minecraft.world.level.LevelAccessor) level).setBlock(pos, state.cycle(AXIS), 3);
 
         return state.setValue(BOTTOM, bottom)
                 .setValue(TOP, top);

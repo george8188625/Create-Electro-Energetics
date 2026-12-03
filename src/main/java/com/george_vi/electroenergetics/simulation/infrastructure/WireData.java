@@ -20,7 +20,7 @@ public class WireData {
         @Override
         public @NotNull WireData decode(ByteBuf buffer) {
             int id = buffer.readInt();
-            WireType wireType = CEERegistries.WIRE_TYPE.getHolder(id).get().value();
+            WireType wireType = CEERegistries.WIRE_TYPE.get(id).get().value();
             float temperature = buffer.readFloat();
             double length = buffer.readDouble();
             return new WireData(wireType, temperature, CatnipStreamCodecBuilders.list(

@@ -60,12 +60,13 @@ public class ResistiveHeaterBlock extends SimpleElectricalDeviceBlock<ResistiveH
                 context.getHorizontalDirection().getOpposite() : context.getHorizontalDirection()), context);
     }
 
-    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+    @Override
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, net.minecraft.world.entity.InsideBlockEffectApplier effectApplier, boolean isPrecise) {
         if (state.getValue(LIT) && entity instanceof LivingEntity) {
             entity.hurt(level.damageSources().campfire(), 1);
         }
 
-        super.entityInside(state, level, pos, entity);
+        super.entityInside(state, level, pos, entity, effectApplier, isPrecise);
     }
 
     @Override

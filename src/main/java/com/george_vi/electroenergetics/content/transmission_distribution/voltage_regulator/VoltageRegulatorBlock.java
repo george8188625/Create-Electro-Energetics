@@ -140,10 +140,10 @@ public class VoltageRegulatorBlock extends SimpleElectricalDeviceBlock<VoltageRe
 
         if (!bottom && direction == Direction.DOWN &&
                 below.getValue(FACING) != state.getValue(FACING))
-            level.setBlock(pos, state.setValue(FACING, below.getValue(FACING)), 3);
+            ((net.minecraft.world.level.LevelAccessor) level).setBlock(pos, state.setValue(FACING, below.getValue(FACING)), 3);
         if (!top && direction == Direction.UP &&
                 above.getValue(FACING) != state.getValue(FACING))
-            level.setBlock(pos, state.setValue(FACING, above.getValue(FACING)), 3);
+            ((net.minecraft.world.level.LevelAccessor) level).setBlock(pos, state.setValue(FACING, above.getValue(FACING)), 3);
 
         return state.setValue(BOTTOM, bottom)
                 .setValue(TOP, top)

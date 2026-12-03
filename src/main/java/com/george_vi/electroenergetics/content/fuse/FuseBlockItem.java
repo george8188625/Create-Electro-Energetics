@@ -64,14 +64,14 @@ public class FuseBlockItem extends BlockItem {
         if (!heldItem.is(CEETags.FUSE_AMPERAGE_SETTING))
             return false;
 
-        if (!AllKeys.altDown())
+        if (!net.minecraft.client.Minecraft.getInstance().hasAltDown())
             return false;
 
         int currentAmperage = heldItem.getOrDefault(CEEDataComponents.FUSE_AMPERAGE, 100);
 
         int change = (int) delta;
         int flooredAmperage = currentAmperage;
-        if (!AllKeys.ctrlDown())
+        if (!net.minecraft.client.Minecraft.getInstance().hasControlDown())
             if (currentAmperage >= 100) {
                 flooredAmperage = Mth.floor(currentAmperage / 10f) * 10;
                 change *= 10;

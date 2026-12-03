@@ -37,8 +37,8 @@ public class WireCuttersWireInteractionBehaviour extends WireInteractionBehaviou
                 player.getInventory().placeItemBackInInventory(data.wireType().getSpooledItem().getDefaultInstance());
             } else {
                 boolean found = false;
-                for (int i = 0; i < player.getInventory().items.size(); i++) {
-                    ItemStack stackInSlot = player.getInventory().items.get(i);
+                for (int i = 0; i < player.getInventory().getNonEquipmentItems().size(); i++) {
+                    ItemStack stackInSlot = player.getInventory().getNonEquipmentItems().get(i);
                     if (CEEItems.EMPTY_SPOOL.isIn(stackInSlot)) {
                         stackInSlot.shrink(1);
                         player.getInventory().placeItemBackInInventory(data.wireType().getSpooledItem().getDefaultInstance());

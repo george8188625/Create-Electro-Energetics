@@ -63,7 +63,7 @@ public class AltitudeSensorPanelAttachment extends PanelAttachment {
         if (radial) {
             dialBuffer.rotateZCentered((float) (visualHeight * Math.PI / 2.0));
         } else {
-            double value = (visualHeight - level.getMinBuildHeight()) / (level.getMaxY() - level.getMinBuildHeight());
+            double value = (visualHeight - level.getMinY()) / (level.getMaxY() - level.getMinY());
             dialBuffer.translate(0, (value * 8f - 4f) / 16f, 0);
         }
 

@@ -74,8 +74,8 @@ public class TransformerBehaviour {
             lastSecondaryVoltage = tag.getDoubleOr("LastSecondaryVoltage", 0.0);
             backwards = tag.getBooleanOr("Backwards", false);
 
-            long[] pArr = tag.getLongArray("PrimaryVoltages");
-            long[] sArr = tag.getLongArray("SecondaryVoltages");
+            long[] pArr = tag.getLongArray("PrimaryVoltages").orElse(new long[0]);
+            long[] sArr = tag.getLongArray("SecondaryVoltages").orElse(new long[0]);
 
             feed = tag.getDoubleOr("Feed", 0.0);
             load = tag.getDoubleOr("Load", 0.0);

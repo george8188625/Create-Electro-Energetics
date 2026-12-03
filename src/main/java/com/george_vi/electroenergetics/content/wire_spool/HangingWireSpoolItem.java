@@ -1,5 +1,6 @@
 package com.george_vi.electroenergetics.content.wire_spool;
 
+import net.minecraft.core.component.DataComponents;
 import com.george_vi.electroenergetics.CEEDataComponents;
 import com.george_vi.electroenergetics.foundation.device.ElectricalDeviceBlock;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
@@ -72,9 +73,9 @@ public class HangingWireSpoolItem extends Item {
 
         if (wireType.get() instanceof WireType.Dyeable dyeableWire &&
                 player != null &&
-                player.getOffhandItem().getItem() instanceof DyeItem di) {
+                player.getOffhandItem().has(DataComponents.DYE)) {
 
-            WireType newWiretype = dyeableWire.getDyed(di.getDyeColor());
+            WireType newWiretype = dyeableWire.getDyed(player.getOffhandItem().get(DataComponents.DYE));
             sd.connect(hoveredNode, newNode, WireData.ofLength(newWiretype, 4));
         } else
             sd.connect(hoveredNode, newNode, WireData.ofLength(wireType.get(), 4));

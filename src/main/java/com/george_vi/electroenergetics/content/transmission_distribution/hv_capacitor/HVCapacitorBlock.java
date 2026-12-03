@@ -89,9 +89,9 @@ public class HVCapacitorBlock extends DirectionalRolledDeviceBlock<HVCapacitorDe
                 aboveState.getValue(FACING) == state.getValue(FACING) &&
                 aboveState.getValue(ROLL) == state.getValue(ROLL);
         if (sliced != state.getValue(SLICED)) {
-            LevelTickAccess<Block> blockTicks = level.getBlockTicks();
+            LevelTickAccess<Block> blockTicks = ((net.minecraft.world.level.LevelAccessor) level).getBlockTicks();
             if (!blockTicks.hasScheduledTick(pos, this))
-                level.scheduleTick(pos, this, 1);
+                ((net.minecraft.world.level.LevelAccessor) level).scheduleTick(pos, this, 1);
         }
 
         return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random).setValue(SLICED, sliced);

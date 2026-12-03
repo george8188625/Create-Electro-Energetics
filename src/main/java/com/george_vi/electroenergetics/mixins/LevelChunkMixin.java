@@ -54,7 +54,7 @@ public class LevelChunkMixin {
         ChunkPos chunkPos = self.getPos();
         LevelChunkSection[] sections = self.getSections();
 
-        int minY = self.getMinBuildHeight();
+        int minY = self.getMinY();
 
         for (int sectionIndex = 0; sectionIndex < sections.length; sectionIndex++) {
             LevelChunkSection section = sections[sectionIndex];

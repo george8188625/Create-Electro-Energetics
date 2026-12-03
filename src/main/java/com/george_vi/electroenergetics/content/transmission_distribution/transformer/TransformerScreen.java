@@ -146,7 +146,7 @@ public class TransformerScreen extends AbstractSimiScreen {
         if (mouseX > primaryX && mouseX <= primaryX + sliderWidth &&
                 mouseY > primaryY && mouseY <= primaryY + sliderHeight) {
             int prev = inverted ? secondaryTurns : primaryTurns;
-            int newValue = Mth.clamp(prev + (scrollY > 0 ? 1 : -1) * (hasShiftDown() ? 5 : 1), 1, 240);
+            int newValue = Mth.clamp(prev + (scrollY > 0 ? 1 : -1) * (net.minecraft.client.Minecraft.getInstance().hasShiftDown() ? 5 : 1), 1, 240);
 
             if (inverted)
                 secondaryTurns = newValue;
@@ -161,7 +161,7 @@ public class TransformerScreen extends AbstractSimiScreen {
         if (mouseX > secondaryX && mouseX <= secondaryX + sliderWidth &&
                 mouseY > secondaryY && mouseY <= secondaryY + sliderHeight) {
             int prev = inverted ? primaryTurns : secondaryTurns;
-            int newValue = Mth.clamp(prev + (scrollY > 0 ? 1 : -1) * (hasShiftDown() ? 5 : 1), 1, 240);
+            int newValue = Mth.clamp(prev + (scrollY > 0 ? 1 : -1) * (net.minecraft.client.Minecraft.getInstance().hasShiftDown() ? 5 : 1), 1, 240);
 
             if (inverted)
                 primaryTurns = newValue;

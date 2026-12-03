@@ -80,7 +80,7 @@ public class SF6BreakerDevice extends SimpleElectricalDevice implements VirtualR
     public void read(CompoundTag tag) {
         this.powered = tag.getBooleanOr("Closed", false);
         this.base = tag.getBooleanOr("Base", false);
-        byte[] arr = tag.getByteArray("Power");
+        byte[] arr = tag.getByteArray("Power").orElse(new byte[0]);
         if (arr.length == this.power.length)
             this.power = arr;
     }

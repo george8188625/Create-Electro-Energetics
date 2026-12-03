@@ -1,5 +1,6 @@
 package com.george_vi.electroenergetics.content.fuse.fuse_held;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 
 import com.george_vi.electroenergetics.CEEBlocks;
@@ -49,8 +50,8 @@ public class FuseHeldIndicatorBulb extends FuseHoldable {
     public boolean interact(CompoundTag data, ItemStack stack, Level level, BlockPos pos) {
         if (stack.is(CEETags.FUSE_WRENCH))
             return false;
-        if (stack.getItem() instanceof DyeItem di)
-            data.putString("Color", di.getDyeColor().getSerializedName());
+        if (stack.has(DataComponents.DYE))
+            data.putString("Color", stack.get(DataComponents.DYE).getSerializedName());
 
         return true;
     }

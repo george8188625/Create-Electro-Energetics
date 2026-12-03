@@ -1,5 +1,6 @@
 package com.george_vi.electroenergetics.content.electrical_panel.special_interaction;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 
 import com.george_vi.electroenergetics.CEEPartialModels;
@@ -139,7 +140,7 @@ public class AnalogLeverPanelAttachment extends PanelAttachment implements Elect
 
         if (stack.is(AllBlocks.REDSTONE_LINK.asItem())) {
             if (!level.isClientSide() && player instanceof ServerPlayer && player.mayBuild())
-                player.openMenu(this, this::writeForConfiguration);
+                openHandledScreen((net.minecraft.server.level.ServerPlayer) player);
             return InteractionResult.SUCCESS;
         }
 
@@ -151,8 +152,8 @@ public class AnalogLeverPanelAttachment extends PanelAttachment implements Elect
             return InteractionResult.SUCCESS;
         }
 
-        if (stack.getItem() instanceof DyeItem di) {
-            color = di.getDyeColor();
+        if (stack.has(DataComponents.DYE)) {
+            color = stack.get(DataComponents.DYE);
             level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS);
             sendData();
             return InteractionResult.SUCCESS;

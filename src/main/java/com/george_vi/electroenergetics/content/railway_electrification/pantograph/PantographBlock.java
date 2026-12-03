@@ -1,5 +1,6 @@
 package com.george_vi.electroenergetics.content.railway_electrification.pantograph;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.level.redstone.Orientation;
 
 import net.minecraft.util.RandomSource;
@@ -71,7 +72,7 @@ public class PantographBlock extends SimpleElectricalDeviceBlock<PantographDevic
         BlockState facingState = level.getBlockState(pos.relative(state.getValue(FACING).getOpposite()));
         if (CEEBlocks.PANTOGRAPH.has(facingState) && facingState.getValue(FACING).equals(state.getValue(FACING).getOpposite())) {
             if (!state.getValue(DOUBLE)) {
-                level.setBlock(pos.relative(state.getValue(FACING).getOpposite()), facingState.setValue(DOUBLE, true), 2);
+                ((net.minecraft.world.level.LevelAccessor) level).setBlock(pos.relative(state.getValue(FACING).getOpposite()), facingState.setValue(DOUBLE, true), 2);
                 return state.setValue(DOUBLE, true);
             }
         } else if (state.getValue(DOUBLE))
@@ -116,11 +117,11 @@ public class PantographBlock extends SimpleElectricalDeviceBlock<PantographDevic
             }
             return InteractionResult.SUCCESS;
         }
-        if (!(stack.getItem() instanceof DyeItem di))
+        if (!(stack.has(DataComponents.DYE)))
             return InteractionResult.TRY_WITH_EMPTY_HAND;
 
         if (level.getBlockEntity(pos) instanceof PantographBlockEntity be) {
-            be.color = di.getDyeColor();
+            be.color = stack.get(DataComponents.DYE);
 
             if (!level.isClientSide())
                 be.sendData();
@@ -128,7 +129,7 @@ public class PantographBlock extends SimpleElectricalDeviceBlock<PantographDevic
 
         if (state.getValue(DOUBLE)) {
             if (level.getBlockEntity(pos.relative(state.getValue(FACING).getOpposite())) instanceof PantographBlockEntity be) {
-                be.color = di.getDyeColor();
+                be.color = stack.get(DataComponents.DYE);
 
                 if (!level.isClientSide())
                     be.sendData();

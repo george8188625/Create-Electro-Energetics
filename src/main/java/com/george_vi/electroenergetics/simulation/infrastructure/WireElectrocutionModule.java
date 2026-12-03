@@ -165,8 +165,8 @@ public class WireElectrocutionModule {
 
         if (damageSource == null || hvDamageSource == null) {
             Registry<DamageType> registry = level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE);
-            damageSource = new DamageSource(registry.getHolderOrThrow(CEEDamageTypes.ELECTROCUTION));
-            hvDamageSource = new DamageSource(registry.getHolderOrThrow(CEEDamageTypes.HV_ELECTROCUTION));
+            damageSource = new DamageSource(registry.getOrThrow(CEEDamageTypes.ELECTROCUTION));
+            hvDamageSource = new DamageSource(registry.getOrThrow(CEEDamageTypes.HV_ELECTROCUTION));
         }
 
         for (Iterator<Map.Entry<Entity, ElectrocutionEntry>> iterator = electrocutions.entrySet().iterator(); iterator.hasNext(); ) {

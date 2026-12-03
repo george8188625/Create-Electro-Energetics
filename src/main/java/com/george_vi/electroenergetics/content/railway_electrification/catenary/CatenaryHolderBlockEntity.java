@@ -41,12 +41,12 @@ public class CatenaryHolderBlockEntity extends SmartBlockEntity {
 
     @Override
     public void tick() {
-        if (attachedTo == null || attachedTo.getCenter().length() > 7 || !countsAsPole(attachedTo.offset(worldPosition))) {
+        if (attachedTo == null || net.minecraft.world.phys.Vec3.atCenterOf(attachedTo).length() > 7 || !countsAsPole(attachedTo.offset(worldPosition))) {
             BlockPos polePos = null;
             float shortestDistance = 999;
             for (BlockPos.MutableBlockPos offset : offsets) {
                 BlockPos pos = offset.immutable();
-                float distance = (float) pos.getCenter().length();
+                float distance = (float) net.minecraft.world.phys.Vec3.atCenterOf(pos).length();
                 if (distance < shortestDistance && countsAsPole(pos.offset(worldPosition))) {
                     polePos = pos;
                     shortestDistance = distance;

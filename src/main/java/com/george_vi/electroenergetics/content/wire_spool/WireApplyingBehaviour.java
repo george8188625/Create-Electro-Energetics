@@ -260,7 +260,7 @@ public class WireApplyingBehaviour {
             for (Vec3 point : QuadraticWireHelper.cablePoints(selectedPos, hoveredNodePos, isCatenary ? 0 : (heldItem.getItem() instanceof WireSpoolItem wsi ? wsi.wireType.get().getSag() : 1))) {
                 if (level.getRandom().nextInt(7) != 0)
                     continue;
-                level.addParticle(new DustParticleOptions(new Vector3f(canConnect ? .3f : .9f, canConnect ? .9f : .3f, .5f), 1),
+                level.addParticle(new DustParticleOptions(net.minecraft.util.ARGB.colorFromFloat(1f, canConnect ? .3f : .9f, canConnect ? .9f : .3f, .5f), 1),
                         point.x(), point.y(), point.z(),
                         0, 0, 0);
             }

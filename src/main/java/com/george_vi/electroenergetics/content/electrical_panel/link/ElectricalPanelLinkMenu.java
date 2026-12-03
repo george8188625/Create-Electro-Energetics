@@ -4,24 +4,17 @@ import net.minecraft.world.inventory.Slot;
 
 import com.george_vi.electroenergetics.CEEMenuTypes;
 import com.zurrtum.create.foundation.gui.menu.GhostItemMenu;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.MenuType;
 import com.zurrtum.create.infrastructure.items.ItemStackHandler;
 
 public class ElectricalPanelLinkMenu extends AbstractLinkMenu {
 
-    public ElectricalPanelLinkMenu(MenuType<?> type, int id, Inventory inv, RegistryFriendlyByteBuf extraData) {
-        super(type, id, inv, extraData);
-    }
-
-    public ElectricalPanelLinkMenu(MenuType<?> type, int id, Inventory inv, ElectricalPanelLink contentHolder) {
-        super(type, id, inv, contentHolder);
-        this.contentHolder = contentHolder;
+    public ElectricalPanelLinkMenu(int id, Inventory inv, ElectricalPanelLink contentHolder) {
+        super(CEEMenuTypes.ELECTRICAL_PANEL_LINK_MENU, id, inv, contentHolder);
     }
 
     public static ElectricalPanelLinkMenu create(int id, Inventory inv, ElectricalPanelLink contentHolder) {
-        return new ElectricalPanelLinkMenu(CEEMenuTypes.ELECTRICAL_PANEL_LINK_MENU.get(), id, inv, contentHolder);
+        return new ElectricalPanelLinkMenu(id, inv, contentHolder);
     }
 
     @Override

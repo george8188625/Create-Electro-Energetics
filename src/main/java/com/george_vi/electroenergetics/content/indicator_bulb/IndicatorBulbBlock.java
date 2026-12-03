@@ -1,5 +1,6 @@
 package com.george_vi.electroenergetics.content.indicator_bulb;
 
+import net.minecraft.core.component.DataComponents;
 import com.george_vi.electroenergetics.*;
 import com.george_vi.electroenergetics.foundation.base.DirectionalRolledDeviceBlock;
 import com.george_vi.electroenergetics.foundation.nodes.NodeConfigurator;
@@ -116,15 +117,15 @@ public class IndicatorBulbBlock extends DirectionalRolledDeviceBlock<IndicatorBu
 
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (!(stack.getItem() instanceof DyeItem di))
+        if (!(stack.has(DataComponents.DYE)))
             return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
         boolean clickedOnFirst = clickedOnFirst(state, hitResult.getLocation().subtract(Vec3.atLowerCornerOf(pos)));
 
         if (level.getBlockEntity(pos) instanceof IndicatorBulbBlockEntity be) {
             if (clickedOnFirst)
-                be.firstColor = di.getDyeColor();
+                be.firstColor = stack.get(DataComponents.DYE);
             else
-                be.secondColor = di.getDyeColor();
+                be.secondColor = stack.get(DataComponents.DYE);
 
             if (!level.isClientSide())
                 be.sendData();

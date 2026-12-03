@@ -86,7 +86,7 @@ public class SF6BreakerBlock extends SimpleElectricalDeviceBlock<SF6BreakerDevic
     @Override
     public @NotNull BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         boolean isBase = state.getValue(BASE);
-        if (!level.isClientSide() && (player.isCreative() || !player.hasCorrectToolForDrops(state, level, pos)) && !isBase) {
+        if (!level.isClientSide() && (player.isCreative() || !player.hasCorrectToolForDrops(state)) && !isBase) {
             BlockPos otherPos = pos.below();
             BlockState otherState = level.getBlockState(otherPos);
             if (otherState.is(state.getBlock()) && otherState.getValue(BASE)) {

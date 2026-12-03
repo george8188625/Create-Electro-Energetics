@@ -1,5 +1,6 @@
 package com.george_vi.electroenergetics.content.wire_spool;
 
+import net.minecraft.core.component.DataComponents;
 import com.george_vi.electroenergetics.CEEDataComponents;
 import com.george_vi.electroenergetics.CEEItems;
 import com.george_vi.electroenergetics.CEEWireTypes;
@@ -129,8 +130,8 @@ public class WireSpoolItem extends Item implements IInteractDetachedNodes {
                 sd.connectCatenary(hoveredPos, originalPos);
                 WireSparkEffectTicker.placedConnections.computeIfAbsent(level, l -> new Stack<>()).add(Pair.of(new InWorldNodeConnection(originalNode, hoveredNode), Pair.of(hoveredNode.getPosition(level), player)));
             } else {
-                if (wireType.get() instanceof WireType.Dyeable dyeableWire && player.getOffhandItem().getItem() instanceof DyeItem di) {
-                    WireType newWiretype = dyeableWire.getDyed(di.getDyeColor());
+                if (wireType.get() instanceof WireType.Dyeable dyeableWire && player.getOffhandItem().has(DataComponents.DYE)) {
+                    WireType newWiretype = dyeableWire.getDyed(player.getOffhandItem().get(DataComponents.DYE));
                     sd.connect(originalNode, hoveredNode, newWiretype);
                 } else
                     sd.connect(originalNode, hoveredNode, wireType.get());
@@ -207,8 +208,8 @@ public class WireSpoolItem extends Item implements IInteractDetachedNodes {
             if (!sd.getNodes().contains(hoveredNode) || !sd.getNodes().contains(originalNode))
                 return;
 
-            if (wireType.get() instanceof WireType.Dyeable dyeableWire && player.getOffhandItem().getItem() instanceof DyeItem di) {
-                WireType newWiretype = dyeableWire.getDyed(di.getDyeColor());
+            if (wireType.get() instanceof WireType.Dyeable dyeableWire && player.getOffhandItem().has(DataComponents.DYE)) {
+                WireType newWiretype = dyeableWire.getDyed(player.getOffhandItem().get(DataComponents.DYE));
                 sd.connect(originalNode, hoveredNode, newWiretype);
             } else
                 sd.connect(originalNode, hoveredNode, wireType.get());

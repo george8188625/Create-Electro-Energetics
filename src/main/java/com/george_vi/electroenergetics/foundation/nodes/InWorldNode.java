@@ -101,7 +101,7 @@ public class InWorldNode extends Node implements Comparable<InWorldNode> {
      * Reads the node from a compoundTag, converts legacy format to new.
      */
     public static InWorldNode readFromTag(CompoundTag connectionTag) {
-        int[] nodes = connectionTag.getIntArray("Node");
+        int[] nodes = connectionTag.getIntArray("Node").orElse(new int[0]);
         if (nodes.length != 4)
             return new InWorldNode(connectionTag.getIntOr("ID", 0),
                     NBTHelper.readBlockPos(connectionTag, "Pos"));
@@ -294,7 +294,7 @@ public class InWorldNode extends Node implements Comparable<InWorldNode> {
                 if (detachedNode != null && detachedNode.position != null)
                     return BlockPos.containing(detachedNode.position);
             }
-        return BlockPos.containing(SableCompanion.INSTANCE.projectOutOfSubLevel(level, Vec3.atCenterOf((Position)sourcePos)));
+        return BlockPos.containing(SableCompanion.INSTANCE.projectOutOfSubLevel(level, Vec3.atCenterOf(sourcePos)));
     }
 
     @Environment(EnvType.CLIENT)

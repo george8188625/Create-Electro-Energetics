@@ -65,7 +65,7 @@ public class EnergyMeterBlockEntity extends SmartBlockEntity {
         totalEnergy = tag.getDoubleOr("TotalEnergy", 0.0);
         activePower = tag.getDoubleOr("ActivePower", 0.0);
         disconnected = tag.getBooleanOr("Disconnected", false);
-        setOwner(tag.contains("Owner") ? tag.getUUID("Owner") : null);
+        setOwner(tag.contains("Owner") ? tag.read("Owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null) : null);
 
         if (clientPacket)
             smoothTotalEnergy.chase(totalEnergy, first ? 1 : 0.5, LerpedFloat.Chaser.EXP);
@@ -84,7 +84,7 @@ public class EnergyMeterBlockEntity extends SmartBlockEntity {
         tag.putDouble("ActivePower", activePower);
         tag.putBoolean("Disconnected", disconnected);
         if (owner != null)
-            tag.putUUID("Owner", owner);
+            tag.store("Owner", net.minecraft.core.UUIDUtil.CODEC, owner);
     }
 
     @Override

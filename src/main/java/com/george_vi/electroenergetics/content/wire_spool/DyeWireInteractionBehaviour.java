@@ -1,5 +1,6 @@
 package com.george_vi.electroenergetics.content.wire_spool;
 
+import net.minecraft.core.component.DataComponents;
 import com.george_vi.electroenergetics.client.WireRenderer;
 import com.george_vi.electroenergetics.content.wire.interaction.WireInteractionBehaviour;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
@@ -18,7 +19,7 @@ import net.minecraft.world.level.Level;
 public class DyeWireInteractionBehaviour extends WireInteractionBehaviour {
     @Override
     public void interactWire(NodeConnectionPoint point, Level level, Player player, ItemStack stack) {
-        DyeColor color = DyeColor.getColor(stack);
+        DyeColor color = stack.get(DataComponents.DYE);
         if (!(player.level() instanceof ServerLevel sl) || color == null)
             return;
 
@@ -49,7 +50,7 @@ public class DyeWireInteractionBehaviour extends WireInteractionBehaviour {
 
     @Override
     public int getWireDisplayColor(NodeConnectionPoint point, Level level, Player player, ItemStack stack) {
-        DyeColor color = DyeColor.getColor(stack);
+        DyeColor color = stack.get(DataComponents.DYE);
         if (color == null)
             return super.getWireDisplayColor(point, level, player, stack);
         return color.getTextColor();

@@ -14,7 +14,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.MenuProvider;
+import com.zurrtum.create.foundation.gui.menu.MenuBase;
+import com.zurrtum.create.foundation.gui.menu.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -38,7 +39,7 @@ public interface ElectricalPanelLink extends MenuProvider {
             ItemStack linkFrequency = getLinkFrequencies()[i];
             if (linkFrequency.isEmpty())
                 continue;
-            tag.put("LinkFrequency" + i, linkFrequency.save(registries));
+            tag.put("LinkFrequency" + i, ItemStack.CODEC.encodeStart(registries.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), linkFrequency).getOrThrow());
         }
     }
 
@@ -50,7 +51,7 @@ public interface ElectricalPanelLink extends MenuProvider {
             }
             Tag itemTag = tag.get("LinkFrequency" + i);
             if (itemTag != null)
-                getLinkFrequencies()[i] = ItemStack.parse(registries, itemTag).orElse(ItemStack.EMPTY);
+                getLinkFrequencies()[i] = ItemStack.CODEC.parse(registries.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), itemTag).result().orElse(ItemStack.EMPTY);
             else
                 getLinkFrequencies()[i] = ItemStack.EMPTY;
         }
@@ -152,7 +153,8 @@ public interface ElectricalPanelLink extends MenuProvider {
     }
 
     @Override
-    default @Nullable AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
+    default @Nullable MenuBase<?> createMenu(int containerId, Inventory playerInventory, Player player, RegistryFriendlyByteBuf extraData) {
+        writeForConfiguration(extraData);
         return ElectricalPanelLinkMenu.create(containerId, playerInventory, this);
     }
 

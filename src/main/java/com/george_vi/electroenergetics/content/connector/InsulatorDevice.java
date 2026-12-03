@@ -34,7 +34,7 @@ public class InsulatorDevice extends SimpleNonTickingElectricalDevice implements
     @Override
     public void read(CompoundTag tag) {
         this.powered = tag.getBooleanOr("Closed", false);
-        byte[] arr = tag.getByteArray("Powered");
+        byte[] arr = tag.getByteArray("Powered").orElse(new byte[0]);
         if (arr.length == this.power.length)
             this.power = arr;
     }

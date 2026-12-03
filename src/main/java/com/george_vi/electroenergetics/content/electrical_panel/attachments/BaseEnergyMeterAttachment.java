@@ -92,7 +92,7 @@ public abstract class BaseEnergyMeterAttachment extends PanelAttachment {
         disconnected = tag.getBooleanOr("Disconnected", false);
         inverted = tag.getBooleanOr("Inverted", false);
         if (tag.contains("Owner"))
-            owner = tag.getUUID("Owner");
+            owner = tag.read("Owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
 
         if (clientPacket)
             smoothTotalEnergy.chase(totalEnergy, 0.5, LerpedFloat.Chaser.EXP);
@@ -106,6 +106,6 @@ public abstract class BaseEnergyMeterAttachment extends PanelAttachment {
         tag.putBoolean("Disconnected", disconnected);
         tag.putBoolean("Inverted", inverted);
         if (owner != null)
-            tag.putUUID("Owner", owner);
+            tag.store("Owner", net.minecraft.core.UUIDUtil.CODEC, owner);
     }
 }

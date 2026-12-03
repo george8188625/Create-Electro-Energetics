@@ -238,8 +238,8 @@ public class ElectricalPanelBlock extends SimpleElectricalDeviceBlock<Electrical
 
     private InteractionResult interactOnPanelItself(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                                         Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (stack.getItem() instanceof DyeItem item) {
-            DyeColor color = item.getDyeColor();
+        if (stack.has(DataComponents.DYE)) {
+            DyeColor color = stack.get(DataComponents.DYE);
 
             level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS);
 

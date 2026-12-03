@@ -28,7 +28,7 @@ public record ChangeTrainSoundTypePacket(UUID uuid, int soundId) implements Serv
             return;
         if (!(train instanceof ICEETrainExtension trainExtension))
             return;
-        var optionalSoundType = CEERegistries.ELECTRIC_TRAIN_SOUND_TYPE.getHolder(soundId);
+        var optionalSoundType = CEERegistries.ELECTRIC_TRAIN_SOUND_TYPE.get(soundId);
         if (optionalSoundType.isEmpty())
             return;
         trainExtension.setSoundType(optionalSoundType.get().value());

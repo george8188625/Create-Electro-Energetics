@@ -135,7 +135,7 @@ public class ElectricGaugeBlock extends SimpleElectricalDeviceBlock<GaugeDevice>
             return false;
         if (getAxis(state) == Direction.Axis.Y && face != state.getValue(FACING))
             return false;
-        return Block.shouldRenderFace(state, level, pos, face, pos.relative(face)) || level instanceof WrappedLevel;
+        return Block.shouldRenderFace(state, level.getBlockState(pos.relative(face)), face) || level instanceof WrappedLevel;
     }
 
     @Override

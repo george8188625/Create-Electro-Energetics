@@ -107,7 +107,7 @@ public class TransformerCoreBlockEntity extends SmartBlockEntity implements IHav
         for (BlockPos pos : visited) {
             if (worldPosition.equals(pos) || worldPosition.relative(facing).equals(pos))
                 continue;
-            dissipationFactor += 1d / Math.sqrt(pos.getCenter().distanceTo(worldPosition.getCenter().relative(facing, 0.5)));
+            dissipationFactor += 1d / Math.sqrt(net.minecraft.world.phys.Vec3.atCenterOf(pos).distanceTo(net.minecraft.world.phys.Vec3.atCenterOf(worldPosition).relative(facing, 0.5)));
         }
 
         if (!level.getFluidState(worldPosition).is(CEEFluids.TRANSFORMER_OIL.still))

@@ -109,8 +109,8 @@ public interface ElectricalDeviceBlock<T extends SimulatedDevice> extends Device
                     player.getInventory().placeItemBackInInventory(wireData.wireType().getSpooledItem().getDefaultInstance());
                 } else {
                     boolean found = false;
-                    for (int i = 0; i < player.getInventory().items.size(); i++) {
-                        ItemStack stack = player.getInventory().items.get(i);
+                    for (int i = 0; i < player.getInventory().getNonEquipmentItems().size(); i++) {
+                        ItemStack stack = player.getInventory().getNonEquipmentItems().get(i);
                         if (CEEItems.EMPTY_SPOOL.isIn(stack)) {
                             stack.shrink(1);
                             player.getInventory().placeItemBackInInventory(wireData.wireType().getSpooledItem().getDefaultInstance());

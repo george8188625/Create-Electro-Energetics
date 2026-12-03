@@ -104,7 +104,7 @@ public class ChangeLengthWireInteractionBehaviour extends WireInteractionBehavio
 
     @Override
     public DisplayType getWireDisplayType(NodeConnectionPoint point, Level level, Player player, ItemStack stack) {
-        if (!AllKeys.altDown())
+        if (!net.minecraft.client.Minecraft.getInstance().hasAltDown())
             return DisplayType.NONE;
 
         InWorldNodeConnection connection = point.connection();
@@ -124,7 +124,7 @@ public class ChangeLengthWireInteractionBehaviour extends WireInteractionBehavio
     }
 
     public static boolean mouseScrolled(double delta) {
-        if (!AllKeys.altDown() )
+        if (!net.minecraft.client.Minecraft.getInstance().hasAltDown() )
             return false;
 
         Minecraft mc = Minecraft.getInstance();

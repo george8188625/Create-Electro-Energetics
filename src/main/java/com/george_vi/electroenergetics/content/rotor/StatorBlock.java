@@ -96,7 +96,7 @@ public class StatorBlock extends Block implements IWrenchable, ProperWaterlogged
         boolean shouldBeFull = shouldBeFull(state, level, pos);
         if (shouldBeFull != state.getValue(FULL)) {
             level.setBlockAndUpdate(pos, state.setValue(FULL, shouldBeFull));
-            level.updateNeighborsAtExceptFromFacing(rotorPos, rotorState.getBlock(), facing.getOpposite());
+            level.updateNeighborsAt(rotorPos, rotorState.getBlock());
         }
         super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
     }

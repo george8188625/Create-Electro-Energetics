@@ -83,7 +83,7 @@ public class ElectricalPanelBlockEntity extends SmartBlockEntity implements IHav
         ElectricalPanelLayoutType layoutType = ElectricalPanelLayoutType.byIdOrNone(tag.getStringOr("Layout", ""));
 
         for (int i = 0; i < layoutType.slots.length; i++) {
-            CompoundTag attachmentTag = tag.getCompound("Attachment" + i);
+            CompoundTag attachmentTag = tag.getCompoundOrEmpty("Attachment" + i);
             if (attachmentTag.isEmpty())
                 continue;
 
@@ -113,7 +113,7 @@ public class ElectricalPanelBlockEntity extends SmartBlockEntity implements IHav
                                 HolderLookup.Provider registries, boolean clientPacket, Direction facing) {
 
         for (int i = 0; i < toFill.length; i++) {
-            CompoundTag attachmentTag = tag.getCompound("AttachmentSlot" + i);
+            CompoundTag attachmentTag = tag.getCompoundOrEmpty("AttachmentSlot" + i);
             if (attachmentTag.isEmpty()) {
                 toFill[i] = null;
                 continue;

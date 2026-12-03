@@ -17,6 +17,10 @@ public class BiDirectionalLinkScreen extends AbstractLinkScreen<BiDirectionalLin
     private final CEEGuiTextures background = CEEGuiTextures.BIDIRECTIONAL_LINK;
     private IconButton shouldReturn;
 
+    public static BiDirectionalLinkScreen create(net.minecraft.client.Minecraft mc, com.zurrtum.create.foundation.gui.menu.MenuType<ElectricalPanelLink> type, int syncId, Inventory inv, Component title, net.minecraft.network.RegistryFriendlyByteBuf extraData) {
+        return type.create(BiDirectionalLinkScreen::new, syncId, inv, title, ElectricalPanelLink.createOnClient(extraData));
+    }
+
     public BiDirectionalLinkScreen(BiDirectionalLinkMenu container, Inventory inv, Component title) {
         super(container, inv, title);
     }
@@ -26,7 +30,8 @@ public class BiDirectionalLinkScreen extends AbstractLinkScreen<BiDirectionalLin
         assert minecraft != null;
         assert minecraft.player != null;
 
-        setWindowSize(background.getWidth(), background.getHeight() + 4 + PLAYER_INVENTORY.getHeight());
+        imageWidth = background.getWidth();
+        imageHeight = background.getHeight() + 4 + PLAYER_INVENTORY.getHeight();
         setWindowOffset(1, 0);
         super.init();
 

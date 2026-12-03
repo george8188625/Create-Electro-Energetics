@@ -106,7 +106,7 @@ public class TransformerCoreBlock extends SimpleElectricalDeviceBlock<Transforme
     @Override
     public @NotNull BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         Direction facing = state.getValue(FACING);
-        if (!level.isClientSide() && (player.isCreative() || !player.hasCorrectToolForDrops(state, level, pos)) && (facing == Direction.SOUTH || facing == Direction.WEST)) {
+        if (!level.isClientSide() && (player.isCreative() || !player.hasCorrectToolForDrops(state)) && (facing == Direction.SOUTH || facing == Direction.WEST)) {
             BlockPos otherPos = pos.relative(facing);
             BlockState otherState = level.getBlockState(otherPos);
             if (otherState.is(state.getBlock()) && otherState.getValue(FACING) == facing.getOpposite()) {

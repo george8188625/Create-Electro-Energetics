@@ -165,7 +165,7 @@ public class ElectricPropertiesOverlay implements LayeredDraw.Layer {
                     .component();
             graphics.text(mc.font, title, x - mc.font.width(title) / 2, y, titleColor.getRGB());
 
-            if (AllKeys.altDown()) {
+            if (net.minecraft.client.Minecraft.getInstance().hasAltDown()) {
                 ticks = 0;
                 return;
             }

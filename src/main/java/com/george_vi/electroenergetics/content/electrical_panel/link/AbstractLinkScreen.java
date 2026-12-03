@@ -30,7 +30,7 @@ public abstract class AbstractLinkScreen<T extends AbstractLinkMenu> extends Abs
         if (hoveredSlot.hasItem())
             list = getTooltipFromContainerItem(hoveredSlot.getItem());
 
-        graphics.setComponentTooltipForNextFrame(font, addToTooltip(list, hoveredSlot.getSlotIndex()), x, y);
+        graphics.setComponentTooltipForNextFrame(font, addToTooltip(list, hoveredSlot.getContainerSlot()), x, y);
     }
 
     private List<Component> addToTooltip(List<Component> list, int slot) {

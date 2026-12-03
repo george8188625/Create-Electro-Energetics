@@ -1,5 +1,6 @@
 package com.george_vi.electroenergetics.content.electric_motor;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.RandomSource;
 
 import net.minecraft.world.level.ScheduledTickAccess;
@@ -98,8 +99,8 @@ public class ElectricMotorBlock extends DirectionalKineticElectricBlock<Electric
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hitResult) {
 
-        if (stack.getItem() instanceof DyeItem item) {
-            DyeColor color = item.getDyeColor();
+        if (stack.has(DataComponents.DYE)) {
+            DyeColor color = stack.get(DataComponents.DYE);
 
             level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS);
 

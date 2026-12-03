@@ -99,9 +99,9 @@ public class CurrentTransformerBlock extends SimpleElectricalDeviceBlock<Current
         boolean change = false;
         if (CEEBlocks.CURRENT_TRANSFORMER.has(below) == state.getValue(BOTTOM) ||
                 CEEBlocks.CURRENT_TRANSFORMER.has(above) == state.getValue(TOP)) {
-            LevelTickAccess<Block> blockTicks = level.getBlockTicks();
+            LevelTickAccess<Block> blockTicks = ((net.minecraft.world.level.LevelAccessor) level).getBlockTicks();
             if (!blockTicks.hasScheduledTick(pos, this))
-                level.scheduleTick(pos, this, 1);
+                ((net.minecraft.world.level.LevelAccessor) level).scheduleTick(pos, this, 1);
             change = true;
         }
 

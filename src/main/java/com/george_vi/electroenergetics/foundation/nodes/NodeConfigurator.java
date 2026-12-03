@@ -66,7 +66,7 @@ public class NodeConfigurator {
     protected Int2ObjectMap<Vec3> getRotatedNodesRaw(Vec3 vec) {
         Int2ObjectMap<Vec3> result = new Int2ObjectArrayMap<>();
         originalNodes.forEach((id, node) ->
-                result.put(id.intValue(),
+                result.put(id,
                         VecHelper.rotate(node.subtract(VecHelper.CENTER_OF_ORIGIN), vec.x, vec.y, vec.z)
                                 .add(VecHelper.CENTER_OF_ORIGIN)));
         return result;
@@ -75,7 +75,7 @@ public class NodeConfigurator {
     protected Int2ObjectMap<Vec3> getScaledNodes(double x, double y, double z) {
         Int2ObjectMap<Vec3> result = new Int2ObjectArrayMap<>();
         originalNodes.forEach((id, node) ->
-                result.put(id.intValue(), node
+                result.put(id, node
                         .subtract(VecHelper.CENTER_OF_ORIGIN)
                         .multiply(x, y, z)
                         .add(VecHelper.CENTER_OF_ORIGIN)));
