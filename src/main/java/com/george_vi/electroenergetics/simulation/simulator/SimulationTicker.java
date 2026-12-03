@@ -22,7 +22,7 @@ import it.unimi.dsi.fastutil.objects.ObjectDoublePair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.NeoForge;
+import com.george_vi.electroenergetics.events.GameEvents;
 
 import java.util.*;
 import java.util.concurrent.ExecutionException;
@@ -104,7 +104,7 @@ public class SimulationTicker {
 
         profiler.popPush("addToGraphEvent");
 
-        NeoForge.EVENT_BUS.post(new AddToElectricGraphEvent(circuitBuilder, level, sd));
+        GameEvents.addToElectricGraph(new AddToElectricGraphEvent(circuitBuilder, level, sd));
 
         profiler.pop();
         profiler.pop();
@@ -227,7 +227,7 @@ public class SimulationTicker {
         
         sd.wireLifetimeModule.finishSimulation(simulationResults);
 
-        NeoForge.EVENT_BUS.post(new FinishElectricSimulationEvent(simulationResults, level, sd));
+        GameEvents.finishElectricSimulation(new FinishElectricSimulationEvent(simulationResults, level, sd));
 
         if (!circuitBuilder.allNodes().isEmpty())
             sd.setDirty();

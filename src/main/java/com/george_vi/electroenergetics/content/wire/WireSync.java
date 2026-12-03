@@ -82,16 +82,16 @@ public class WireSync {
         // If is in chunksToLoad and not in chunks, then it has not yet been loaded, but will be now.
         List<CatenaryConnection> newCatenary = sd.getAllCatenaryConnections().stream().filter(
                 c ->
-                        (chunksToLoad.includes(ChunkPos.asLong(c.pos1())) &&
-                        !chunks.includes(ChunkPos.asLong(c.pos2()))) ||
-                        (chunksToLoad.includes(ChunkPos.asLong(c.pos2())) &&
-                        !chunks.includes(ChunkPos.asLong(c.pos1())))
+                        (chunksToLoad.includes(ChunkPos.containing(c.pos1()).pack()) &&
+                        !chunks.includes(ChunkPos.containing(c.pos2()).pack())) ||
+                        (chunksToLoad.includes(ChunkPos.containing(c.pos2()).pack()) &&
+                        !chunks.includes(ChunkPos.containing(c.pos1()).pack()))
         ).toList();
 
         CEENetwork.sendToClient(player, new SendCatenaryPacket(newCatenary));
 
         List<InWorldNode> nodesToRemove = new ArrayList<>(sd.getNodes().stream().filter(n ->
-                chunksToRemove.contains(ChunkPos.asLong(n.sableSourcePos(level)))).toList());
+                chunksToRemove.contains(ChunkPos.containing(n.sableSourcePos(level)).pack())).toList());
         List<InWorldNodeConnection> connectionsToRemove = new ArrayList<>();
         for (InWorldNode node : nodesToRemove) {
 
@@ -113,12 +113,12 @@ public class WireSync {
 
         List<CatenaryConnection> catenaryToRemove = sd.getAllCatenaryConnections().stream().filter(
                 c ->
-                        (chunks.includes(ChunkPos.asLong(c.pos1())) &&
-                        !chunksToLoad.includes(ChunkPos.asLong(c.pos1())) &&
-                        !chunksToLoad.includes(ChunkPos.asLong(c.pos2()))) ||
-                        (chunks.includes(ChunkPos.asLong(c.pos2())) &&
-                        !chunksToLoad.includes(ChunkPos.asLong(c.pos1())) &&
-                        !chunksToLoad.includes(ChunkPos.asLong(c.pos2())))
+                        (chunks.includes(ChunkPos.containing(c.pos1()).pack()) &&
+                        !chunksToLoad.includes(ChunkPos.containing(c.pos1()).pack()) &&
+                        !chunksToLoad.includes(ChunkPos.containing(c.pos2()).pack())) ||
+                        (chunks.includes(ChunkPos.containing(c.pos2()).pack()) &&
+                        !chunksToLoad.includes(ChunkPos.containing(c.pos1()).pack()) &&
+                        !chunksToLoad.includes(ChunkPos.containing(c.pos2()).pack()))
         ).toList();
 
         CEENetwork.sendToClient(player, new ClearCatenaryPacket(catenaryToRemove, false));
@@ -126,9 +126,9 @@ public class WireSync {
 
     public void handleWireRemoved(InWorldNodeConnection connection) {
         Vec3 pos1 = sd.getNodePositionOrCenter(connection.node1());
-        long chunk1 = ChunkPos.asLong(Mth.floor(pos1.x) >> 4, Mth.floor(pos1.z) >> 4);
+        long chunk1 = new ChunkPos(Mth.floor(pos1.x) >> 4, Mth.floor(pos1.z) >> 4).pack();
         Vec3 pos2 = sd.getNodePositionOrCenter(connection.node2());
-        long chunk2 = ChunkPos.asLong(Mth.floor(pos2.x) >> 4, Mth.floor(pos2.z) >> 4);
+        long chunk2 = new ChunkPos(Mth.floor(pos2.x) >> 4, Mth.floor(pos2.z) >> 4).pack();
         for (ServerPlayer player : level.getPlayers(p -> true)) {
             for (long loadedChunk : loadedChunks.getOrDefault(player.getUUID(), ChunkCuboidEntry.ZERO))
                 if (loadedChunk == chunk1 || loadedChunk == chunk2) {
@@ -140,9 +140,9 @@ public class WireSync {
 
     public void handleWireAdded(InWorldNodeConnection connection, WireData data) {
         Vec3 pos1 = sd.getNodePositionOrCenter(connection.node1());
-        long chunk1 = ChunkPos.asLong(Mth.floor(pos1.x) >> 4, Mth.floor(pos1.z) >> 4);
+        long chunk1 = new ChunkPos(Mth.floor(pos1.x) >> 4, Mth.floor(pos1.z) >> 4).pack();
         Vec3 pos2 = sd.getNodePositionOrCenter(connection.node2());
-        long chunk2 = ChunkPos.asLong(Mth.floor(pos2.x) >> 4, Mth.floor(pos2.z) >> 4);
+        long chunk2 = new ChunkPos(Mth.floor(pos2.x) >> 4, Mth.floor(pos2.z) >> 4).pack();
         data.lastChunk1 = chunk1;
         data.lastChunk2 = chunk2;
         for (ServerPlayer player : level.getPlayers(p -> true)) {
@@ -155,8 +155,8 @@ public class WireSync {
     }
 
     public void handleCatenaryRemoved(BlockPos pos1, BlockPos pos2) {
-        long chunk1 = ChunkPos.asLong(pos1);
-        long chunk2 = ChunkPos.asLong(pos2);
+        long chunk1 = ChunkPos.containing(pos1).pack();
+        long chunk2 = ChunkPos.containing(pos2).pack();
         for (ServerPlayer player : level.getPlayers(p -> true)) {
             for (long loadedChunk : loadedChunks.getOrDefault(player.getUUID(), ChunkCuboidEntry.ZERO))
                 if (loadedChunk == chunk1 || loadedChunk == chunk2) {
@@ -167,8 +167,8 @@ public class WireSync {
     }
 
     public void handleCatenaryAdded(BlockPos pos1, BlockPos pos2) {
-        long chunk1 = ChunkPos.asLong(pos1);
-        long chunk2 = ChunkPos.asLong(pos2);
+        long chunk1 = ChunkPos.containing(pos1).pack();
+        long chunk2 = ChunkPos.containing(pos2).pack();
         for (ServerPlayer player : level.getPlayers(p -> true)) {
             for (long loadedChunk : loadedChunks.getOrDefault(player.getUUID(), ChunkCuboidEntry.ZERO))
                 if (loadedChunk == chunk1 || loadedChunk == chunk2) {
@@ -185,8 +185,8 @@ public class WireSync {
     }
 
     public void handleWireRepositioned(InWorldNodeConnection connection, WireData data) {
-        long chunk1 = ChunkPos.asLong(connection.node1().sableSourcePos(level));
-        long chunk2 = ChunkPos.asLong(connection.node2().sableSourcePos(level));
+        long chunk1 = ChunkPos.containing(connection.node1().sableSourcePos(level)).pack();
+        long chunk2 = ChunkPos.containing(connection.node2().sableSourcePos(level)).pack();
         long lastChunk1 = data.lastChunk1;
         long lastChunk2 = data.lastChunk2;
 
@@ -210,7 +210,7 @@ public class WireSync {
 
     public void handleNodeLabelRename(InWorldNodeData nodeData) {
         Vec3 globalPos = nodeData.getGlobalPos();
-        long chunk = ChunkPos.asLong(Mth.floor(globalPos.x) >> 4, Mth.floor(globalPos.z) >> 4);
+        long chunk = new ChunkPos(Mth.floor(globalPos.x) >> 4, Mth.floor(globalPos.z) >> 4).pack();
 
         for (ServerPlayer player : level.getPlayers(p -> true)) {
             ChunkCuboidEntry playerChunks = loadedChunks.getOrDefault(player.getUUID(), ChunkCuboidEntry.ZERO);
@@ -222,7 +222,7 @@ public class WireSync {
 
     public void handleNodeCreate(InWorldNodeData nodeData) {
         Vec3 globalPos = nodeData.getGlobalPos();
-        long chunk = ChunkPos.asLong(Mth.floor(globalPos.x) >> 4, Mth.floor(globalPos.z) >> 4);
+        long chunk = new ChunkPos(Mth.floor(globalPos.x) >> 4, Mth.floor(globalPos.z) >> 4).pack();
         nodeData.lastChunk = chunk;
 
         if (nodeData.label != null || nodeData.detachedNodeType != null)
@@ -238,7 +238,7 @@ public class WireSync {
         if (nodeData.label == null && nodeData.detachedNodeType == null)
             return;
         Vec3 globalPos = nodeData.getGlobalPos();
-        long chunk = ChunkPos.asLong(Mth.floor(globalPos.x) >> 4, Mth.floor(globalPos.z) >> 4);
+        long chunk = new ChunkPos(Mth.floor(globalPos.x) >> 4, Mth.floor(globalPos.z) >> 4).pack();
 
         for (ServerPlayer player : level.getPlayers(p -> true)) {
             ChunkCuboidEntry playerChunks = loadedChunks.getOrDefault(player.getUUID(), ChunkCuboidEntry.ZERO);
@@ -249,7 +249,7 @@ public class WireSync {
     }
 
     public void handleNodeMoved(InWorldNodeData nodeData) {
-        long chunk = ChunkPos.asLong(nodeData.node.sableSourcePos(level));
+        long chunk = ChunkPos.containing(nodeData.node.sableSourcePos(level)).pack();
         long lastChunk = nodeData.lastChunk;
 
         if (nodeData.label != null || nodeData.detachedNodeType != null)
@@ -334,7 +334,7 @@ public class WireSync {
 
                 @Override
                 public long nextLong() {
-                    long chunk = ChunkPos.asLong(x, z);
+                    long chunk = new ChunkPos(x, z).pack();
                     x++;
                     if (x >= maxX) {
                         x = minX;

@@ -977,7 +977,7 @@ public class InfrastructureSavedData extends SavedData {
 
         if (!InWorldNode.isFromSubLevel(level, node.sourcePos())) {
 
-            Set<InWorldNode> chunkNodes = NODES_BY_CHUNK.computeIfAbsent(ChunkPos.asLong(node.sourcePos()),
+            Set<InWorldNode> chunkNodes = NODES_BY_CHUNK.computeIfAbsent(ChunkPos.containing(node.sourcePos()).pack(),
                     c -> new HashSet<>());
 
             chunkNodes.add(node);
@@ -1003,13 +1003,13 @@ public class InfrastructureSavedData extends SavedData {
         List<InWorldNodeData> nodesAtPos = NODES_BY_POS.get(nodeData.node.sourcePos());
         if (nodesAtPos != null)
             nodesAtPos.remove(nodeData);
-        Set<InWorldNode> chunkNodes = NODES_BY_CHUNK.computeIfAbsent(ChunkPos.asLong(node.sourcePos()),
+        Set<InWorldNode> chunkNodes = NODES_BY_CHUNK.computeIfAbsent(ChunkPos.containing(node.sourcePos()).pack(),
                 c -> new HashSet<>());
 
         chunkNodes.remove(node);
 
         if (chunkNodes.isEmpty())
-            NODES_BY_CHUNK.remove(ChunkPos.asLong(node.sourcePos()));
+            NODES_BY_CHUNK.remove(ChunkPos.containing(node.sourcePos()).pack());
         return nodeData;
     }
 
