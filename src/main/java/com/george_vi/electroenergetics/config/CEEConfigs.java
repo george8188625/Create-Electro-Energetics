@@ -1,22 +1,13 @@
 package com.george_vi.electroenergetics.config;
 
-import com.zurrtum.create.catnip.config.ConfigBase;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.ModLoadingContext;
-import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.event.config.ModConfigEvent;
-import net.neoforged.neoforge.common.ModConfigSpec;
-import org.apache.commons.lang3.tuple.Pair;
+import com.george_vi.electroenergetics.CreateElectroEnergetics;
+import com.zurrtum.create.catnip.config.Builder;
 
-import java.util.EnumMap;
-import java.util.Map;
-import java.util.function.Supplier;
-
+/**
+ * Конфиги мода (config/electroenergetics/client.json и server.json) на системе конфигов Create Fly.
+ * TODO(26.2): перезагрузка серверного конфига на лету должна выставлять ModEvents.changedConfigs.
+ */
 public class CEEConfigs {
-
-    private static final Map<ModConfig.Type, ConfigBase> CONFIGS = new EnumMap<>(ModConfig.Type.class);
-
     private static CServer server;
     private static CClient client;
 
@@ -28,44 +19,8 @@ public class CEEConfigs {
         return client;
     }
 
-    public static ConfigBase byType(ModConfig.Type type) {
-        return CONFIGS.get(type);
-    }
-
-    private static <T extends ConfigBase> T register(Supplier<T> factory, ModConfig.Type side) {
-        Pair<T, ModConfigSpec> specPair = new ModConfigSpec.Builder().configure(builder -> {
-            T config = factory.get();
-            config.registerAll(builder);
-            return config;
-        });
-
-        T config = specPair.getLeft();
-        config.specification = specPair.getRight();
-        CONFIGS.put(side, config);
-        return config;
-    }
-
-    public static void register(ModLoadingContext context, ModContainer container) {
-        client = register(CClient::new, ModConfig.Type.CLIENT);
-        server = register(CServer::new, ModConfig.Type.SERVER);
-
-        for (Map.Entry<ModConfig.Type, ConfigBase> pair : CONFIGS.entrySet())
-            container.registerConfig(pair.getKey(), pair.getValue().specification);
-    }
-
-    @SubscribeEvent
-    public static void onLoad(ModConfigEvent.Loading event) {
-        for (ConfigBase config : CONFIGS.values())
-            if (config.specification == event.getConfig()
-                    .getSpec())
-                config.onLoad();
-    }
-
-    @SubscribeEvent
-    public static void onReload(ModConfigEvent.Reloading event) {
-        for (ConfigBase config : CONFIGS.values())
-            if (config.specification == event.getConfig()
-                    .getSpec())
-                config.onReload();
+    public static void register() {
+        client = Builder.create(CClient::new, CreateElectroEnergetics.ID, "client");
+        server = Builder.create(CServer::new, CreateElectroEnergetics.ID, "server");
     }
 }
