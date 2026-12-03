@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.transmission_distribution.sf6_breaker;
 
+import net.minecraft.util.RandomSource;
+
+import net.minecraft.world.level.ScheduledTickAccess;
+
 import com.george_vi.electroenergetics.CEEBlocks;
 import com.george_vi.electroenergetics.CEESimulatedDevices;
 import com.george_vi.electroenergetics.foundation.base.SimpleElectricalDeviceBlock;
@@ -111,7 +115,7 @@ public class SF6BreakerBlock extends SimpleElectricalDeviceBlock<SF6BreakerDevic
         super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
     }
 
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random) {
         boolean isBase = state.getValue(BASE);
         if (facing == (isBase ? Direction.UP : Direction.DOWN) && (!CEEBlocks.SF6_BREAKER.has(facingState) || facingState.getValue(BASE) == isBase))
             return Blocks.AIR.defaultBlockState();

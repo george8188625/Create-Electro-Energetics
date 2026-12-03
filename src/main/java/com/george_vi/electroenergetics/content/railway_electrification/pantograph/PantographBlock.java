@@ -1,5 +1,11 @@
 package com.george_vi.electroenergetics.content.railway_electrification.pantograph;
 
+import net.minecraft.util.RandomSource;
+
+import net.minecraft.world.level.ScheduledTickAccess;
+
+import net.minecraft.world.level.LevelReader;
+
 import com.george_vi.electroenergetics.*;
 import com.george_vi.electroenergetics.content.connector.DoubleConnectorDevice;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
@@ -59,7 +65,7 @@ public class PantographBlock extends SimpleElectricalDeviceBlock<PantographDevic
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
         BlockState facingState = level.getBlockState(pos.relative(state.getValue(FACING).getOpposite()));
         if (CEEBlocks.PANTOGRAPH.has(facingState) && facingState.getValue(FACING).equals(state.getValue(FACING).getOpposite())) {
             if (!state.getValue(DOUBLE)) {

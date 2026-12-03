@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.transmission_distribution.transformer;
 
+import net.minecraft.world.level.ScheduledTickAccess;
+
+import net.minecraft.world.level.LevelReader;
+
 import com.george_vi.electroenergetics.*;
 import com.george_vi.electroenergetics.foundation.ProperOilAndWaterloggedBlock;
 import com.george_vi.electroenergetics.foundation.base.SimpleElectricalDeviceBlock;
@@ -89,13 +93,12 @@ public class TransformerCoreBlock extends SimpleElectricalDeviceBlock<Transforme
     }
 
     @Override
-    protected BlockState updateShape(
-            BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-        updateWater(level, state, pos);
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
+        updateWater(level, scheduledTickAccess, state, pos);
 
         Direction facing = state.getValue(FACING);
         if (direction != facing)
-            return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
+            return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
         if (!CEEBlocks.TRANSFORMER_CORE.has(neighborState) || neighborState.getValue(FACING) != facing.getOpposite())
             return Blocks.AIR.defaultBlockState();
         return state;

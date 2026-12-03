@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.sign;
 
+import net.minecraft.util.RandomSource;
+
+import net.minecraft.world.level.ScheduledTickAccess;
+
 import com.george_vi.electroenergetics.CEEShapes;
 import com.george_vi.electroenergetics.content.pole.ConcretePoleBlock;
 import com.zurrtum.create.content.decoration.girder.GirderBlock;
@@ -55,15 +59,14 @@ public class WarningSignBlock extends Block implements ProperWaterloggedBlock {
     }
 
     @Override
-    protected BlockState updateShape(
-            BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-        updateWater(level, state, pos);
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
+        updateWater(level, scheduledTickAccess, state, pos);
 
         if (!canSurvive(state, level, pos))
             return Blocks.AIR.defaultBlockState();
 
         BlockState attachedToState = level.getBlockState(pos.relative(state.getValue(FACING)));
-        return super.updateShape(state, direction, neighborState, level, pos, neighborPos).setValue(ATTACHED, !attachedToState.isFaceSturdy(level, pos, state.getValue(FACING).getOpposite()));
+        return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random).setValue(ATTACHED, !attachedToState.isFaceSturdy(level, pos, state.getValue(FACING).getOpposite()));
     }
 
     @Override

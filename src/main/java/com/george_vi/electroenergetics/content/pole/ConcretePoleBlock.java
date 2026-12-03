@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.pole;
 
+import net.minecraft.world.level.ScheduledTickAccess;
+
+import net.minecraft.world.level.LevelReader;
+
 import com.george_vi.electroenergetics.CEEBlocks;
 import com.george_vi.electroenergetics.CEENodeConfigurations;
 import com.george_vi.electroenergetics.CEESimulatedDevices;
@@ -110,7 +114,7 @@ public class ConcretePoleBlock extends SimpleElectricalDeviceBlock<ConcretePoleD
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
         BlockState below = level.getBlockState(pos.below());
         BlockState above = level.getBlockState(pos.above());
 
@@ -121,7 +125,7 @@ public class ConcretePoleBlock extends SimpleElectricalDeviceBlock<ConcretePoleD
                 level.scheduleTick(pos, this, 1);
         }
 
-        updateWater(level, state, pos);
+        updateWater(level, scheduledTickAccess, state, pos);
 
         boolean bottom = !CEEBlocks.CONCRETE_POLE.has(below);
         boolean top = !CEEBlocks.CONCRETE_POLE.has(above);

@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.transmission_distribution.voltage_regulator;
 
+import net.minecraft.world.level.ScheduledTickAccess;
+
+import net.minecraft.world.level.LevelReader;
+
 import com.george_vi.electroenergetics.*;
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.content.connector.DoubleConnectorBlock;
@@ -99,8 +103,7 @@ public class VoltageRegulatorBlock extends SimpleElectricalDeviceBlock<VoltageRe
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
-                                     LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
         BlockState below = level.getBlockState(pos.below());
         BlockState above = level.getBlockState(pos.above());
 
@@ -115,7 +118,7 @@ public class VoltageRegulatorBlock extends SimpleElectricalDeviceBlock<VoltageRe
 
         boolean sliced = isValidDoubleConnector(above, state.getValue(FACING));
 
-        updateWater(level, state, pos);
+        updateWater(level, scheduledTickAccess, state, pos);
 
         boolean bottom = !CEEBlocks.VOLTAGE_REGULATOR.has(below);
         boolean top = !CEEBlocks.VOLTAGE_REGULATOR.has(above);

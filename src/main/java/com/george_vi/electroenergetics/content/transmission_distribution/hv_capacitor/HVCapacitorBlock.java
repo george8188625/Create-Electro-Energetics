@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.transmission_distribution.hv_capacitor;
 
+import net.minecraft.world.level.ScheduledTickAccess;
+
+import net.minecraft.world.level.LevelReader;
+
 import com.george_vi.electroenergetics.*;
 import com.george_vi.electroenergetics.foundation.base.DirectionalRolledDeviceBlock;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
@@ -79,8 +83,7 @@ public class HVCapacitorBlock extends DirectionalRolledDeviceBlock<HVCapacitorDe
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
-                                     LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
         BlockState aboveState = level.getBlockState(pos.relative(state.getValue(FACING)));
         boolean sliced = CEEBlocks.DOUBLE_CONNECTOR.has(aboveState) &&
                 aboveState.getValue(FACING) == state.getValue(FACING) &&
@@ -91,7 +94,7 @@ public class HVCapacitorBlock extends DirectionalRolledDeviceBlock<HVCapacitorDe
                 level.scheduleTick(pos, this, 1);
         }
 
-        return super.updateShape(state, direction, neighborState, level, pos, neighborPos).setValue(SLICED, sliced);
+        return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random).setValue(SLICED, sliced);
     }
 
     @Override

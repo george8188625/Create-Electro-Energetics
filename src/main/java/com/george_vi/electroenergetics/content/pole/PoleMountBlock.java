@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.pole;
 
+import net.minecraft.util.RandomSource;
+
+import net.minecraft.world.level.ScheduledTickAccess;
+
 import com.george_vi.electroenergetics.CEEShapes;
 import com.zurrtum.create.content.decoration.girder.GirderBlock;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
@@ -82,8 +86,8 @@ public class PoleMountBlock extends Block implements IWrenchable, ProperWaterlog
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-        updateWater(level, state, pos);
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
+        updateWater(level, scheduledTickAccess, state, pos);
         return state;
     }
 
