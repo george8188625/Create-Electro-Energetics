@@ -21,7 +21,6 @@ import com.george_vi.electroenergetics.foundation.WirePoints;
 import com.george_vi.electroenergetics.foundation.device.ElectricalDeviceBlock;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
-import com.george_vi.electroenergetics.mixins.LevelRendererAccessor;
 import com.george_vi.electroenergetics.simulation.WireType;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
 import com.george_vi.electroenergetics.simulation.infrastructure.detached_nodes.DetachedNodeHelper;
@@ -66,19 +65,23 @@ public class WireRenderer {
     protected static Map<CatenaryConnection, WireEffect> CATENARY_EFFECTS = new HashMap<>();
     public static List<CatenaryConnection> CATENARY = new ArrayList<>();
 
+    private static net.minecraft.client.renderer.culling.Frustum frustum;
+
     @Environment(EnvType.CLIENT)
-    public static void render(LevelRenderer levelRenderer, PoseStack pose, Camera camera) {
+    public static void render(net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext ctx) {
+        LevelRenderer levelRenderer = ctx.levelRenderer();
+        PoseStack pose = ctx.poseStack();
         Minecraft mc = Minecraft.getInstance();
+        Camera camera = mc.gameRenderer.mainCamera();
+        frustum = ctx.levelState().cameraRenderState.cullFrustum;
         float partialTick = AnimationTickHolder.getPartialTicks();
         ClientLevel level = mc.level;
         if (level == null)
             return;
         
         Profiler.get().push("renderWires");
-        if (!(levelRenderer instanceof LevelRendererAccessor acc))
-            return;
 
-        SubmitNodeCollector queue = acc.electroEnergetics$getRenderBuffers().bufferSource();
+        SubmitNodeCollector queue = ctx.submitNodeCollector();
 
         LinemansStickRenderer.renderFirstPerson(level, pose, queue, camera);
         ClampMeterRenderer.renderFirstPerson(level, pose, queue, camera);
@@ -87,13 +90,13 @@ public class WireRenderer {
         Map<InWorldNode, List<Vec3>> outerInsulatorJumpers = new HashMap<>();
 
         pose.pushPose();
-        pose.translate(-camera.getPosition().x(), -camera.getPosition().y(), -camera.getPosition().z());
+        pose.translate(-camera.position().x(), -camera.position().y(), -camera.position().z());
 
         float baseCatenaryWidth = 0.66f;
         boolean renderImmediately = !VisualizationManager.supportsVisualization(level);
         if (CEEConfigs.client().disableFlywheelWireRendering.get())
             renderImmediately = true;
-        Vec3 cameraPosition = mc.gameRenderer.getMainCamera().getPosition();
+        Vec3 cameraPosition = mc.gameRenderer.mainCamera().position();
         if (renderImmediately)
             for (CatenaryConnection connection : CATENARY) {
                 BlockPos pos1 = connection.pos1();
@@ -106,7 +109,7 @@ public class WireRenderer {
                 BlockState startingState = level.getBlockState(pos1);
                 BlockState endingState = level.getBlockState(pos2);
                 AABB bb = AABB.encapsulatingFullBlocks(pos1, pos2);
-                if (!levelRenderer.getFrustum().isVisible(bb))
+                if (!frustum.isVisible(bb))
                     continue;
 
                 Vec3 start = Vec3.atCenterOf(pos1).add(0, -0.5, 0);
@@ -343,16 +346,16 @@ public class WireRenderer {
         for (Vec3 point : points)
             miny = Math.min(miny, point.y());
 
-        if (!levelRenderer.getFrustum().isVisible(new AABB(pos1.x, pos1.y, pos1.z, pos2.x, pos2.y, pos2.z).setMinY(miny)))
+        if (!frustum.isVisible(new AABB(pos1.x, pos1.y, pos1.z, pos2.x, pos2.y, pos2.z).setMinY(miny)))
             return;
 
-        VertexConsumer vb = queue.getBuffer(wireType.renderType());
+        RenderType rt = wireType.renderType();
 
         boolean renderEnds = wireType.shouldScaleLast();
 
         for (int i = 0; i < points.size(); i++) {
             Vec3 point = points.get(i);
-            if (point.distanceTo(mc.gameRenderer.getMainCamera().getPosition()) > CEEConfigs.client().wireRenderDistance.get())
+            if (point.distanceTo(mc.gameRenderer.mainCamera().position()) > CEEConfigs.client().wireRenderDistance.get())
                 continue;
 
             Vec3 nextPoint = i == points.size() - 1 ? pos2 : points.get(i + 1);
@@ -368,7 +371,7 @@ public class WireRenderer {
                         .light(BlockPos.containing(point).equals(BlockPos.containing(nextPoint)) ? LightCoordsUtil.getLightCoords(level, BlockPos.containing(point.add(nextPoint).scale(0.5))) :
                                 maxLightLevel(LightCoordsUtil.getLightCoords(level, BlockPos.containing(point)),
                                         LightCoordsUtil.getLightCoords(level, BlockPos.containing(nextPoint))))
-                        .renderInto(pose, vb);
+                        .submit(rt, pose, queue);
             } else if (endPointModel != null && i == points.size() - 1) {
                 point = nextPoint;
                 nextPoint = points.get(i);
@@ -379,7 +382,7 @@ public class WireRenderer {
                         .light(BlockPos.containing(point).equals(BlockPos.containing(nextPoint)) ? LightCoordsUtil.getLightCoords(level, BlockPos.containing(point.add(nextPoint).scale(0.5))) :
                                 maxLightLevel(LightCoordsUtil.getLightCoords(level, BlockPos.containing(point)),
                                         LightCoordsUtil.getLightCoords(level, BlockPos.containing(nextPoint))))
-                        .renderInto(pose, vb);
+                        .submit(rt, pose, queue);
             }
             if (!renderEnds && (i == 0 || i  == points.size() - 1))
                 continue;
@@ -392,7 +395,7 @@ public class WireRenderer {
                     .light(BlockPos.containing(point).equals(BlockPos.containing(nextPoint)) ? LightCoordsUtil.getLightCoords(level, BlockPos.containing(point.add(nextPoint).scale(0.5))) :
                             maxLightLevel(LightCoordsUtil.getLightCoords(level, BlockPos.containing(point)),
                                     LightCoordsUtil.getLightCoords(level, BlockPos.containing(nextPoint))))
-                    .renderInto(pose, vb);
+                    .submit(rt, pose, queue);
         }
     }
 
@@ -403,7 +406,7 @@ public class WireRenderer {
             miny = Math.min(miny, point.y());
 
         boolean renderEnds = wireType.shouldScaleLast();
-        VertexConsumer vb = queue.getBuffer(wireType.renderType());
+        RenderType rt = wireType.renderType();
 
         for (int i = 0; i < points.size(); i++) {
             Vec3 point = points.get(i);
@@ -420,7 +423,7 @@ public class WireRenderer {
                         .light(BlockPos.containing(point).equals(BlockPos.containing(nextPoint)) ? LightCoordsUtil.getLightCoords(level, BlockPos.containing(point.add(nextPoint).scale(0.5))) :
                                 maxLightLevel(LightCoordsUtil.getLightCoords(level, BlockPos.containing(point)),
                                         LightCoordsUtil.getLightCoords(level, BlockPos.containing(nextPoint))))
-                        .renderInto(pose, vb);
+                        .submit(rt, pose, queue);
             } else if (endPointModel != null && i == points.size() - 1) {
                 point = nextPoint;
                 nextPoint = points.get(i);
@@ -431,7 +434,7 @@ public class WireRenderer {
                         .light(BlockPos.containing(point).equals(BlockPos.containing(nextPoint)) ? LightCoordsUtil.getLightCoords(level, BlockPos.containing(point.add(nextPoint).scale(0.5))) :
                                 maxLightLevel(LightCoordsUtil.getLightCoords(level, BlockPos.containing(point)),
                                         LightCoordsUtil.getLightCoords(level, BlockPos.containing(nextPoint))))
-                        .renderInto(pose, vb);
+                        .submit(rt, pose, queue);
             }
             if (!renderEnds && (i == 0 || i  == points.size() - 1))
                 continue;
@@ -448,7 +451,7 @@ public class WireRenderer {
                                     BlockPos.containing(point.add(nextPoint).scale(0.5))) :
                             maxLightLevel(LightCoordsUtil.getLightCoords(level, pointBlockPos),
                                     LightCoordsUtil.getLightCoords(level, nextPointBlockPos)))
-                    .renderInto(pose, vb);
+                    .submit(rt, pose, queue);
         }
     }
 

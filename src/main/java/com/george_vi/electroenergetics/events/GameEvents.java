@@ -94,6 +94,7 @@ public class GameEvents {
             for (Player player : level.players())
                 LinemansStickItem.tickPlayerRange(player);
         });
+        net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.george_vi.electroenergetics.client.WireRenderer::render);
         net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((ctx, outline) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.level == null || !(mc.hitResult instanceof BlockHitResult hit) || mc.hitResult.getType() == net.minecraft.world.phys.HitResult.Type.MISS)
