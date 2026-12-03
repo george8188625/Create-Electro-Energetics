@@ -40,9 +40,6 @@ import net.fabricmc.api.Environment;
 
 public class LinemansStickRenderer {
 
-    protected static final PartialModel HEAD = PartialModel.of(CreateElectroEnergetics.rl("item/linemans_stick_head"));
-    protected static final PartialModel BASE = PartialModel.of(CreateElectroEnergetics.rl("item/linemans_stick"));
-    protected static final PartialModel TELESCOPE = PartialModel.of(CreateElectroEnergetics.rl("item/linemans_stick_telescope"));
 
     public static void setupAnimAfter(net.minecraft.client.renderer.entity.state.HumanoidRenderState state, HumanoidModel<?> humanoidModel) {
         ItemStack stackInHand = state.getMainHandItemStack();
@@ -93,21 +90,21 @@ public class LinemansStickRenderer {
 
         double poleLength = diff.length();
         double hypot = Math.hypot(diff.x(), diff.z());
-        CachedBuffers.partial(HEAD, Blocks.ANDESITE.defaultBlockState())
+        CachedBuffers.partial(com.george_vi.electroenergetics.CEEPartialModels.LINEMANS_STICK_HEAD, Blocks.ANDESITE.defaultBlockState())
                 .rotateY((float) Mth.atan2(diff.x(), diff.z()))
                 .rotateX(-(float) Mth.atan2(diff.y(), hypot) + Mth.HALF_PI)
                 .light(light)
                 .translate(-0.5, poleLength - 1.3f, -0.5)
                 .submit(pose, queue);
 
-        CachedBuffers.partial(TELESCOPE, Blocks.ANDESITE.defaultBlockState())
+        CachedBuffers.partial(com.george_vi.electroenergetics.CEEPartialModels.LINEMANS_STICK_TELESCOPE, Blocks.ANDESITE.defaultBlockState())
                 .rotateY((float) Mth.atan2(diff.x(), diff.z()))
                 .rotateX(-(float) Mth.atan2(diff.y(), hypot) + Mth.HALF_PI)
                 .light(light)
                 .translate(-0.5, Mth.clamp((poleLength - 1.3f) / 2, poleLength - 3f, poleLength - 1.3f), -0.5)
                 .submit(pose, queue);
 
-        CachedBuffers.partial(BASE, Blocks.ANDESITE.defaultBlockState())
+        CachedBuffers.partial(com.george_vi.electroenergetics.CEEPartialModels.LINEMANS_STICK_BASE, Blocks.ANDESITE.defaultBlockState())
                 .rotateY((float) Mth.atan2(diff.x(), diff.z()))
                 .rotateX(-(float) Mth.atan2(diff.y(), hypot) + Mth.HALF_PI)
                 .light(light)

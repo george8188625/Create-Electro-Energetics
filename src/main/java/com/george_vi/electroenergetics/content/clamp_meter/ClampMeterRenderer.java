@@ -28,7 +28,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 public class ClampMeterRenderer {
-    protected static final PartialModel METER = PartialModel.of(CreateElectroEnergetics.rl("item/clamp_meter"));
 
 
     @Environment(EnvType.CLIENT)
@@ -68,7 +67,7 @@ public class ClampMeterRenderer {
 
         double poleLength = diff.length();
         double hypot = Math.hypot(diff.x(), diff.z());
-        CachedBuffers.partial(METER, Blocks.ANDESITE.defaultBlockState())
+        CachedBuffers.partial(com.george_vi.electroenergetics.CEEPartialModels.CLAMP_METER, Blocks.ANDESITE.defaultBlockState())
                 .rotateY((float) Mth.atan2(diff.x(), diff.z()))
                 .rotateX(-(float) Mth.atan2(diff.y(), hypot) + Mth.HALF_PI)
                 .light(light)

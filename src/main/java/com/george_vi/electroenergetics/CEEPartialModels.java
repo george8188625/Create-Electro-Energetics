@@ -7,6 +7,10 @@ public class CEEPartialModels {
     public static final PartialModel WIRE_SEGMENT = PartialModel.of(CreateElectroEnergetics.rl("block/wire_segment"));
     public static final PartialModel HANGING_INSULATOR = PartialModel.of(CreateElectroEnergetics.rl("block/hanging_insulator/base"));
     public static final PartialModel HANGING_INSULATOR_ENDPOINT = PartialModel.of(CreateElectroEnergetics.rl("block/hanging_insulator/chain"));
+    public static final PartialModel LINEMANS_STICK_HEAD = PartialModel.of(CreateElectroEnergetics.rl("item/linemans_stick_head"));
+    public static final PartialModel LINEMANS_STICK_BASE = PartialModel.of(CreateElectroEnergetics.rl("item/linemans_stick"));
+    public static final PartialModel LINEMANS_STICK_TELESCOPE = PartialModel.of(CreateElectroEnergetics.rl("item/linemans_stick_telescope"));
+    public static final PartialModel CLAMP_METER = PartialModel.of(CreateElectroEnergetics.rl("item/clamp_meter"));
     public static final PartialModel DUPLEX_WIRE_SEGMENT = PartialModel.of(CreateElectroEnergetics.rl("block/duplex_wire_segment"));
     public static final PartialModel COPPER_WIRE_SEGMENT = PartialModel.of(CreateElectroEnergetics.rl("block/copper_wire_segment"));
     public static final PartialModel ELECTRUM_WIRE_SEGMENT = PartialModel.of(CreateElectroEnergetics.rl("block/electrum_wire_segment"));
