@@ -5,7 +5,7 @@ import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.content.electric_motor.ElectricMotorBlock;
 import com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlock;
 import com.zurrtum.create.AllCreativeModeTabs;
-import com.tterrag.registrate.util.entry.BlockEntry;
+import com.george_vi.electroenergetics.foundation.registry.BlockEntry;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;

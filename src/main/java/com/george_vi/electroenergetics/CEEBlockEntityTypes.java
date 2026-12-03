@@ -58,7 +58,7 @@ import com.george_vi.electroenergetics.content.variac.VariacRenderer;
 import com.zurrtum.create.client.content.kinetics.base.KineticBlockEntityRenderer;
 import com.zurrtum.create.client.content.kinetics.base.OrientedRotatingVisual;
 import com.zurrtum.create.client.content.kinetics.base.SingleAxisRotatingVisual;
-import com.tterrag.registrate.util.entry.BlockEntityEntry;
+import com.george_vi.electroenergetics.foundation.registry.BlockEntityEntry;
 
 import static com.george_vi.electroenergetics.CreateElectroEnergetics.REGISTRATE;
 

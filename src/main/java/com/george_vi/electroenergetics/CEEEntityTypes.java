@@ -1,7 +1,7 @@
 package com.george_vi.electroenergetics;
 
 import com.george_vi.electroenergetics.simulation.infrastructure.detached_nodes.DetachedNodeEntity;
-import com.tterrag.registrate.util.entry.EntityEntry;
+import com.george_vi.electroenergetics.foundation.registry.EntityEntry;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.world.entity.MobCategory;
 

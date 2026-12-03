@@ -4,7 +4,7 @@ import com.george_vi.electroenergetics.content.electrical_panel.link.ElectricalP
 import com.george_vi.electroenergetics.content.electrical_panel.link.ElectricalPanelLinkScreen;
 import com.george_vi.electroenergetics.content.electrical_panel.link.BiDirectionalLinkMenu;
 import com.george_vi.electroenergetics.content.electrical_panel.link.BiDirectionalLinkScreen;
-import com.tterrag.registrate.util.entry.MenuEntry;
+import com.george_vi.electroenergetics.foundation.registry.MenuEntry;
 
 public class CEEMenuTypes {
     public static final MenuEntry<ElectricalPanelLinkMenu> ELECTRICAL_PANEL_LINK_MENU = CreateElectroEnergetics.REGISTRATE
