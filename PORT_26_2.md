@@ -21,6 +21,8 @@
 - [x] Сеть: `foundation/net/CEENetwork` на Fabric Networking (24 пакета).
 - [x] События: `events/GameEvents` на колбэках Fabric API; достижения: `events/advancement/CEEAdvancements`.
 - [x] Конфиги: система конфигов Create Fly (`config/electroenergetics/{client,server}.json`).
+- [x] Scroll-value поведения разделены на серверные (`foundation/scroll_value/Server*`) и клиентские (`client/scroll_value/*`),
+      клиентские регистрируются в `client/CEEClientBehaviours`. Убранные клиентские регистрации (рендереры, визуалы, экраны): `CLIENT_REGISTRATIONS_TODO.md`.
 - [x] Sable/Simulated: заглушки `compat/sable` (интеграция отложена). Отложенный код: `todo-integrations/`, датаген: `todo-datagen/`.
 
 ## Устройство Create Fly, которое нужно учитывать
@@ -36,7 +38,7 @@
   для всех предметов; сверить формат blockstate/рецептов.
 
 ## Дальше
-1. Разрезать scroll-value поведения на server/client; пройти остальные BlockEntity (read/write уже на ValueInput/Output).
+1. Остальные BlockEntity-поведения, где есть server/client разделение (если найдутся при сборке).
 2. Блоки: конструкторы и `useItemOn/useWithoutItem` по образцу Create Fly (около 300 ошибок `invalid method reference`/`override`).
 3. Рендер: BlockEntity-рендереры, Flywheel-визуалы, GUI (`GuiGraphicsExtractor`), частичные модели, оверлей, Ponder.
 4. Жидкости (`CEEFluids`) по образцу `AllFluidEntries` Create Fly.

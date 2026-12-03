@@ -14,11 +14,9 @@ public class CEEEntityTypes {
             .properties(b -> b
                     .sized(0.25f, 0.25f)
                     .clientTrackingRange(2)
-                    .setUpdateInterval(3)
+                    .updateInterval(3)
                     .fireImmune()
-                    .noSummon()
-                    .setShouldReceiveVelocityUpdates(false))
-            .renderer(() -> NoopRenderer::new)
+                    .noSummon())
             .register();
 
     public static void register() {

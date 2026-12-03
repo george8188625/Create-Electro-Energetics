@@ -64,8 +64,6 @@ import static com.george_vi.electroenergetics.CreateElectroEnergetics.REGISTRATE
 
 public class CEEBlockEntityTypes {
     public static final BlockEntityEntry<EnergyMeterBlockEntity> ENERGY_METER = REGISTRATE.blockEntity("energy_meter", EnergyMeterBlockEntity::new)
-            .displaySource(CEEDisplaySources.ENERGY_METER)
-            .displaySource(CEEDisplaySources.WATTMETER)
             .validBlocks(CEEBlocks.ENERGY_METER::get, CEEBlocks.TRI_POLAR_ENERGY_METER::get)
             .register();
 
@@ -75,25 +73,19 @@ public class CEEBlockEntityTypes {
             .register();
 
     public static final BlockEntityEntry<ElectricGaugeBlockEntity> VOLTMETER = REGISTRATE.blockEntity("voltmeter", ElectricGaugeBlockEntity::voltmeter)
-            .displaySource(CEEDisplaySources.VOLTAGE)
             .validBlock(CEEBlocks.VOLTMETER::get)
-            .renderer(() -> ElectricGaugeRenderer::voltmeter)
             .register();
 
     public static final BlockEntityEntry<ElectricGaugeBlockEntity> AMMETER = REGISTRATE.blockEntity("ammeter", ElectricGaugeBlockEntity::ammeter)
-            .displaySource(CEEDisplaySources.AMPERAGE)
             .validBlock(CEEBlocks.AMMETER::get)
-            .renderer(() -> ElectricGaugeRenderer::ammeter)
             .register();
 
     public static final BlockEntityEntry<ElectricFanBlockEntity> ELECTRIC_FAN = REGISTRATE.blockEntity("electric_fan", ElectricFanBlockEntity::new)
             .validBlock(CEEBlocks.ELECTRIC_FAN::get)
-            .renderer(() -> ElectricFanBlockEntityRenderer::new)
             .register();
 
     public static final BlockEntityEntry<BulbBlockEntity> BULB = REGISTRATE.blockEntity("bulb", BulbBlockEntity::new)
             .validBlocks(CEEBlocks.BULB::get, CEEBlocks.BROKEN_BULB::get)
-            .renderer(() -> BulbBlockEntityRenderer::new)
             .register();
 
     public static final BlockEntityEntry<FuseBlockEntity> FUSE = REGISTRATE.blockEntity("fuse", FuseBlockEntity::new)
@@ -121,21 +113,15 @@ public class CEEBlockEntityTypes {
             .register();
 
     public static final BlockEntityEntry<ElectricMotorBlockEntity> ELECTRIC_MOTOR = REGISTRATE.blockEntity("electric_motor", ElectricMotorBlockEntity::new)
-            .visual(() -> OrientedRotatingVisual.of(CEEPartialModels.ELECTRIC_MOTOR_SHAFT), false)
             .validBlocks(CEEBlocks.ELECTRIC_MOTORS)
-            .renderer(() -> ElectricMotorRenderer::new)
             .register();
 
     public static final BlockEntityEntry<AlternatorRotorBlockEntity> ALTERNATOR_ROTOR = REGISTRATE.blockEntity("alternator_rotor", AlternatorRotorBlockEntity::new)
-            .visual(() -> SingleAxisRotatingVisual.of(CEEPartialModels.ROTOR), false)
             .validBlock(CEEBlocks.ALTERNATOR_ROTOR::get)
-            .renderer(() -> KineticBlockEntityRenderer::new)
             .register();
 
     public static final BlockEntityEntry<AlternatorBrushesBlockEntity> ALTERNATOR_BRUSHES = REGISTRATE.blockEntity("alternator_brushes", AlternatorBrushesBlockEntity::new)
-            .visual(() -> OrientedRotatingVisual.of(CEEPartialModels.ALTERNATOR_BRUSHES_SHAFT), false)
             .validBlocks(CEEBlocks.ALTERNATOR_BRUSHES, CEEBlocks.THREE_PHASE_ALTERNATOR_BRUSHES)
-            .renderer(() -> AlternatorBrushesRenderer::new)
             .register();
 
     public static final BlockEntityEntry<ConverterBlockEntity> CONVERTER = REGISTRATE.blockEntity("converter", ConverterBlockEntity::new)
@@ -144,32 +130,26 @@ public class CEEBlockEntityTypes {
 
     public static final BlockEntityEntry<HVSwitchBlockEntity> HV_SWITCH = REGISTRATE.blockEntity("high_voltage_switch", HVSwitchBlockEntity::new)
             .validBlock(CEEBlocks.HV_SWITCH::get)
-            .renderer(()  -> HVSwitchRenderer::new)
             .register();
 
     public static final BlockEntityEntry<PantographBlockEntity> PANTOGRAPH = REGISTRATE.blockEntity("pantograph", PantographBlockEntity::new)
             .validBlock(CEEBlocks.PANTOGRAPH::get)
-            .renderer(() -> PantographRenderer::new)
             .register();
 
     public static final BlockEntityEntry<RailContactShoeBlockEntity> RAIL_CONTACT_SHOE = REGISTRATE.blockEntity("rail_contact_shoe", RailContactShoeBlockEntity::new)
             .validBlock(CEEBlocks.RAIL_CONTACT_SHOE::get)
-            .renderer(() -> RailContactShoeRenderer::new)
             .register();
 
     public static final BlockEntityEntry<CatenaryHolderBlockEntity> CATENARY_HOLDER = REGISTRATE.blockEntity("catenary_holder", CatenaryHolderBlockEntity::new)
             .validBlock(CEEBlocks.CATENARY_HOLDER::get)
-            .renderer(() -> CatenaryHolderRenderer::new)
             .register();
 
     public static final BlockEntityEntry<ResistorBlockEntity> RESISTOR = REGISTRATE.blockEntity("resistor", ResistorBlockEntity::new)
             .validBlocks(CEEBlocks.RESISTOR::get, CEEBlocks.CREATIVE_RESISTOR::get)
-            .renderer(() -> ResistorRenderer::new)
             .register();
 
     public static final BlockEntityEntry<FuseHolderBlockEntity> FUSE_HOLDER = REGISTRATE.blockEntity("fuse_holder", FuseHolderBlockEntity::new)
             .validBlock(CEEBlocks.FUSE_HOLDER::get)
-            .renderer(() -> FuseHolderRenderer::new)
             .register();
 
     public static final BlockEntityEntry<BuzzerBlockEntity> BUZZER = REGISTRATE.blockEntity("buzzer", BuzzerBlockEntity::new)
@@ -190,32 +170,26 @@ public class CEEBlockEntityTypes {
 
     public static final BlockEntityEntry<IndicatorBulbBlockEntity> INDICATOR_BULB = REGISTRATE.blockEntity("indicator_bulb", IndicatorBulbBlockEntity::new)
             .validBlock(CEEBlocks.INDICATOR_BULB::get)
-            .renderer(() -> IndicatorBulbRenderer::new)
             .register();
 
     public static final BlockEntityEntry<PotentiometerBlockEntity> POTENTIOMETER = REGISTRATE.blockEntity("potentiometer", PotentiometerBlockEntity::new)
             .validBlock(CEEBlocks.POTENTIOMETER::get)
-            .renderer(() -> PotentiometerRenderer::new)
             .register();
 
     public static final BlockEntityEntry<RedstonePotentiometerBlockEntity> REDSTONE_POTENTIOMETER = REGISTRATE.blockEntity("redstone_potentiometer", RedstonePotentiometerBlockEntity::new)
             .validBlock(CEEBlocks.REDSTONE_POTENTIOMETER::get)
-            .renderer(() -> RedstonePotentiometerRenderer::new)
             .register();
 
     public static final BlockEntityEntry<ResistiveHeaterBlockEntity> RESISTIVE_HEATER = REGISTRATE.blockEntity("resistive_heater", ResistiveHeaterBlockEntity::new)
             .validBlock(CEEBlocks.RESISTIVE_HEATER::get)
-            .renderer(() -> ResistiveHeaterRenderer::new)
             .register();
 
     public static final BlockEntityEntry<SynchroscopeBlockEntity> SYNCHROSCOPE = REGISTRATE.blockEntity("synchroscope", SynchroscopeBlockEntity::new)
             .validBlock(CEEBlocks.SYNCHROSCOPE::get)
-            .renderer(() -> SynchroscopeRenderer::new)
             .register();
 
     public static final BlockEntityEntry<FrequencyMeterBlockEntity> FREQUENCY_METER = REGISTRATE.blockEntity("frequency_meter", FrequencyMeterBlockEntity::new)
             .validBlock(CEEBlocks.FREQUENCY_METER::get)
-            .renderer(() -> FrequencyMeterRenderer::new)
             .register();
 
     public static final BlockEntityEntry<CurrentTransformerBlockEntity> CURRENT_TRANSFORMER = REGISTRATE.blockEntity("current_transformer", CurrentTransformerBlockEntity::new)
@@ -225,17 +199,14 @@ public class CEEBlockEntityTypes {
     public static final BlockEntityEntry<ElectricalPanelBlockEntity> ELECTRICAL_PANEL = REGISTRATE.blockEntity("electrical_panel", ElectricalPanelBlockEntity::new)
             .validBlock(CEEBlocks.ELECTRICAL_PANEL)
             .validBlocks(CEEBlocks.DYED_ELECTRICAL_PANELS)
-            .renderer(() -> ElectricalPanelRenderer::new)
             .register();
 
     public static final BlockEntityEntry<VariacBlockEntity> VARIAC = REGISTRATE.blockEntity("variac", VariacBlockEntity::new)
             .validBlock(CEEBlocks.VARIAC)
-            .renderer(() -> VariacRenderer::new)
             .register();
 
     public static final BlockEntityEntry<RedstoneVariacBlockEntity> REDSTONE_VARIAC = REGISTRATE.blockEntity("redstone_variac", RedstoneVariacBlockEntity::new)
             .validBlock(CEEBlocks.REDSTONE_VARIAC)
-            .renderer(() -> RedstoneVariacRenderer::new)
             .register();
 
     public static void register() {

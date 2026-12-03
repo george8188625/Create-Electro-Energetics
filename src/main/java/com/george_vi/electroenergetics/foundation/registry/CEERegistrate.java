@@ -99,7 +99,7 @@ public class CEERegistrate {
         return new EntityBuilder<>(this, name, factory, category);
     }
 
-    public <T extends AbstractContainerMenu, S> MenuBuilder<T> menu(String name, MenuFactory<T> factory, Supplier<S> screen) {
+    public <T extends AbstractContainerMenu> MenuBuilder<T> menu(String name, MenuFactory<T> factory) {
         return new MenuBuilder<>(this, name, factory);
     }
 

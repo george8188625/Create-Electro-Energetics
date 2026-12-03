@@ -8,11 +8,11 @@ import com.george_vi.electroenergetics.foundation.registry.MenuEntry;
 
 public class CEEMenuTypes {
     public static final MenuEntry<ElectricalPanelLinkMenu> ELECTRICAL_PANEL_LINK_MENU = CreateElectroEnergetics.REGISTRATE
-            .menu("electrical_panel_link", ElectricalPanelLinkMenu::new, () -> ElectricalPanelLinkScreen::new)
+            .<ElectricalPanelLinkMenu>menu("electrical_panel_link", ElectricalPanelLinkMenu::new)
             .register();
 
     public static final MenuEntry<BiDirectionalLinkMenu> BIDIRECTIONAL_LINK_MENU = CreateElectroEnergetics.REGISTRATE
-            .menu("bidirectional_link", BiDirectionalLinkMenu::new, () -> BiDirectionalLinkScreen::new)
+            .<BiDirectionalLinkMenu>menu("bidirectional_link", BiDirectionalLinkMenu::new)
             .register();
 
 
