@@ -45,7 +45,7 @@ public class FuseHolderRenderer extends CEEBlockEntityRenderer<FuseHolderBlockEn
                     .rotateYDegrees(roll ? 90 : 0)
                     .uncenter()
                     .translate(5.5/16f, 0, 0);
-            firstFuse.getFirst().render(firstFuse.getSecond(), ms, buffer, light);
+            firstFuse.getFirst().render(firstFuse.getSecond(), ms, queue, light);
             ms.popPose();
         }
 
@@ -59,7 +59,7 @@ public class FuseHolderRenderer extends CEEBlockEntityRenderer<FuseHolderBlockEn
                     .rotateYDegrees(roll ? 90 : 0)
                     .uncenter()
                     .translate(10.5/16f, 0, 0);
-            secondFuse.getFirst().render(secondFuse.getSecond(), ms, buffer, light);
+            secondFuse.getFirst().render(secondFuse.getSecond(), ms, queue, light);
             ms.popPose();
         }
 

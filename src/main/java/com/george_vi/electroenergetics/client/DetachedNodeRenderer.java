@@ -24,7 +24,7 @@ public class DetachedNodeRenderer {
         Minecraft mc = Minecraft.getInstance();
 
         pose.pushPose();
-        pose.translate(-camera.getPosition().x(), -camera.getPosition().y(), -camera.getPosition().z());
+        pose.translate(-camera.position().x(), -camera.position().y(), -camera.position().z());
 
         for (ClientNodeData nodeData : WireRenderer.NODE_DATA.values()) {
             Vec3 pos = nodeData.getPos(AnimationTickHolder.getPartialTicks());

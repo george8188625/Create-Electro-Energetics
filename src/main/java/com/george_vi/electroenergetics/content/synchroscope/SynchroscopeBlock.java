@@ -87,7 +87,7 @@ public class SynchroscopeBlock extends SimpleElectricalDeviceBlock<SynchroscopeD
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction dir) {
+    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction dir) {
         if (level.getBlockEntity(pos) instanceof SynchroscopeBlockEntity be) {
             Direction facing = state.getValue(FACING);
             Axis facingAxis = facing.getAxis();

@@ -85,7 +85,7 @@ public class ElectricPumpBlockEntity extends PumpBlockEntity implements com.zurr
 
     @Override
     public float getSpeed() {
-        return (float) Mth.clamp(voltage * voltage / CEEConfigs.server().resistanceValues.pumpResistance.get() / AllConfigs.server().kinetics.stressValues.getImpact(AllBlocks.MECHANICAL_PUMP.get()).getAsDouble(), -300, 300);
+        return (float) Mth.clamp(voltage * voltage / CEEConfigs.server().resistanceValues.pumpResistance.get() / AllConfigs.server().kinetics.stressValues.getImpact(AllBlocks.MECHANICAL_PUMP).getAsDouble(), -300, 300);
     }
 
     public void setVoltage(float voltage) {

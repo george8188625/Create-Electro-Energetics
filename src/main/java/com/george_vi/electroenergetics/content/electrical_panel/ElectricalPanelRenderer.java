@@ -29,11 +29,11 @@ public class ElectricalPanelRenderer extends CEEBlockEntityRenderer<ElectricalPa
             if (attachment == null)
                 continue;
             ms.pushPose();
-            attachment.render(blockEntity, partialTicks, ms, buffer, light, overlay);
+            attachment.render(blockEntity, partialTicks, ms, queue, light, overlay);
             ms.popPose();
             if (attachment.label != null) {
                 ms.pushPose();
-                attachment.renderLabel(blockEntity, partialTicks, ms, buffer, light, overlay);
+                attachment.renderLabel(blockEntity, partialTicks, ms, queue, light, overlay);
                 ms.popPose();
             }
         }

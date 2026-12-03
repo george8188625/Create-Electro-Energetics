@@ -231,7 +231,7 @@ public class WireEffects {
             level.addParticle(ParticleTypes.SMOKE, pos.x, pos.y, pos.z, vel.z, vel.y, vel.z);
         }
 
-        level.addParticle(ParticleTypes.FLASH, pos.x, pos.y, pos.z, 0, 0, 0);
+        level.addParticle(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFFFFF), pos.x, pos.y, pos.z, 0, 0, 0);
         level.addParticle(ParticleTypes.EXPLOSION, pos.x, pos.y, pos.z, 0, 0, 0);
         ElectricHumSoundInstance instance = new ElectricHumSoundInstance(CEESoundEvents.ARC.get(), BlockPos.containing(pos));
         Minecraft.getInstance()

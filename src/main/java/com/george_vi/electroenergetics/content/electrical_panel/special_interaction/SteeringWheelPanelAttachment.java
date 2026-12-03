@@ -89,7 +89,8 @@ public class SteeringWheelPanelAttachment extends ThrottleWheelPanelAttachment {
     }
 
     @Override
-    public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
+    public com.zurrtum.create.foundation.gui.menu.MenuBase<?> createMenu(int containerId, Inventory playerInventory, Player player, net.minecraft.network.RegistryFriendlyByteBuf extraData) {
+        writeForConfiguration(extraData);
         return BiDirectionalLinkMenu.create(containerId, playerInventory, this);
     }
 
