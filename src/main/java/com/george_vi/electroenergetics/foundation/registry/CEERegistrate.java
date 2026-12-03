@@ -91,7 +91,7 @@ public class CEERegistrate {
         return new ItemBuilder<T, Block>(this, null, name, (block, p) -> factory.apply(p));
     }
 
-    public <T extends BlockEntity> BlockEntityBuilder<T> blockEntity(String name, BlockEntityType.BlockEntitySupplier<T> factory) {
+    public <T extends BlockEntity> BlockEntityBuilder<T> blockEntity(String name, BlockEntityFactory<T> factory) {
         return new BlockEntityBuilder<>(this, name, factory);
     }
 
@@ -101,6 +101,12 @@ public class CEERegistrate {
 
     public <T extends AbstractContainerMenu, S> MenuBuilder<T> menu(String name, MenuFactory<T> factory, Supplier<S> screen) {
         return new MenuBuilder<>(this, name, factory);
+    }
+
+    /** Фабрика BlockEntity в стиле Registrate: первым аргументом получает свой тип. */
+    @FunctionalInterface
+    public interface BlockEntityFactory<T extends BlockEntity> {
+        T create(BlockEntityType<T> type, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state);
     }
 
     @FunctionalInterface
@@ -245,10 +251,10 @@ public class CEERegistrate {
     public static class BlockEntityBuilder<T extends BlockEntity> {
         private final CEERegistrate parent;
         private final String name;
-        private final BlockEntityType.BlockEntitySupplier<T> factory;
+        private final BlockEntityFactory<T> factory;
         private final List<Supplier<? extends Block>> blocks = new ArrayList<>();
 
-        BlockEntityBuilder(CEERegistrate parent, String name, BlockEntityType.BlockEntitySupplier<T> factory) {
+        BlockEntityBuilder(CEERegistrate parent, String name, BlockEntityFactory<T> factory) {
             this.parent = parent;
             this.name = name;
             this.factory = factory;
@@ -284,8 +290,11 @@ public class CEERegistrate {
             Identifier id = parent.id(name);
             Set<Block> valid = new java.util.LinkedHashSet<>();
             blocks.forEach(s -> valid.add(s.get()));
-            BlockEntityType<T> type = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id, new BlockEntityType<>(factory, valid));
-            return new BlockEntityEntry<>(id, type);
+            @SuppressWarnings("unchecked")
+            BlockEntityType<T>[] holder = new BlockEntityType[1];
+            holder[0] = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id,
+                    new BlockEntityType<T>((pos, state) -> factory.create(holder[0], pos, state), valid));
+            return new BlockEntityEntry<>(id, holder[0]);
         }
     }
 
