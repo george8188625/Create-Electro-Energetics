@@ -10,7 +10,7 @@ import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.foundation.render.RenderTypes;
+import com.zurrtum.create.client.foundation.render.CreateRenderTypes;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
@@ -70,7 +70,7 @@ public class FuseHeldIndicatorBulb extends FuseHoldable {
                 .light(light)
                 .disableDiffuse()
                 .scale(0.5f, 0.75f, 0.5f)
-                .submit(pose, queue);
+                .submit(CreateRenderTypes.translucent(), pose, queue);
 
 
         if (lightStrength > 0.01) {
@@ -86,7 +86,7 @@ public class FuseHeldIndicatorBulb extends FuseHoldable {
                     .translate(0/16f, 7/16f, 8/16f)
                     .scale(1.25f, 2.55f, 1.25f)
                     .translate(-4/16f, -5/16f, -8/16f)
-                    .submit(pose, queue);
+                    .submit(CreateRenderTypes.additive(), pose, queue.order(1));
 
             int cubeColor = ((int)(255 * factor) << 16)
                     | ((int)(255 * factor) << 8)
@@ -99,7 +99,7 @@ public class FuseHeldIndicatorBulb extends FuseHoldable {
                     .translate(0/16f, 7/16f, 8/16f)
                     .scale(1, 2.5f, 1)
                     .translate(-4/16f, -5/16f, -8/16f)
-                    .submit(pose, queue);
+                    .submit(CreateRenderTypes.additive(), pose, queue.order(1));
 
             int glowColor = ((int)(255 * factor * 3) << 16)
                     | ((int)(255 * factor * 3) << 8)
@@ -112,7 +112,7 @@ public class FuseHeldIndicatorBulb extends FuseHoldable {
                     .translate(0/16f, 7/16f, 8/16f)
                     .scale(0.75f, 2.15f, 0.75f)
                     .translate(-4/16f, -5/16f, -8/16f)
-                    .submit(pose, queue);
+                    .submit(CreateRenderTypes.additive(), pose, queue.order(1));
         }
     }
 

@@ -62,9 +62,6 @@ public class CEEPanelAttachmentTypes {
     public static final Supplier<PanelAttachmentType> TRANSFORMER = PANEL_ATTACHMENT_TYPE
             .register("transformer", () -> new PanelAttachmentType(TransformerAttachment::new, CEEBlocks.TRANSFORMER, PanelAttachmentMode.SIXTH_QUAD));
 
-    public static final Supplier<PanelAttachmentType> ALTITUDE_SENSOR = PANEL_ATTACHMENT_TYPE
-            .register("altitude_sensor", () -> new PanelAttachmentType(AltitudeSensorPanelAttachment::new, simItem(), PanelAttachmentMode.FULL_NONE));
-
     public static final Supplier<PanelAttachmentType> VELOCITY_SENSOR = PANEL_ATTACHMENT_TYPE
             .register("velocity_sensor", () -> new PanelAttachmentType(VelocitySensorPanelAttachment::new, simItem(), PanelAttachmentMode.HALF_NONE));
 

@@ -4,7 +4,6 @@ import com.george_vi.electroenergetics.content.clamp_meter.ClampMeterWireInterac
 import com.george_vi.electroenergetics.content.linemans_stick.LinemansStickWireInteractionBehaviour;
 import com.george_vi.electroenergetics.content.wire.attachments.AttachmentRemovalWireInteractionBehaviour;
 import com.george_vi.electroenergetics.content.wire.attachments.BannerWireInteractionBehaviour;
-import com.george_vi.electroenergetics.content.wire.attachments.BuntingWireInteractionBehaviour;
 import com.george_vi.electroenergetics.content.wire.attachments.DamperWireInteractionBehaviour;
 import com.george_vi.electroenergetics.content.wire.interaction.WireInteractionBehaviour;
 import com.george_vi.electroenergetics.content.wire_spool.ChangeLengthWireInteractionBehaviour;
@@ -21,7 +20,6 @@ public class CEEWireInteractionBehaviours {
 
     public static final DeferredHolder<WireInteractionBehaviour, WireInteractionBehaviour> EMPTY = WIRE_INTERACTION_BEHAVIOURS.register("empty", WireInteractionBehaviour.Empty::new);
     public static final DeferredHolder<WireInteractionBehaviour, WireInteractionBehaviour> BANNER = WIRE_INTERACTION_BEHAVIOURS.register("banner", BannerWireInteractionBehaviour::new);
-    public static final DeferredHolder<WireInteractionBehaviour, WireInteractionBehaviour> BUNTING = WIRE_INTERACTION_BEHAVIOURS.register("bunting", BuntingWireInteractionBehaviour::new);
     public static final DeferredHolder<WireInteractionBehaviour, WireInteractionBehaviour> EMPTY_SPOOL = WIRE_INTERACTION_BEHAVIOURS.register("empty_spool", EmptySpoolWireInteractionBehaviour::new);
     public static final DeferredHolder<WireInteractionBehaviour, WireInteractionBehaviour> WIRE_CUTTERS = WIRE_INTERACTION_BEHAVIOURS.register("wire_cutters", WireCuttersWireInteractionBehaviour::new);
     public static final DeferredHolder<WireInteractionBehaviour, WireInteractionBehaviour> CLAMP_METER = WIRE_INTERACTION_BEHAVIOURS.register("clamp_meter", ClampMeterWireInteractionBehaviour::new);
