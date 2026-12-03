@@ -70,10 +70,10 @@ public class ElectricalPanelBlockEntity extends SmartBlockEntity implements IHav
     protected void read(ValueInput tag, boolean clientPacket) {
         super.read(tag, clientPacket);
         PanelAttachment[] attachments = getAttachments();
-        readAttachments(tag, attachments, worldPosition, level, registries, clientPacket, getBlockState().getValue(ElectricalPanelBlock.FACING));
+        readAttachments(tag, attachments, worldPosition, level, level.registryAccess(), clientPacket, getBlockState().getValue(ElectricalPanelBlock.FACING));
         if (Arrays.stream(attachments).allMatch(Objects::isNull)) {
             Arrays.fill(attachments, null);
-            readLegacyAttachments(tag, attachments, worldPosition, level, registries, getBlockState().getValue(ElectricalPanelBlock.FACING));
+            readLegacyAttachments(tag, attachments, worldPosition, level, level.registryAccess(), getBlockState().getValue(ElectricalPanelBlock.FACING));
         }
     }
 

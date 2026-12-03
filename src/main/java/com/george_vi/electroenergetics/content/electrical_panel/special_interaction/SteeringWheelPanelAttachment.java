@@ -66,7 +66,7 @@ public class SteeringWheelPanelAttachment extends ThrottleWheelPanelAttachment {
                 stack.is(AllItems.WRENCH))
             return InteractionResult.TRY_WITH_EMPTY_HAND;
 
-        if (stack.is(AllBlocks.REDSTONE_LINK)) {
+        if (stack.is(AllBlocks.REDSTONE_LINK.asItem())) {
             if (!level.isClientSide() && player instanceof ServerPlayer && player.mayBuild())
                 player.openMenu(this, this::writeForConfiguration);
             return InteractionResult.SUCCESS;

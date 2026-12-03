@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.electrical_panel.attachments;
 
+import com.george_vi.electroenergetics.foundation.CEEPlayerNames;
+
 import com.george_vi.electroenergetics.CEEDataComponents;
 import com.george_vi.electroenergetics.CEEItems;
 import com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlockEntity;
@@ -19,7 +21,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.neoforged.neoforge.common.UsernameCache;
 
 import java.util.List;
 import java.util.UUID;
@@ -77,7 +78,7 @@ public abstract class BaseEnergyMeterAttachment extends PanelAttachment {
         stack.set(CEEDataComponents.ENERGY, totalEnergy);
         if (owner != null) {
             stack.set(CEEDataComponents.OWNER, owner);
-            String username = UsernameCache.getLastKnownUsername(owner);
+            String username = CEEPlayerNames.getLastKnownUsername(owner);
             stack.set(CEEDataComponents.OWNER_NAME, username == null ? "Unknown Player" : username);
         }
         return List.of(stack);

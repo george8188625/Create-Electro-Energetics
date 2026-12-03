@@ -1,6 +1,7 @@
 package com.george_vi.electroenergetics.simulation.util;
 
-import net.neoforged.fml.loading.FMLEnvironment;
+import net.fabricmc.loader.api.FabricLoader;
+
 
 import java.util.*;
 
@@ -29,7 +30,7 @@ public class SimulatorProfiler {
 
     public void pop() {
         if (startTimes.isEmpty() || entryStack.isEmpty())
-            if (FMLEnvironment.production)
+            if (!FabricLoader.getInstance().isDevelopmentEnvironment())
                 return;
             else
                 throw new IllegalStateException("Mismatched push/pop");

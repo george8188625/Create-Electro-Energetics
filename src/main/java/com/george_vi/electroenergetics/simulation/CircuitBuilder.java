@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.simulation;
 
+import net.fabricmc.loader.api.FabricLoader;
+
 import com.george_vi.electroenergetics.foundation.nodes.*;
 import com.george_vi.electroenergetics.simulation.electrical_properties.CoupledProperties;
 import com.george_vi.electroenergetics.simulation.electrical_properties.ElectricalProperties;
@@ -16,7 +18,6 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectDoublePair;
-import net.neoforged.fml.loading.FMLEnvironment;
 
 import java.util.*;
 
@@ -72,7 +73,7 @@ public class CircuitBuilder {
         checkOutOfBounds(n1);
         checkOutOfBounds(n2);
         if (n1 == n2) {
-            if (FMLEnvironment.production)
+            if (!FabricLoader.getInstance().isDevelopmentEnvironment())
                 return;
             else
                 throw new IllegalArgumentException("Tried to create an electrical connection between a single node: " + allIndexedNodes.get(n1).node);

@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.client;
 
+import net.minecraft.util.profiling.Profiler;
+
 import net.minecraft.util.LightCoordsUtil;
 
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -72,7 +74,7 @@ public class WireRenderer {
         if (level == null)
             return;
         
-        level.getProfiler().push("renderWires");
+        Profiler.get().push("renderWires");
         if (!(levelRenderer instanceof LevelRendererAccessor acc))
             return;
 
@@ -226,7 +228,7 @@ public class WireRenderer {
                     db.isOuterInsulator(level, node2.sourcePos(), state2, node2.id());
             double distance = pos1.distanceTo(pos2);
 
-            mc.getProfiler().popPush("renderBirds");
+            Profiler.get().popPush("renderBirds");
             IntSet birdPositions = WireEffects.birds.get(connection);
             if (birdPositions != null) {
                 WirePoints wirePoints = QuadraticWireHelper.wirePoints(pos1, pos2, wire.getSecond().getSag(distance));
@@ -238,11 +240,11 @@ public class WireRenderer {
                 }
             }
 
-            mc.getProfiler().popPush("renderWireAttachments");
+            Profiler.get().popPush("renderWireAttachments");
             for (Pair<Float, WireAttachment> attachment : wireData.attachments()) {
                 WireAttachment attachmentType = attachment.getSecond();
                 float positionOnWire = attachment.getFirst();
-                mc.getProfiler().push(CEERegistries.WIRE_ATTACHMENT_TYPE.getKey(attachmentType.type).toString());
+                Profiler.get().push(CEERegistries.WIRE_ATTACHMENT_TYPE.getKey(attachmentType.type).toString());
 
                 Vec3 offset = QuadraticWireHelper.posAt(pos1, pos2, positionOnWire, wireData.getSag(distance));
                 float elevation = QuadraticWireHelper.pointElevationInDegrees(pos1, pos2, positionOnWire, wireData.getSag(distance));
@@ -259,9 +261,9 @@ public class WireRenderer {
                 int light = LightCoordsUtil.getLightCoords(level, BlockPos.containing(offset));
                 attachmentType.type.render(pose, queue, levelRenderer, attachmentType, offset, light, elevation);
                 pose.popPose();
-                mc.getProfiler().pop();
+                Profiler.get().pop();
             }
-            mc.getProfiler().popPush("renderWires");
+            Profiler.get().popPush("renderWires");
 
             if (isBlock1Outer || isBlock2Outer || renderImmediately) {
                 if (!connection.isFullyLoaded(level))
@@ -331,7 +333,7 @@ public class WireRenderer {
 
         pose.popPose();
 
-        level.getProfiler().pop();
+        Profiler.get().pop();
     }
 
     public static void renderWire(List<Vec3> points, Vec3 pos1, Vec3 pos2, PoseStack pose, SubmitNodeCollector queue,

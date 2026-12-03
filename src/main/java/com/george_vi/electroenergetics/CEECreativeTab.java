@@ -115,7 +115,7 @@ public class CEECreativeTab {
                         output.accept(CEEBlocks.CREATIVE_RESISTOR.asStack());
                         output.accept(CEEBlocks.REDSTONE_POTENTIOMETER.asStack());
                         output.accept(CEEBlocks.REDSTONE_VARIAC.asStack());
-                        if (FMLLoader.getDist().isDedicatedServer() || CEEConfigs.client().showACContent.get()) {
+                        if (FabricLoader.getInstance().getEnvironmentType() == net.fabricmc.api.EnvType.SERVER || CEEConfigs.client().showACContent.get()) {
                             output.accept(CEEBlocks.THREE_PHASE_ALTERNATOR_BRUSHES.asStack());
                             output.accept(CEEBlocks.SYNCHROSCOPE.asStack());
                             output.accept(CEEBlocks.FREQUENCY_METER.asStack());

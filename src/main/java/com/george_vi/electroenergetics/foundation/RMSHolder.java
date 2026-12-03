@@ -61,6 +61,29 @@ public class RMSHolder {
         tag.putInt(key + "Pointer", pointer);
     }
 
+    public void read(CompoundTag tag, String key) {
+        long[] arr = tag.getLongArray(key).orElse(new long[0]);
+
+        for (int i = 0; i < Math.min(arr.length, windowSize); i++)
+            values[i] = Double.longBitsToDouble(arr[i]);
+
+        pointer = tag.getIntOr(key + "Pointer", 0) % windowSize;
+        recompute();
+    }
+
+    public void write(CompoundTag tag, String key) {
+        tag.putLongArray(key, Arrays.stream(values).mapToLong(Double::doubleToRawLongBits).toArray());
+        tag.putInt(key + "Pointer", pointer);
+    }
+
+    private void recompute() {
+        double sum = 0;
+        for (int i = 0; i < windowSize; i++)
+            sum += values[i] * values[i];
+        sum /= windowSize;
+        rms = Math.sqrt(sum);
+    }
+
     public double getSigned() {
         double max = 0, min = 0, sum = 0;
         for (int i = 0; i < values.length; i++) {

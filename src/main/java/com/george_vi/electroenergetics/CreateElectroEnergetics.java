@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics;
 
+import com.george_vi.electroenergetics.foundation.CEEPlayerNames;
+
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.content.electrical_panel.attachments.CEEPanelAttachmentTypes;
 import com.george_vi.electroenergetics.content.fuse.FuseHoldables;
@@ -20,6 +22,7 @@ public class CreateElectroEnergetics implements ModInitializer {
         // TODO(26.2): тултипы Create (ItemDescription / KineticStats / ElectricStatsTooltipModifier) подключаются в клиентском порте.
         // Порядок важен: сначала блоки (вместе с BlockItem), потом предметы, BlockEntity и всё, что на них ссылается.
         CEERegistries.init();
+        com.george_vi.electroenergetics.foundation.CEEPlayerNames.register();
         com.george_vi.electroenergetics.events.advancement.CEEAdvancements.register();
         CEEConfigs.register();
         CEEBlocks.register();

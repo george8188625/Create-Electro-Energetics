@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.energy_meter;
 
+import com.george_vi.electroenergetics.foundation.CEEPlayerNames;
+
 import net.minecraft.util.RandomSource;
 
 import net.minecraft.world.level.ScheduledTickAccess;
@@ -50,7 +52,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.neoforged.neoforge.common.UsernameCache;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -166,7 +167,7 @@ public class TriPolarEnergyMeterBlock extends SimpleElectricalDeviceBlock<TriPol
                 drop.set(CEEDataComponents.ENERGY, be.totalEnergy);
                 if (be.owner != null) {
                     drop.set(CEEDataComponents.OWNER, be.owner);
-                    String username = UsernameCache.getLastKnownUsername(be.owner);
+                    String username = CEEPlayerNames.getLastKnownUsername(be.owner);
                     drop.set(CEEDataComponents.OWNER_NAME, username == null ? "Unknown Player" : username);
                 }
                 drops.set(i, drop);

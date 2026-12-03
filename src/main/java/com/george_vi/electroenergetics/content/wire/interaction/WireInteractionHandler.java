@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.wire.interaction;
 
+import net.minecraft.util.profiling.Profiler;
+
 import com.george_vi.electroenergetics.CEERegistries;
 import com.george_vi.electroenergetics.client.WireRenderer;
 import com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlock;
@@ -52,7 +54,7 @@ public class WireInteractionHandler {
             return;
         }
 
-        mc.getProfiler().push("rayCastWire");
+        Profiler.get().push("rayCastWire");
         double range = mc.player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE) + 1;
 
         Vec3 from = getTraceOrigin(mc.player);
@@ -137,7 +139,7 @@ public class WireInteractionHandler {
             }
         }
 
-        mc.getProfiler().pop();
+        Profiler.get().pop();
 
         if (bestPosition == null) {
             targetedPoint = null;
