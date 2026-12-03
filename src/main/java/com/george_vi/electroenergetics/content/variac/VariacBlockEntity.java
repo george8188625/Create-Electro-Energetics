@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.variac;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.google.common.collect.ImmutableList;
@@ -38,7 +42,7 @@ public class VariacBlockEntity extends KineticBlockEntity {
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         ratio = new ScrollValueBehaviour(CEELang.translate("variac.ratio").component(),
                 this, new ValueBox()) {
             @Override
@@ -87,16 +91,16 @@ public class VariacBlockEntity extends KineticBlockEntity {
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        progress = tag.getFloat("Progress");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        progress = tag.getFloatOr("Progress", 0f);
         if (clientPacket)
             smoothProgress.chase(progress, 0.1, LerpedFloat.Chaser.LINEAR);
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putFloat("Progress", progress);
     }
 

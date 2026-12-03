@@ -19,7 +19,7 @@ import com.zurrtum.create.catnip.math.VecHelper;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
@@ -35,8 +35,8 @@ public class PantographMovementBehaviour implements MovementBehaviour {
 
     @Override
     public void tick(MovementContext context) {
-        float targetExtensionState = context.blockEntityData.getFloat("ExtensionState");
-        float currentExtensionState = context.data.getFloat("CurrentExtensionState");
+        float targetExtensionState = context.blockEntityData.getFloatOr("ExtensionState", 0f);
+        float currentExtensionState = context.data.getFloatOr("CurrentExtensionState", 0f);
         float prevExtensionState = currentExtensionState;
         currentExtensionState = currentExtensionState < targetExtensionState ? Math.min(targetExtensionState, currentExtensionState + 0.05f) : Math.max(targetExtensionState, currentExtensionState - 0.05f);
 
@@ -45,7 +45,7 @@ public class PantographMovementBehaviour implements MovementBehaviour {
         if (!(context.contraption.entity instanceof CarriageContraptionEntity e))
             return;
 
-        boolean prevDisabled = context.data.getBoolean("Disabled");
+        boolean prevDisabled = context.data.getBooleanOr("Disabled", false);
         if (!context.data.contains("Forward")) {
             TrainPantographEntry pantographState = ((IPantographList) e.getCarriage()).getPantographState(context.localPos);
             if (pantographState != null)
@@ -83,8 +83,8 @@ public class PantographMovementBehaviour implements MovementBehaviour {
             if (CEEConfigs.client().debugPantographRange.get())
                 context.world.addParticle(ParticleTypes.SCRAPE, pantographPos.x, pantographPos.y, pantographPos.z, 0, 0, 0);
             for (CatenaryConnection connection : WireRenderer.CATENARY) {
-                Vec3 start = connection.pos1().getBottomCenter();
-                Vec3 end = connection.pos2().getBottomCenter();
+                Vec3 start = Vec3.atBottomCenterOf(connection.pos1());
+                Vec3 end = Vec3.atBottomCenterOf(connection.pos2());
                 Vec3 cp = checkCatenary(start, end, pantographPos, context, halfPantoReach);
                 if (cp != null) {
                     if (connectionPoint == null || connectionPoint.y > cp.y)
@@ -202,14 +202,14 @@ public class PantographMovementBehaviour implements MovementBehaviour {
     public void renderInContraption(MovementContext context, VirtualRenderWorld renderWorld, ContraptionMatrices matrices, MultiBufferSource buffer) {
         PoseStack ms = matrices.getViewProjection();
         BlockState state = context.state;
-        float extensionState = Mth.lerp(AnimationTickHolder.getPartialTicks(), context.data.getFloat("PrevExtensionState"), context.data.getFloat("CurrentExtensionState"));
+        float extensionState = Mth.lerp(AnimationTickHolder.getPartialTicks(), context.data.getFloatOr("PrevExtensionState", 0f), context.data.getFloatOr("CurrentExtensionState", 0f));
 
         float yRot = state.getValue(FACING).toYRot();
         if (state.getValue(FACING).getAxis() == Direction.Axis.Z)
             yRot += 180;
 
         int light = LevelRenderer.getLightColor(renderWorld, context.localPos);
-        int color = DyeColor.byName(context.blockEntityData.getString("Color"), DyeColor.WHITE).getTextureDiffuseColor();
+        int color = DyeColor.byName(context.blockEntityData.getStringOr("Color", ""), DyeColor.WHITE).getTextureDiffuseColor();
         if (state.getValue(PantographBlock.DOUBLE)) {
             float rotationFactor = 27;
 

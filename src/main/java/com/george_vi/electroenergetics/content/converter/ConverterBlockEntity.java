@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.converter;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.CEEBlockEntityTypes;
 import com.george_vi.electroenergetics.CreateElectroEnergetics;
 import com.george_vi.electroenergetics.config.CEEConfigs;
@@ -48,7 +52,7 @@ public class ConverterBlockEntity extends SmartBlockEntity implements IHaveGoggl
     ConverterEnergyStorage capability = new ConverterEnergyStorage(this);
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         voltage = new ScrollValueBehaviour(Component.translatable("electroenergetics.converter.voltage"),
                 this, new ValueBox()) {
             @Override
@@ -132,17 +136,17 @@ public class ConverterBlockEntity extends SmartBlockEntity implements IHaveGoggl
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putDouble("Power", power);
         tag.putDouble("StoredEnergy", storedEnergy);
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        power = tag.getDouble("Power");
-        storedEnergy = tag.getDouble("StoredEnergy");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        power = tag.getDoubleOr("Power", 0.0);
+        storedEnergy = tag.getDoubleOr("StoredEnergy", 0.0);
     }
 
     static class ValueBox extends ValueBoxTransform.Sided {

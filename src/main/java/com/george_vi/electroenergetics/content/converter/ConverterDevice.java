@@ -132,10 +132,10 @@ public class ConverterDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        this.voltage = tag.getDouble("Voltage");
-        this.resistance = tag.getDouble("Resistance");
-        this.storedEnergy = tag.getDouble("StoredEnergy");
-        this.isSource = tag.getBoolean("Source");
+        this.voltage = tag.getDoubleOr("Voltage", 0.0);
+        this.resistance = tag.getDoubleOr("Resistance", 0.0);
+        this.storedEnergy = tag.getDoubleOr("StoredEnergy", 0.0);
+        this.isSource = tag.getBooleanOr("Source", false);
     }
 
     @Override

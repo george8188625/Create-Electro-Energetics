@@ -206,46 +206,46 @@ public class StructureTemplateMixin {
 
     @Inject(method = "load", at=@At("HEAD"), remap = false)
     public void load(HolderGetter<Block> blockGetter, CompoundTag tag, CallbackInfo ci) {
-        CompoundTag ceeTag = tag.getCompound("electroenergetics_data");
+        CompoundTag ceeTag = tag.getCompoundOrEmpty("electroenergetics_data");
 
-        NBTHelper.iterateCompoundList(ceeTag.getList("Catenary", Tag.TAG_COMPOUND), connectionTag -> {
+        NBTHelper.iterateCompoundList(ceeTag.getListOrEmpty("Catenary"), connectionTag -> {
             BlockPos pos1 = NBTHelper.readBlockPos(connectionTag, "Pos1");
             BlockPos pos2 = NBTHelper.readBlockPos(connectionTag, "Pos2");
 
             electroEnergetics$allCatenaryConnections.add(new CatenaryConnection(pos1, pos2));
         });
 
-        NBTHelper.iterateCompoundList(ceeTag.getList("Nodes", Tag.TAG_COMPOUND), nodeTag -> {
+        NBTHelper.iterateCompoundList(ceeTag.getListOrEmpty("Nodes"), nodeTag -> {
             InWorldNode node = InWorldNode.CODEC.decode(NbtOps.INSTANCE, nodeTag.get("Node")).getOrThrow().getFirst();
-            String label = nodeTag.getString("Label");
+            String label = nodeTag.getStringOr("Label", "");
 
             electroEnergetics$nodeLabels.put(node, label);
         });
 
-        NBTHelper.iterateCompoundList(ceeTag.getList("Connections", Tag.TAG_COMPOUND), connectionTag -> {
+        NBTHelper.iterateCompoundList(ceeTag.getListOrEmpty("Connections"), connectionTag -> {
             InWorldNode node1 = InWorldNode.CODEC.decode(NbtOps.INSTANCE, connectionTag.get("Node1")).getOrThrow().getFirst();
             InWorldNode node2 = InWorldNode.CODEC.decode(NbtOps.INSTANCE, connectionTag.get("Node2")).getOrThrow().getFirst();
             WireType wireType;
 
             try {
-                wireType = CEERegistries.WIRE_TYPE.get(Identifier.parse(connectionTag.getString("WireType")));
+                wireType = CEERegistries.WIRE_TYPE.get(Identifier.parse(connectionTag.getStringOr("WireType", "")));
                 if (wireType == null) {
-                    InfrastructureSavedData.LOGGER.warn("Could not load wire type between nodes: {}, {} with id: {} in a schematic, changing to standard...", node1, node2, connectionTag.getString("WireType"));
+                    InfrastructureSavedData.LOGGER.warn("Could not load wire type between nodes: {}, {} with id: {} in a schematic, changing to standard...", node1, node2, connectionTag.getStringOr("WireType", ""));
                     wireType = CEEWireTypes.STANDARD.get();
                 }
             } catch (Throwable e) {
-                InfrastructureSavedData.LOGGER.warn("Could not load wire type between nodes: {}, {} with id: {} in a schematic, changing to standard...", node1, node2, connectionTag.getString("WireType"));
+                InfrastructureSavedData.LOGGER.warn("Could not load wire type between nodes: {}, {} with id: {} in a schematic, changing to standard...", node1, node2, connectionTag.getStringOr("WireType", ""));
                 wireType = CEEWireTypes.STANDARD.get();
             }
 
             List<Pair<Float, WireAttachment>> attachments = new ArrayList<>();
-            NBTHelper.iterateCompoundList(connectionTag.getList("Attachments", Tag.TAG_COMPOUND), attachmentTag -> {
-                float point = attachmentTag.getFloat("Point");
+            NBTHelper.iterateCompoundList(connectionTag.getListOrEmpty("Attachments"), attachmentTag -> {
+                float point = attachmentTag.getFloatOr("Point", 0f);
                 WireAttachment attachment = WireAttachment.read(attachmentTag);
                 attachments.add(Pair.of(point, attachment));
             });
 
-            electroEnergetics$allWireConnections.add(Pair.of(new InWorldNodeConnection(node1, node2), new WireData(wireType, connectionTag.getFloat("Temperature"), attachments, connectionTag.getDouble("Length"))));
+            electroEnergetics$allWireConnections.add(Pair.of(new InWorldNodeConnection(node1, node2), new WireData(wireType, connectionTag.getFloatOr("Temperature", 0f), attachments, connectionTag.getDoubleOr("Length", 0.0))));
         });
     }
 

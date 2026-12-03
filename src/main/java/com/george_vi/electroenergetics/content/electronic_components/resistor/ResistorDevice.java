@@ -55,9 +55,9 @@ public class ResistorDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        this.properties = ElectricalProperties.resistor(Mth.clamp(tag.getDouble("Resistance"), 0.01, 1_000_000));
-        this.temp = tag.getFloat("Temp");
-        this.oilLogged = tag.getBoolean("OilLogged");
+        this.properties = ElectricalProperties.resistor(Mth.clamp(tag.getDoubleOr("Resistance", 0.0), 0.01, 1_000_000));
+        this.temp = tag.getFloatOr("Temp", 0f);
+        this.oilLogged = tag.getBooleanOr("OilLogged", false);
     }
 
     @Override

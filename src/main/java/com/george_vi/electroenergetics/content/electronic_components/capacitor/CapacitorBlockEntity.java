@@ -26,7 +26,7 @@ public class CapacitorBlockEntity extends SmartBlockEntity {
     protected CapacitanceScrollValueBehaviour capacitance;
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         capacitance = new CapacitanceScrollValueBehaviour(CEELang.translate("capacitor.capacitance").component(), this, new ValueBox());
         capacitance.withCallback(i -> this.updateCapacitance());
         behaviours.add(capacitance);

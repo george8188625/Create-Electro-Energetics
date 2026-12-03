@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.transmission_distribution.transformer;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.CEEBlocks;
 import com.george_vi.electroenergetics.CEEFluids;
 import com.george_vi.electroenergetics.CEETags;
@@ -61,7 +65,7 @@ public class TransformerCoreBlockEntity extends SmartBlockEntity implements IHav
     protected ElectricHumSoundInstance soundInstance;
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         turns = new ScrollValueBehaviour(CEELang.translate("transformer.turns").component(), this, new ValueBox()) {
             @Override
             public ValueSettingsBoard createBoard(Player player, BlockHitResult hitResult) {
@@ -237,8 +241,8 @@ public class TransformerCoreBlockEntity extends SmartBlockEntity implements IHav
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putDouble("HeatDissipationFactor", heatDissipationFactor);
         if (clientPacket) {
             tag.putDouble("Power", power);
@@ -248,13 +252,13 @@ public class TransformerCoreBlockEntity extends SmartBlockEntity implements IHav
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        heatDissipationFactor = tag.getDouble("HeatDissipationFactor");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        heatDissipationFactor = tag.getDoubleOr("HeatDissipationFactor", 0.0);
         if (clientPacket) {
-            power = tag.getDouble("Power");
-            primaryVoltage = tag.getDouble("PV");
-            secondaryVoltage = tag.getDouble("SV");
+            power = tag.getDoubleOr("Power", 0.0);
+            primaryVoltage = tag.getDoubleOr("PV", 0.0);
+            secondaryVoltage = tag.getDoubleOr("SV", 0.0);
         }
     }
 

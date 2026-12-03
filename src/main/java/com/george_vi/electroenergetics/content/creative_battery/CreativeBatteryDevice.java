@@ -37,9 +37,9 @@ public class CreativeBatteryDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        voltage = tag.contains("Voltage") ? tag.getDouble("Voltage") : 300;
-        acFrequency = tag.getDouble("ACFrequency");
-        phaseOffset = tag.getFloat("PhaseOffset");
+        voltage = tag.contains("Voltage") ? tag.getDoubleOr("Voltage", 0.0) : 300;
+        acFrequency = tag.getDoubleOr("ACFrequency", 0.0);
+        phaseOffset = tag.getFloatOr("PhaseOffset", 0f);
     }
 
     @Override

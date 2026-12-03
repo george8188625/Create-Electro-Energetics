@@ -21,10 +21,10 @@ public class SwitchingBehaviour {
     }
 
     public SwitchingBehaviour(CompoundTag tag) {
-        state = SwitchState.values()[tag.getInt("State")];
-        tick = tag.getInt("Tick");
-        isArcing = tag.getBoolean("IsArcing");
-        isClosed = tag.getBoolean("IsClosed");
+        state = SwitchState.values()[tag.getIntOr("State", 0)];
+        tick = tag.getIntOr("Tick", 0);
+        isArcing = tag.getBooleanOr("IsArcing", false);
+        isClosed = tag.getBooleanOr("IsClosed", false);
     }
 
     public CompoundTag write() {

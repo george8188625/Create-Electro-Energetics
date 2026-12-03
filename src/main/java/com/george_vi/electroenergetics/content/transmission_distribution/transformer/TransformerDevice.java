@@ -52,9 +52,9 @@ public class TransformerDevice extends SimpleElectricalDevice implements SimpleT
 
     @Override
     public void read(CompoundTag tag) {
-        this.temp = tag.getFloat("Temp1");
-        this.ratio = tag.getDouble("Ratio");
-        this.transformerData = new TransformerBehaviour.TransformerBehaviourDataHolder(tag.getCompound("TransformerData"));
+        this.temp = tag.getFloatOr("Temp1", 0f);
+        this.ratio = tag.getDoubleOr("Ratio", 0.0);
+        this.transformerData = new TransformerBehaviour.TransformerBehaviourDataHolder(tag.getCompoundOrEmpty("TransformerData"));
     }
 
     @Override

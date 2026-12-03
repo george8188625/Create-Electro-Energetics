@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.transmission_distribution.hv_switch;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.CEESoundEvents;
 import com.george_vi.electroenergetics.content.ElectricHumSoundInstance;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
@@ -99,17 +103,17 @@ public class HVSwitchBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        progress = tag.getFloat("Progress");
-        connected = tag.getBoolean("Connected");
-        arcing = tag.getBoolean("Arcing");
-        arcTimer = tag.getInt("ArcTimer");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        progress = tag.getFloatOr("Progress", 0f);
+        connected = tag.getBooleanOr("Connected", false);
+        arcing = tag.getBooleanOr("Arcing", false);
+        arcTimer = tag.getIntOr("ArcTimer", 0);
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putFloat("Progress", progress);
         tag.putBoolean("Connected", connected);
         tag.putBoolean("Arcing", arcing);
@@ -117,7 +121,7 @@ public class HVSwitchBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
 
     }
 

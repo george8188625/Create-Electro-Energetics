@@ -77,9 +77,9 @@ public class ElectricFanDevice extends SimpleElectricalDevice implements SimpleT
 
     @Override
     public void read(CompoundTag tag) {
-        actualSpeed = tag.getFloat("Speed");
-        targetSpeed = tag.getFloat("TargetSpeed");
-        temp = tag.getFloat("Temp");
+        actualSpeed = tag.getFloatOr("Speed", 0f);
+        targetSpeed = tag.getFloatOr("TargetSpeed", 0f);
+        temp = tag.getFloatOr("Temp", 0f);
     }
 
     @Override

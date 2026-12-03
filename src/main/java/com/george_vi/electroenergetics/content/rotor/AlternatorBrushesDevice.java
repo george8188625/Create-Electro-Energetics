@@ -71,9 +71,9 @@ public class AlternatorBrushesDevice extends GeneratingDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        this.stress = tag.getFloat("Stress");
-        this.voltage = tag.getFloat("Voltage");
-        this.storedEnergy = tag.getDouble("StoredEnergy");
+        this.stress = tag.getFloatOr("Stress", 0f);
+        this.voltage = tag.getFloatOr("Voltage", 0f);
+        this.storedEnergy = tag.getDoubleOr("StoredEnergy", 0.0);
         this.otherBrush = tag.contains("OtherBrush") ? NBTHelper.readBlockPos(tag, "OtherBrush") : null;
     }
 

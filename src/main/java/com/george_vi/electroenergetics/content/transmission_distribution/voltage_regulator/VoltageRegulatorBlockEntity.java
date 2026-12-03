@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.transmission_distribution.voltage_regulator;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.CEEBlocks;
 import com.george_vi.electroenergetics.CreateElectroEnergetics;
 import com.george_vi.electroenergetics.content.ElectricHumSoundInstance;
@@ -135,7 +139,7 @@ public class VoltageRegulatorBlockEntity extends SmartBlockEntity implements IHa
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
 
         voltage = new VoltageScrollValueBehaviour(CEELang.translate("voltage_regulator.voltage").component(), this, new ValueBox());
 
@@ -144,8 +148,8 @@ public class VoltageRegulatorBlockEntity extends SmartBlockEntity implements IHa
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         if (clientPacket) {
             tag.putDouble("P", power);
             tag.putDouble("I", inputVoltage);
@@ -154,12 +158,12 @@ public class VoltageRegulatorBlockEntity extends SmartBlockEntity implements IHa
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         if (clientPacket) {
-            power = tag.getDouble("P");
-            inputVoltage = tag.getDouble("I");
-            outputVoltage = tag.getDouble("O");
+            power = tag.getDoubleOr("P", 0.0);
+            inputVoltage = tag.getDoubleOr("I", 0.0);
+            outputVoltage = tag.getDoubleOr("O", 0.0);
         }
     }
 

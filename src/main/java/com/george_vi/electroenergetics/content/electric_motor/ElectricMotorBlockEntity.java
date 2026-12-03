@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.electric_motor;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.CEESoundEvents;
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.content.ElectricHumSoundInstance;
@@ -77,8 +81,8 @@ public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity {
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putFloat("Load", load);
         tag.putFloat("PrevSpeed", prevMotorSpeed);
         tag.putFloat("PrevCapacity", prevMotorCapacity);
@@ -86,11 +90,11 @@ public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity {
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        load = tag.getFloat("Load");
-        prevMotorSpeed = tag.getFloat("PrevSpeed");
-        prevMotorCapacity = tag.getFloat("PrevCapacity");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        load = tag.getFloatOr("Load", 0f);
+        prevMotorSpeed = tag.getFloatOr("PrevSpeed", 0f);
+        prevMotorCapacity = tag.getFloatOr("PrevCapacity", 0f);
         averageVoltage.read(tag, "Voltage");
     }
 
@@ -100,7 +104,7 @@ public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity {
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         int max = 256;
         generatedSpeed = new KineticUnlockableScrollValueBehaviour(CreateLang.translateDirect("kinetics.creative_motor.rotation_speed"),

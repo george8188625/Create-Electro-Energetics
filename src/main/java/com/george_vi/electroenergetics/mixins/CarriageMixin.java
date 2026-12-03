@@ -67,12 +67,12 @@ public class CarriageMixin implements IPantographList {
     private static void electroEnergetics$read(CompoundTag tag, HolderLookup.Provider registries, TrackGraph graph, DimensionPalette dimensions, CallbackInfoReturnable<Carriage> cir) {
         Carriage carriage = cir.getReturnValue();
         List<TrainPantographEntry> pantographs = new ArrayList<>();
-        NBTHelper.iterateCompoundList(tag.getList("CEEPantographs", Tag.TAG_COMPOUND), pt -> {
+        NBTHelper.iterateCompoundList(tag.getListOrEmpty("CEEPantographs"), pt -> {
             BlockPos pos = NBTHelper.readBlockPos(pt, "Pos");
             BlockPos originalPos = NBTHelper.readBlockPos(pt, "OriginalPos");
-            boolean forward = pt.getBoolean("Forward");
-            boolean active = pt.getBoolean("Active");
-            Identifier pantographTypeId = Identifier.tryParse(pt.getString("TypeID"));
+            boolean forward = pt.getBooleanOr("Forward", false);
+            boolean active = pt.getBooleanOr("Active", false);
+            Identifier pantographTypeId = Identifier.tryParse(pt.getStringOr("TypeID", ""));
             PantographType type;
 
             if (pantographTypeId == null)
@@ -86,7 +86,7 @@ public class CarriageMixin implements IPantographList {
             pantographs.add(new TrainPantographEntry(originalPos, pos, type, active, forward));
         });
         ((IPantographList)carriage).electroEnergetics$setPantographList(pantographs);
-        ((IPantographList)carriage).electroEnergetics$setElectricMotor(tag.getBoolean("CEEHasElectricMotor"));
+        ((IPantographList)carriage).electroEnergetics$setElectricMotor(tag.getBooleanOr("CEEHasElectricMotor", false));
     }
 
     @Inject(method = "setContraption", at=@At("TAIL"), remap = false)

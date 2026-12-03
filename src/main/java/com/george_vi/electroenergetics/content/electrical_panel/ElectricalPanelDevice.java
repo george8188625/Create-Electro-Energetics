@@ -47,7 +47,7 @@ public class ElectricalPanelDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        Direction facing = Direction.byName(tag.getString("Facing"));
+        Direction facing = Direction.byName(tag.getStringOr("Facing", ""));
         if (facing == null)
             facing = Direction.NORTH;
         ElectricalPanelBlockEntity.readAttachments(tag, attachments, pos, level, level.registryAccess(), false, facing);

@@ -26,7 +26,7 @@ import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
@@ -36,7 +36,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -172,11 +172,11 @@ public class TransformerAttachment extends PanelAttachment {
     }
 
     @Override
-    public ItemInteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    public InteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (!AllItems.WRENCH.isIn(stack))
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> this.displayScreen(player));
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Environment(EnvType.CLIENT)
@@ -233,14 +233,14 @@ public class TransformerAttachment extends PanelAttachment {
 
     @Override
     public void read(CompoundTag tag, boolean clientPacket, HolderLookup.Provider registries) {
-        primaryTurns = Mth.clamp(tag.getInt("PrimaryTurns"), 1, 240);
-        secondaryTurns = Mth.clamp(tag.getInt("SecondaryTurns"), 1, 240);
-        primaryVoltage = tag.getDouble("PrimaryVoltage");
-        secondaryVoltage = tag.getDouble("SecondaryVoltage");
-        power = tag.getDouble("Power");
-        inverted = tag.getBoolean("Inverted");
-        blown = tag.getBoolean("Blown");
-        temp = tag.getFloat("Temp1");
+        primaryTurns = Mth.clamp(tag.getIntOr("PrimaryTurns", 0), 1, 240);
+        secondaryTurns = Mth.clamp(tag.getIntOr("SecondaryTurns", 0), 1, 240);
+        primaryVoltage = tag.getDoubleOr("PrimaryVoltage", 0.0);
+        secondaryVoltage = tag.getDoubleOr("SecondaryVoltage", 0.0);
+        power = tag.getDoubleOr("Power", 0.0);
+        inverted = tag.getBooleanOr("Inverted", false);
+        blown = tag.getBooleanOr("Blown", false);
+        temp = tag.getFloatOr("Temp1", 0f);
         if (clientPacket)
             return;
 

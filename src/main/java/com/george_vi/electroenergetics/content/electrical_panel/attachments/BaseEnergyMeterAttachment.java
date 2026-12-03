@@ -13,7 +13,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
@@ -43,11 +43,11 @@ public abstract class BaseEnergyMeterAttachment extends PanelAttachment {
     }
 
     @Override
-    public ItemInteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    public InteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (AllItems.WRENCH.isIn(stack) || stack.getItem() instanceof WireSpoolItem || CEEItems.EMPTY_SPOOL.isIn(stack))
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> this.displayScreen(player));
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Environment(EnvType.CLIENT)
@@ -84,11 +84,11 @@ public abstract class BaseEnergyMeterAttachment extends PanelAttachment {
 
     @Override
     public void read(CompoundTag tag, boolean clientPacket, HolderLookup.Provider registries) {
-        super.read(tag, clientPacket, registries);
-        totalEnergy = tag.getDouble("TotalEnergy");
-        activePower = tag.getDouble("ActivePower");
-        disconnected = tag.getBoolean("Disconnected");
-        inverted = tag.getBoolean("Inverted");
+        super.read(tag, registries);
+        totalEnergy = tag.getDoubleOr("TotalEnergy", 0.0);
+        activePower = tag.getDoubleOr("ActivePower", 0.0);
+        disconnected = tag.getBooleanOr("Disconnected", false);
+        inverted = tag.getBooleanOr("Inverted", false);
         if (tag.contains("Owner"))
             owner = tag.getUUID("Owner");
 
@@ -98,7 +98,7 @@ public abstract class BaseEnergyMeterAttachment extends PanelAttachment {
 
     @Override
     public void write(CompoundTag tag, boolean clientPacket, HolderLookup.Provider registries) {
-        super.write(tag, clientPacket, registries);
+        super.write(tag, registries);
         tag.putDouble("TotalEnergy", totalEnergy);
         tag.putDouble("ActivePower", activePower);
         tag.putBoolean("Disconnected", disconnected);

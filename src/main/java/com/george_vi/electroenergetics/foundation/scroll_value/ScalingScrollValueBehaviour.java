@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.foundation.scroll_value;
 
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.google.common.collect.ImmutableList;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
@@ -76,9 +78,9 @@ public class ScalingScrollValueBehaviour extends ScrollValueBehaviour {
 
     // Overwrite so that when people update, it doesn't turn to 1/1000.
     @Override
-    public void read(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(nbt, registries, clientPacket);
-        value = nbt.contains("ScrollValue") ? nbt.getInt("ScrollValue") : 3;
+    public void read(ValueInput nbt, boolean clientPacket) {
+        super.read(nbt, clientPacket);
+        value = nbt.contains("ScrollValue") ? nbt.getIntOr("ScrollValue", 0) : 3;
     }
 
     public double getScale() {

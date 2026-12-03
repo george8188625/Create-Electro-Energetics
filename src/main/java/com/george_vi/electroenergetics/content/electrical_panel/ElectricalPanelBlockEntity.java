@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.electrical_panel;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.CEERegistries;
 import com.george_vi.electroenergetics.content.electrical_panel.attachments.PanelAttachment;
 import com.george_vi.electroenergetics.content.electrical_panel.attachments.PanelAttachmentType;
@@ -57,13 +61,13 @@ public class ElectricalPanelBlockEntity extends SmartBlockEntity implements IHav
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
 
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         PanelAttachment[] attachments = getAttachments();
         readAttachments(tag, attachments, worldPosition, level, registries, clientPacket, getBlockState().getValue(ElectricalPanelBlock.FACING));
         if (Arrays.stream(attachments).allMatch(Objects::isNull)) {
@@ -75,14 +79,14 @@ public class ElectricalPanelBlockEntity extends SmartBlockEntity implements IHav
     static void readLegacyAttachments(CompoundTag tag, PanelAttachment[] toFill, BlockPos worldPosition, Level level,
                                       HolderLookup.Provider registries, Direction facing) {
 
-        ElectricalPanelLayoutType layoutType = ElectricalPanelLayoutType.byIdOrNone(tag.getString("Layout"));
+        ElectricalPanelLayoutType layoutType = ElectricalPanelLayoutType.byIdOrNone(tag.getStringOr("Layout", ""));
 
         for (int i = 0; i < layoutType.slots.length; i++) {
             CompoundTag attachmentTag = tag.getCompound("Attachment" + i);
             if (attachmentTag.isEmpty())
                 continue;
 
-            String id = attachmentTag.getString("ID");
+            String id = attachmentTag.getStringOr("ID", "");
 
             Identifier attachmentId = Identifier.tryParse(id);
 
@@ -97,8 +101,8 @@ public class ElectricalPanelBlockEntity extends SmartBlockEntity implements IHav
             if (toFill[layoutType.slots[i].ordinal()] == null) {
                 toFill[layoutType.slots[i].ordinal()] = type.createNew(worldPosition, type.mode.getNodesFor(worldPosition, layoutType.slots[i]),
                         level, layoutType.slots[i], facing, registries);
-                toFill[layoutType.slots[i].ordinal()].read(attachmentTag.getCompound("Data"), false, registries);
-                toFill[layoutType.slots[i].ordinal()].label = attachmentTag.contains("Label") ? attachmentTag.getString("Label") : null;
+                toFill[layoutType.slots[i].ordinal()].read(attachmentTag.getCompoundOrEmpty("Data"), false, registries);
+                toFill[layoutType.slots[i].ordinal()].label = attachmentTag.contains("Label") ? attachmentTag.getStringOr("Label", "") : null;
             }
         }
     }
@@ -114,7 +118,7 @@ public class ElectricalPanelBlockEntity extends SmartBlockEntity implements IHav
                 continue;
             }
 
-            String id = attachmentTag.getString("ID");
+            String id = attachmentTag.getStringOr("ID", "");
 
             Identifier attachmentId = Identifier.tryParse(id);
             if (attachmentId == null) {
@@ -135,14 +139,14 @@ public class ElectricalPanelBlockEntity extends SmartBlockEntity implements IHav
                         level, slot, facing, registries);
             }
 
-            toFill[i].read(attachmentTag.getCompound("Data"), clientPacket, registries);
-            toFill[i].label = attachmentTag.contains("Label") ? attachmentTag.getString("Label") : null;
+            toFill[i].read(attachmentTag.getCompoundOrEmpty("Data"), clientPacket, registries);
+            toFill[i].label = attachmentTag.contains("Label") ? attachmentTag.getStringOr("Label", "") : null;
         }
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         PanelAttachment[] attachments = getAttachments();
         for (int i = 0; i < attachments.length; i++) {
             if (attachments[i] == null)

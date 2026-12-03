@@ -18,7 +18,7 @@ import com.zurrtum.create.catnip.data.Iterate;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
@@ -88,7 +88,7 @@ public class ElectricGaugeMovementBehaviour implements MovementBehaviour {
         boolean firstTick = !context.data.contains("Initialized");
 
         // Get previous frame's state for interpolation
-        float prevDialState = firstTick ? dialTarget : context.data.getFloat("DialState");
+        float prevDialState = firstTick ? dialTarget : context.data.getFloatOr("DialState", 0f);
         float currentDialState;
 
         if (firstTick) {
@@ -115,8 +115,8 @@ public class ElectricGaugeMovementBehaviour implements MovementBehaviour {
         // Interpolate dial state for smooth animation
         float partialTicks = AnimationTickHolder.getPartialTicks();
         float progress = Mth.lerp(partialTicks,
-                context.data.getFloat("PrevDialState"),
-                context.data.getFloat("DialState"));
+                context.data.getFloatOr("PrevDialState", 0f),
+                context.data.getFloatOr("DialState", 0f));
 
         // Get gauge properties
         Direction facing = state.getValue(ElectricGaugeBlock.FACING);

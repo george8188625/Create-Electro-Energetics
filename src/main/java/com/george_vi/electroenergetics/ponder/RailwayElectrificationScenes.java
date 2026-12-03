@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.ponder;
 
+import net.minecraft.world.phys.Vec3;
+
 import com.george_vi.electroenergetics.CEEItems;
 import com.george_vi.electroenergetics.CEEWireTypes;
 import com.george_vi.electroenergetics.content.railway_electrification.pantograph.PantographBlockEntity;
@@ -49,18 +51,18 @@ public class RailwayElectrificationScenes {
         scene.overlay().showText(70)
                 .text("Catenary Holders will automatically connect to nearby pole-like blocks")
                 .colored(PonderPalette.BLUE)
-                .pointAt(holder1.getCenter())
+                .pointAt(Vec3.atCenterOf(holder1))
                 .attachKeyFrame()
                 .placeNearTarget();
 
         scene.idle(100);
 
-        scene.overlay().showControls(holder1.getCenter(), Pointing.DOWN, 20)
+        scene.overlay().showControls(Vec3.atCenterOf(holder1), Pointing.DOWN, 20)
                 .withItem(CEEItems.COPPER_WIRE_SPOOL.asStack())
                 .rightClick();
         scene.idle(40);
 
-        scene.overlay().showControls(holder2.getCenter(), Pointing.DOWN, 20)
+        scene.overlay().showControls(Vec3.atCenterOf(holder2), Pointing.DOWN, 20)
                 .withItem(CEEItems.COPPER_WIRE_SPOOL.asStack())
                 .rightClick();
         scene.idle(40);
@@ -70,7 +72,7 @@ public class RailwayElectrificationScenes {
 
         scene.overlay().showText(70)
                 .text("A catenary system can be used to power trains")
-                .pointAt(holder1.getBottomCenter().add(holder2.getBottomCenter()).scale(0.5))
+                .pointAt(Vec3.atBottomCenterOf(holder1).add(Vec3.atBottomCenterOf(holder2)).scale(0.5))
                 .attachKeyFrame()
                 .placeNearTarget();
         scene.idle(80);

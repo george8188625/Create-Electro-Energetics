@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.electrical_panel.special_interaction;
 
+import net.minecraft.world.phys.Vec3;
+
 import com.george_vi.electroenergetics.CEEPackets;
 import com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelDevice;
 import com.george_vi.electroenergetics.content.electrical_panel.attachments.PanelAttachment;
@@ -24,7 +26,7 @@ public record AnalogPanelAttachmentChangeStatePacket(BlockPos pos, int panelSlot
     @Override
     public void handle(ServerPlayer player) {
         double range = player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE) + 1;
-        if (player.distanceToSqr(pos.getCenter()) > range * range)
+        if (player.distanceToSqr(Vec3.atCenterOf(pos)) > range * range)
             return;
 
         DevicesSavedData sd = DevicesSavedData.load((ServerLevel) player.level());

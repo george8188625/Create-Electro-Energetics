@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.electrical_panel.special_interaction;
 
+import net.minecraft.world.phys.Vec3;
+
 import com.george_vi.electroenergetics.client.ElectricPropertiesOverlay;
 import com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlockEntity;
 import com.george_vi.electroenergetics.foundation.HoldInteractionBehavior;
@@ -70,7 +72,7 @@ public class SteeringWheelHoldInteraction implements HoldInteractionBehavior {
             return false;
         double range = mc.player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE) + 1;
 
-        if (mc.player.distanceToSqr(pos.getCenter()) > range * range)
+        if (mc.player.distanceToSqr(Vec3.atCenterOf(pos)) > range * range)
             return false;
 
         if (mc.level != null && mc.level.getBlockEntity(pos) instanceof ElectricalPanelBlockEntity be) {

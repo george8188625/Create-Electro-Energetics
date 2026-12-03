@@ -62,12 +62,12 @@ public class DevicesSavedData extends SavedData {
         //noinspection unchecked
         sd.DEVICES_BY_FEATURE_TYPE = new ArrayList[DeviceFeatureType.globalID];
 
-        tag.getList("Devices", Tag.TAG_COMPOUND).forEach(tg -> {
+        tag.getListOrEmpty("Devices").forEach(tg -> {
             CompoundTag deviceTag = (CompoundTag) tg;
             BlockPos pos = readBlockPos(deviceTag, "Pos");
             Identifier id = null;
             try {
-                id = Identifier.parse(deviceTag.getString("ID"));
+                id = Identifier.parse(deviceTag.getStringOr("ID", ""));
 
                 SimulatedDeviceType<?> deviceType = CEERegistries.SIMULATED_DEVICE_TYPE.get(id);
                 if (deviceType == null)
@@ -77,7 +77,7 @@ public class DevicesSavedData extends SavedData {
 
                 SimulatedDevice device = deviceType.create(level, pos, sd);
 
-                device.read(deviceTag.getCompound("Data"));
+                device.read(deviceTag.getCompoundOrEmpty("Data"));
                 sd.DEVICES_BY_POS.put(pos.asLong(), device);
 
                 for (DeviceFeatureType featureType : getFeatureTypesOf(device)) {
@@ -237,7 +237,7 @@ public class DevicesSavedData extends SavedData {
         Optional<BlockPos> pos = NbtUtils.readBlockPos(nbt, key);
         if (pos.isPresent())
             return pos.get();
-        CompoundTag oldTag = nbt.getCompound(key);
-        return new BlockPos(oldTag.getInt("X"), oldTag.getInt("Y"), oldTag.getInt("Z"));
+        CompoundTag oldTag = nbt.getCompoundOrEmpty(key);
+        return new BlockPos(oldTag.getIntOr("X", 0), oldTag.getIntOr("Y", 0), oldTag.getIntOr("Z", 0));
     }
 }

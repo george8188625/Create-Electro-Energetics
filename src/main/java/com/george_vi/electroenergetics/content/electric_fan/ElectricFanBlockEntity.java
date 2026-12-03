@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.electric_fan;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.CEESoundEvents;
 import com.george_vi.electroenergetics.content.ElectricHumSoundInstance;
 import com.zurrtum.create.content.kinetics.fan.AirCurrent;
@@ -47,7 +51,7 @@ public class ElectricFanBlockEntity extends SmartBlockEntity implements IAirCurr
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
 
     }
 
@@ -196,17 +200,17 @@ public class ElectricFanBlockEntity extends SmartBlockEntity implements IAirCurr
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        actualSpeed = tag.getFloat("Speed");
-        targetSpeed = tag.getFloat("TargetSpeed");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        actualSpeed = tag.getFloatOr("Speed", 0f);
+        targetSpeed = tag.getFloatOr("TargetSpeed", 0f);
         if (clientPacket)
             airCurrent.rebuild();
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putFloat("Speed", actualSpeed);
         tag.putFloat("TargetSpeed", targetSpeed);
     }

@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.accumulator;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.CEEBlockEntityTypes;
 import com.george_vi.electroenergetics.CreateElectroEnergetics;
 import com.george_vi.electroenergetics.compat.computercraft.CCProxy;
@@ -48,8 +52,8 @@ public class AccumulatorBlockEntity extends SmartBlockEntity implements IHaveGog
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putDouble("Cell1Charge", cell1Charge);
         tag.putDouble("Cell2Charge", cell2Charge);
         if (isDoubleCell)
@@ -57,11 +61,11 @@ public class AccumulatorBlockEntity extends SmartBlockEntity implements IHaveGog
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        cell1Charge = tag.getFloat("Cell1Charge");
-        cell2Charge = tag.getFloat("Cell2Charge");
-        isDoubleCell = tag.getBoolean("IsDoubleCell");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        cell1Charge = tag.getFloatOr("Cell1Charge", 0f);
+        cell2Charge = tag.getFloatOr("Cell2Charge", 0f);
+        isDoubleCell = tag.getBooleanOr("IsDoubleCell", false);
     }
 
     @Override
@@ -112,7 +116,7 @@ public class AccumulatorBlockEntity extends SmartBlockEntity implements IHaveGog
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         behaviours.add(computerBehaviour = CCProxy.behaviour(this));
     }
 

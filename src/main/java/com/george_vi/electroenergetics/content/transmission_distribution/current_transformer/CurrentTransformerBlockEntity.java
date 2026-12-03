@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.transmission_distribution.current_transformer;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.george_vi.electroenergetics.foundation.scroll_value.ScalingScrollValueBehaviour;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
@@ -29,20 +33,20 @@ public class CurrentTransformerBlockEntity extends SmartBlockEntity implements I
     public ScalingScrollValueBehaviour scaling;
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         scaling = new ScalingScrollValueBehaviour(CEELang.translateDirect("gauge.scaling"), this, new ValueBox());
         scaling.withCallback(i -> updateScale());
         behaviours.add(scaling);
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
     }
 
     private void updateScale() {

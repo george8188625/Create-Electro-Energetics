@@ -15,7 +15,7 @@ import com.zurrtum.create.client.catnip.lang.Lang;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -139,7 +139,7 @@ public class GaugePanelAttachment extends PanelAttachment {
 
     @Override
     public void read(CompoundTag tag, boolean clientPacket, HolderLookup.Provider registries) {
-        value = tag.getDouble("Value");
+        value = tag.getDoubleOr("Value", 0.0);
         if (clientPacket) {
             dialTarget = (float) Mth.clamp(voltmeter ? value / 1000 : value / 40, 0, 1);
             return;

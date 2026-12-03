@@ -64,7 +64,7 @@ public class IndicatorBulbDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        side = tag.getInt("Side");
+        side = tag.getIntOr("Side", 0);
     }
 
     @Override

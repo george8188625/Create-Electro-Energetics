@@ -103,7 +103,7 @@ public class InWorldNode extends Node implements Comparable<InWorldNode> {
     public static InWorldNode readFromTag(CompoundTag connectionTag) {
         int[] nodes = connectionTag.getIntArray("Node");
         if (nodes.length != 4)
-            return new InWorldNode(connectionTag.getInt("ID"),
+            return new InWorldNode(connectionTag.getIntOr("ID", 0),
                     NBTHelper.readBlockPos(connectionTag, "Pos"));
         return new InWorldNode(nodes[0], nodes[1], nodes[2], nodes[3]);
     }
@@ -294,7 +294,7 @@ public class InWorldNode extends Node implements Comparable<InWorldNode> {
                 if (detachedNode != null && detachedNode.position != null)
                     return BlockPos.containing(detachedNode.position);
             }
-        return BlockPos.containing(SableCompanion.INSTANCE.projectOutOfSubLevel(level, (Position)sourcePos.getCenter()));
+        return BlockPos.containing(SableCompanion.INSTANCE.projectOutOfSubLevel(level, Vec3.atCenterOf((Position)sourcePos)));
     }
 
     @Environment(EnvType.CLIENT)

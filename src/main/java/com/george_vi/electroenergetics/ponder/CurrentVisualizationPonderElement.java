@@ -10,7 +10,7 @@ import com.zurrtum.create.client.ponder.foundation.element.AnimatedSceneElementB
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -38,9 +38,9 @@ public class CurrentVisualizationPonderElement extends AnimatedSceneElementBase 
         Vec3 pos2 = node2.getPosition(world);
 
         if (pos1 == null)
-            pos1 = node1.sourcePos().getCenter();
+            pos1 = Vec3.atCenterOf(node1.sourcePos());
         if (pos2 == null)
-            pos2 = node2.sourcePos().getCenter();
+            pos2 = Vec3.atCenterOf(node2.sourcePos());
 
         float progress = speed == 0 ? 0 : (AnimationTickHolder.getRenderTime(world) % (1 / (speed / 10)) + offset) * (speed / 10);
 

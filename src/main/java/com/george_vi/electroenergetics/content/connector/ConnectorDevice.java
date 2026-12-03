@@ -16,7 +16,7 @@ public class ConnectorDevice extends SimpleNonTickingElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        isHVSwitchTarget = tag.getBoolean("HVSwitchTarget");
+        isHVSwitchTarget = tag.getBooleanOr("HVSwitchTarget", false);
     }
 
     @Override

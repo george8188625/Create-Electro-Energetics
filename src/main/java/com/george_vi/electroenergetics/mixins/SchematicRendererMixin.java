@@ -21,7 +21,7 @@ import com.zurrtum.create.catnip.levelWrappers.SchematicLevel;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.createmod.catnip.render.SuperRenderTypeBuffer;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
@@ -69,8 +69,8 @@ public class SchematicRendererMixin {
             Vec3 pos2 = connection.node2().getPosition(schematic);
 
             if (pos1 == null || pos2 == null) {
-                pos1 = connection.node1().sourcePos().getCenter();
-                pos2 = connection.node2().sourcePos().getCenter();
+                pos1 = Vec3.atCenterOf(connection.node1().sourcePos());
+                pos2 = Vec3.atCenterOf(connection.node2().sourcePos());
             }
             double distance = pos1.distanceTo(pos2);
 

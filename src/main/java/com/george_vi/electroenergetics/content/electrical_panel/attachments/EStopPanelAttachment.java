@@ -14,11 +14,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
@@ -59,13 +59,13 @@ public class EStopPanelAttachment extends PanelAttachment {
     }
 
     @Override
-    public ItemInteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    public InteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (stack.getItem() instanceof WireSpoolItem ||
                 stack.getItem() instanceof EmptySpoolItem ||
                 AllItems.WRENCH.isIn(stack))
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (isClosed ^ !player.isShiftKeyDown())
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (!level.isClientSide()) {
             CEESoundEvents.playOnServer(level, pos, isClosed ? CEESoundEvents.CONTACT_OPEN.get() : CEESoundEvents.CONTACT_CLOSE.get(), 1f, 1f);
             if (isClosed)
@@ -73,14 +73,14 @@ public class EStopPanelAttachment extends PanelAttachment {
             isClosed ^= true;
             sendData();
         }
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
     public void read(CompoundTag tag, boolean clientPacket, HolderLookup.Provider registries) {
         if (!clientPacket)
-            behaviour = new SwitchingBehaviour(tag.getCompound("Behaviour"));
-        isClosed = tag.getBoolean("IsClosed");
+            behaviour = new SwitchingBehaviour(tag.getCompoundOrEmpty("Behaviour"));
+        isClosed = tag.getBooleanOr("IsClosed", false);
     }
 
     @Override

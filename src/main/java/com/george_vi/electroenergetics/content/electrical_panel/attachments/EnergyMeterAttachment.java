@@ -10,7 +10,7 @@ import com.george_vi.electroenergetics.simulation.electrical_properties.Electric
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -95,7 +95,7 @@ public class EnergyMeterAttachment extends BaseEnergyMeterAttachment {
         behaviour1.isClosed = behaviour2.isClosed = !disconnected;
 
         boolean loaded = level.isLoaded(pos);
-        Vec3 pPos = loaded ? pos.getCenter() : null;
+        Vec3 pPos = loaded ? Vec3.atCenterOf(pos) : null;
 
         behaviour1.postTickNoParticles(v1, pPos, level);
         behaviour2.postTickNoParticles(v2, pPos, level);
@@ -123,16 +123,16 @@ public class EnergyMeterAttachment extends BaseEnergyMeterAttachment {
 
     @Override
     public void read(CompoundTag tag, boolean clientPacket, HolderLookup.Provider registries) {
-        super.read(tag, clientPacket, registries);
+        super.read(tag, registries);
         if (clientPacket)
             return;
-        behaviour1 = new SwitchingBehaviour(tag.getCompound("Behaviour1"));
-        behaviour2 = new SwitchingBehaviour(tag.getCompound("Behaviour2"));
+        behaviour1 = new SwitchingBehaviour(tag.getCompoundOrEmpty("Behaviour1"));
+        behaviour2 = new SwitchingBehaviour(tag.getCompoundOrEmpty("Behaviour2"));
     }
 
     @Override
     public void write(CompoundTag tag, boolean clientPacket, HolderLookup.Provider registries) {
-        super.write(tag, clientPacket, registries);
+        super.write(tag, registries);
         if (clientPacket)
             return;
         tag.put("Behaviour1", behaviour1.write());

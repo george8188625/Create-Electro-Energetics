@@ -19,7 +19,7 @@ import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import com.zurrtum.create.client.catnip.lang.Lang;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -29,7 +29,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
@@ -144,16 +144,16 @@ public class CutOffSwitchPanelAttachment extends PanelAttachment implements Elec
     }
 
     @Override
-    public ItemInteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    public InteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (stack.getItem() instanceof WireSpoolItem ||
                 stack.getItem() instanceof EmptySpoolItem ||
                 AllItems.WRENCH.isIn(stack))
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
 
         if (AllBlocks.REDSTONE_LINK.isIn(stack)) {
             if (!level.isClientSide() && player instanceof ServerPlayer && player.mayBuild())
                 player.openMenu(this, this::writeForConfiguration);
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         if (stack.getItem() == type.item.asItem()) {
@@ -161,14 +161,14 @@ public class CutOffSwitchPanelAttachment extends PanelAttachment implements Elec
             prevLeverAngle = 0;
             leverAngle = 0;
             sendData();
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         if (stack.getItem() instanceof DyeItem di) {
             color = di.getDyeColor();
             level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS);
             sendData();
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         if (!level.isClientSide()) {
@@ -177,7 +177,7 @@ public class CutOffSwitchPanelAttachment extends PanelAttachment implements Elec
             updateLinkState(-1, isClosed ? 15 : 0);
             sendData();
         }
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -205,10 +205,10 @@ public class CutOffSwitchPanelAttachment extends PanelAttachment implements Elec
     @Override
     public void read(CompoundTag tag, boolean clientPacket, HolderLookup.Provider registries) {
         if (!clientPacket)
-            behaviour = new SwitchingBehaviour(tag.getCompound("Behaviour"));
-        color = DyeColor.byName(tag.getString("Color"), null);
-        isClosed = tag.getBoolean("IsClosed");
-        style = Style.byId(tag.getString("Style"));
+            behaviour = new SwitchingBehaviour(tag.getCompoundOrEmpty("Behaviour"));
+        color = DyeColor.byName(tag.getStringOr("Color", ""), null);
+        isClosed = tag.getBooleanOr("IsClosed", false);
+        style = Style.byId(tag.getStringOr("Style", ""));
         readLinkFrequencies(tag, registries);
     }
 

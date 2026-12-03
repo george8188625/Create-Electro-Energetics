@@ -16,7 +16,7 @@ import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -25,7 +25,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
@@ -97,23 +97,23 @@ public class MomentarySwitchPanelAttachment extends PanelAttachment implements E
     }
 
     @Override
-    public ItemInteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    public InteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (stack.getItem() instanceof WireSpoolItem ||
                 stack.getItem() instanceof EmptySpoolItem ||
                 AllItems.WRENCH.isIn(stack))
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
 
         if (AllBlocks.REDSTONE_LINK.isIn(stack)) {
             if (!level.isClientSide() && player instanceof ServerPlayer && player.mayBuild())
                 player.openMenu(this, this::writeForConfiguration);
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         if (stack.getItem() instanceof DyeItem di) {
             color = di.getDyeColor();
             level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS);
             sendData();
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         boolean swing = closedTicks == -1;
@@ -124,7 +124,7 @@ public class MomentarySwitchPanelAttachment extends PanelAttachment implements E
             updateLinkState(0, 15);
             sendData();
         }
-        return swing ? ItemInteractionResult.SUCCESS : ItemInteractionResult.CONSUME;
+        return swing ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
     }
 
     @Override
@@ -147,9 +147,9 @@ public class MomentarySwitchPanelAttachment extends PanelAttachment implements E
     @Override
     public void read(CompoundTag tag, boolean clientPacket, HolderLookup.Provider registries) {
         if (!clientPacket)
-            behaviour = new SwitchingBehaviour(tag.getCompound("Behaviour"));
-        color = DyeColor.byName(tag.getString("Color"), null);
-        closedTicks = tag.contains("ClosedTicks") ? tag.getInt("ClosedTicks") : -1;
+            behaviour = new SwitchingBehaviour(tag.getCompoundOrEmpty("Behaviour"));
+        color = DyeColor.byName(tag.getStringOr("Color", ""), null);
+        closedTicks = tag.contains("ClosedTicks") ? tag.getIntOr("ClosedTicks", 0) : -1;
         readLinkFrequencies(tag, registries);
     }
 

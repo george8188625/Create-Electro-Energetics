@@ -51,8 +51,8 @@ public class MomentarySwitchDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        closedTicks = tag.getInt("ClosedTicks");
-        behaviour = new SwitchingBehaviour(tag.getCompound("Behaviour"));
+        closedTicks = tag.getIntOr("ClosedTicks", 0);
+        behaviour = new SwitchingBehaviour(tag.getCompoundOrEmpty("Behaviour"));
     }
 
     @Override

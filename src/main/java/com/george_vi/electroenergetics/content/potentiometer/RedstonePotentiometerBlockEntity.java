@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.potentiometer;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.content.variac.VariacDevice;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.foundation.CEELang;
@@ -34,7 +38,7 @@ public class RedstonePotentiometerBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         resistance = new ResistanceScrollValueBehaviour(CEELang.translate("resistor.resistance").component(), this, new ValueBox());
         resistance.withCallback(i -> this.updateResistance());
         behaviours.add(resistance);
@@ -69,17 +73,17 @@ public class RedstonePotentiometerBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        progress = tag.getFloat("Progress");
-        targetProgress = tag.getFloat("Target");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        progress = tag.getFloatOr("Progress", 0f);
+        targetProgress = tag.getFloatOr("Target", 0f);
         if (clientPacket)
             smoothProgress.chase(progress, 0.1, LerpedFloat.Chaser.LINEAR);
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putFloat("Progress", progress);
         tag.putFloat("Target", targetProgress);
     }

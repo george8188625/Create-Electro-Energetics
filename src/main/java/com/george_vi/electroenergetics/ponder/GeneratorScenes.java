@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.ponder;
 
+import net.minecraft.world.phys.Vec3;
+
 import com.george_vi.electroenergetics.CEEWireTypes;
 import com.george_vi.electroenergetics.content.bulb.BulbBlock;
 import com.george_vi.electroenergetics.content.bulb.BulbBlockEntity;
@@ -44,7 +46,7 @@ public class GeneratorScenes {
         scene.idle(20);
         scene.overlay().showText(70)
                 .text("Alternators can be used to convert rotational force to electricity")
-                .pointAt(util.grid().at(6, 3, 6).getCenter())
+                .pointAt(Vec3.atCenterOf(util.grid().at(6, 3, 6)))
                 .attachKeyFrame()
                 .placeNearTarget();
 
@@ -53,7 +55,7 @@ public class GeneratorScenes {
         scene.idle(20);
         scene.overlay().showText(70)
                 .text("Surround the rotors with stators")
-                .pointAt(util.grid().at(7, 3, 4).getCenter())
+                .pointAt(Vec3.atCenterOf(util.grid().at(7, 3, 4)))
                 .attachKeyFrame()
                 .placeNearTarget();
 
@@ -63,7 +65,7 @@ public class GeneratorScenes {
         scene.idle(20);
         scene.overlay().showText(70)
                 .text("The alternator will start inducing a voltage.")
-                .pointAt(util.grid().at(6, 3, 6).getCenter())
+                .pointAt(Vec3.atCenterOf(util.grid().at(6, 3, 6)))
                 .attachKeyFrame()
                 .placeNearTarget();
 
@@ -222,7 +224,7 @@ public class GeneratorScenes {
 
         scene.overlay().showText(70)
                 .text("Finally, complete the circuit")
-                .pointAt(util.grid().at(2, 1, 4).getCenter())
+                .pointAt(Vec3.atCenterOf(util.grid().at(2, 1, 4)))
                 .attachKeyFrame()
                 .placeNearTarget();
 
@@ -251,7 +253,7 @@ public class GeneratorScenes {
         scene.overlay().showText(70)
                 .text("The voltage regulator will adjust the output voltage so it's as close as possible to 300V")
                 .colored(PonderPalette.GREEN)
-                .pointAt(util.grid().at(2, 1, 4).getCenter())
+                .pointAt(Vec3.atCenterOf(util.grid().at(2, 1, 4)))
                 .attachKeyFrame()
                 .placeNearTarget();
 

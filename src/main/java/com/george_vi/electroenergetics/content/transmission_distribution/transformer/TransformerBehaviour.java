@@ -70,15 +70,15 @@ public class TransformerBehaviour {
 
             averagePrimaryVoltage.read(tag, "AveragePrimaryVoltage");
             averageSecondaryVoltage.read(tag, "AverageSecondaryVoltage");
-            lastPrimaryVoltage = tag.getDouble("LastPrimaryVoltage");
-            lastSecondaryVoltage = tag.getDouble("LastSecondaryVoltage");
-            backwards = tag.getBoolean("Backwards");
+            lastPrimaryVoltage = tag.getDoubleOr("LastPrimaryVoltage", 0.0);
+            lastSecondaryVoltage = tag.getDoubleOr("LastSecondaryVoltage", 0.0);
+            backwards = tag.getBooleanOr("Backwards", false);
 
             long[] pArr = tag.getLongArray("PrimaryVoltages");
             long[] sArr = tag.getLongArray("SecondaryVoltages");
 
-            feed = tag.getDouble("Feed");
-            load = tag.getDouble("Load");
+            feed = tag.getDoubleOr("Feed", 0.0);
+            load = tag.getDoubleOr("Load", 0.0);
         }
 
         public CompoundTag write() {

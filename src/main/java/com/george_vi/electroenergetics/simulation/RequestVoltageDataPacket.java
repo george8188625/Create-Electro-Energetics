@@ -38,7 +38,7 @@ public record RequestVoltageDataPacket(InWorldNode node) implements ServerboundP
 
         packet.nodes[0] = node;
 
-        int id1 = sd.ticker.lastResults.circuitBuilder.nodeIndexes.getInt(node);
+        int id1 = sd.ticker.lastResults.circuitBuilder.nodeIndexes.getIntOr(node, 0);
         if (id1 == -1) {
             for (int j = 0; j < microTicks; j++)
                 packet.voltages[j] = 0;

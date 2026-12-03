@@ -120,7 +120,7 @@ public interface PanelAttachmentMode {
 
         InWorldNode[] out = new InWorldNode[nodes.size()];
         for (int i = 0; i < nodes.size(); i++)
-            out[i] = new InWorldNode(nodes.getInt(i), pos);
+            out[i] = new InWorldNode(nodes.getIntOr(i, 0), pos);
 
         return out;
     }

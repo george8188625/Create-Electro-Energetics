@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.frequency_meter;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.client.api.goggles.IHaveHoveringInformation;
@@ -31,7 +35,7 @@ public class FrequencyMeterBlockEntity extends SmartBlockEntity implements IHave
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
 
     }
 
@@ -47,15 +51,15 @@ public class FrequencyMeterBlockEntity extends SmartBlockEntity implements IHave
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
 
         if (clientPacket) {
             prevFrequency = frequency;
             tickLength = Math.max(1, counter);
             counter = 0;
         }
-        frequency = tag.getFloat("Frequency");
+        frequency = tag.getFloatOr("Frequency", 0f);
 
         float diff = (AngleHelper.getShortestAngleDiff(frequency, prevFrequency) % 180) / 180f;
         if (Float.isNaN(smoothFrequency.getValue()))
@@ -64,8 +68,8 @@ public class FrequencyMeterBlockEntity extends SmartBlockEntity implements IHave
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putFloat("Frequency", frequency);
     }
 

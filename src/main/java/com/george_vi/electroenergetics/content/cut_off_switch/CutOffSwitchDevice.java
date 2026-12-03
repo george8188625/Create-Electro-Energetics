@@ -54,7 +54,7 @@ public class CutOffSwitchDevice extends SimpleElectricalDevice {
     @Override
     public void read(CompoundTag tag) {
         behaviours = new SwitchingBehaviour[lines];
-        isClosed = tag.getBoolean("Closed");
+        isClosed = tag.getBooleanOr("Closed", false);
         for (int i = 0; i < lines; i++)
             behaviours[i] = new SwitchingBehaviour(tag.getCompound("Switch_"+i));
     }

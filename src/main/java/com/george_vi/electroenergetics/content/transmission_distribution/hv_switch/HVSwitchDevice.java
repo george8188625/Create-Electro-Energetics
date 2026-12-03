@@ -107,11 +107,11 @@ public class HVSwitchDevice extends SimpleElectricalDevice {
     @Override
     public void read(CompoundTag tag) {
 
-        state = SwitchState.values()[tag.getInt("State")];
+        state = SwitchState.values()[tag.getIntOr("State", 0)];
         target = NBTHelper.readBlockPos(tag, "Target");
-        isConnecting = tag.getBoolean("Connected");
-        progress = tag.getFloat("Progress");
-        airResistance = tag.getDouble("AirResistance");
+        isConnecting = tag.getBooleanOr("Connected", false);
+        progress = tag.getFloatOr("Progress", 0f);
+        airResistance = tag.getDoubleOr("AirResistance", 0.0);
     }
 
     @Override

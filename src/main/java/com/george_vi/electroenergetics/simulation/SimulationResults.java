@@ -56,7 +56,7 @@ public class SimulationResults {
     }
 
     public double getVoltageAt(Node node) {
-        int nodeID = circuitBuilder.nodeIndexes.getInt(node);
+        int nodeID = circuitBuilder.nodeIndexes.getIntOr(node, 0);
         if (nodeID == -1)
             return 0;
         return getVoltageAt(nodeID);
@@ -81,8 +81,8 @@ public class SimulationResults {
         if (properties.isCurrentSource()) {
             if (microTicks == 1)
                 return getVoltageAt(node1, node2) / properties.resistance() - properties.currentSource();
-            int nodeId1 = circuitBuilder.nodeIndexes.getInt(node1);
-            int nodeId2 = circuitBuilder.nodeIndexes.getInt(node2);
+            int nodeId1 = circuitBuilder.nodeIndexes.getIntOr(node1, 0);
+            int nodeId2 = circuitBuilder.nodeIndexes.getIntOr(node2, 0);
             if (nodeId1 == -1 || nodeId2 == -1)
                 return 0;
             int id1 = nodeId1 * microTicks;
@@ -117,8 +117,8 @@ public class SimulationResults {
 
         // the reason this is here, is when a device creates a non-ideal voltage source, it adds a node in the middle.
         // this just returns the real connection, so that the device doesn't have to worry about these nodes.
-        int nodeId1 = circuitBuilder.nodeIndexes.getInt(node1);
-        int nodeId2 = circuitBuilder.nodeIndexes.getInt(node2);
+        int nodeId1 = circuitBuilder.nodeIndexes.getIntOr(node1, 0);
+        int nodeId2 = circuitBuilder.nodeIndexes.getIntOr(node2, 0);
         if (nodeId1 == -1 || nodeId2 == -1)
             return new DirectionalNodeConnection(node1, node2);
 
@@ -152,8 +152,8 @@ public class SimulationResults {
 
     public double getVoltageAt(Node n1, Node n2) {
         if (microTicks == 1) {
-            int nodeId1 = circuitBuilder.nodeIndexes.getInt(n1);
-            int nodeId2 = circuitBuilder.nodeIndexes.getInt(n2);
+            int nodeId1 = circuitBuilder.nodeIndexes.getIntOr(n1, 0);
+            int nodeId2 = circuitBuilder.nodeIndexes.getIntOr(n2, 0);
             if (nodeId1 == -1 || nodeId2 == -1)
                 return 0;
             return voltages[nodeId1] - voltages[nodeId2];
@@ -168,8 +168,8 @@ public class SimulationResults {
     }
 
     public double getVoltageAtSqr(Node n1, Node n2) {
-        int nodeId1 = circuitBuilder.nodeIndexes.getInt(n1);
-        int nodeId2 = circuitBuilder.nodeIndexes.getInt(n2);
+        int nodeId1 = circuitBuilder.nodeIndexes.getIntOr(n1, 0);
+        int nodeId2 = circuitBuilder.nodeIndexes.getIntOr(n2, 0);
         return getVoltageAtSqr(nodeId1, nodeId2);
     }
 
@@ -194,7 +194,7 @@ public class SimulationResults {
     }
 
     public double[] getVoltages(Node n1) {
-        int nodeID = circuitBuilder.nodeIndexes.getInt(n1);
+        int nodeID = circuitBuilder.nodeIndexes.getIntOr(n1, 0);
         if (nodeID == -1)
             return new double[0];
         int id = nodeID * microTicks;
@@ -209,7 +209,7 @@ public class SimulationResults {
     public double[] getVoltages(Node n1, double[] toFill) {
         if (toFill == null || toFill.length != microTicks)
             toFill = new double[microTicks];
-        int nodeID = circuitBuilder.nodeIndexes.getInt(n1);
+        int nodeID = circuitBuilder.nodeIndexes.getIntOr(n1, 0);
         if (nodeID == -1)
             return new double[0];
         int id = nodeID * microTicks;
@@ -225,6 +225,6 @@ public class SimulationResults {
         List<SimulationNode> allIndexedNodes = circuitBuilder.allIndexedNodes;
         if (hint >= 0 && hint < allIndexedNodes.size())
             return hint;
-        return circuitBuilder.nodeIndexes.getInt(node);
+        return circuitBuilder.nodeIndexes.getIntOr(node, 0);
     }
 }

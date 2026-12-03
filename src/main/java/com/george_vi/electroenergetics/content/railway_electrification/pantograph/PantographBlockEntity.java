@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.railway_electrification.pantograph;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.client.WireRenderer;
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.content.railway_electrification.catenary.CatenaryConnection;
@@ -54,7 +58,7 @@ public class PantographBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
 
     }
 
@@ -339,18 +343,18 @@ public class PantographBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        color = DyeColor.byName(tag.getString("Color"), DyeColor.WHITE);
-        targetExtensionState = tag.getFloat("TargetExtensionState");
-        currentExtensionState = tag.getFloat("ExtensionState");
-        prevExtensionState = tag.getFloat("PrevExtensionState");
-        extended = tag.getBoolean("Extended");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        color = DyeColor.byName(tag.getStringOr("Color", ""), DyeColor.WHITE);
+        targetExtensionState = tag.getFloatOr("TargetExtensionState", 0f);
+        currentExtensionState = tag.getFloatOr("ExtensionState", 0f);
+        prevExtensionState = tag.getFloatOr("PrevExtensionState", 0f);
+        extended = tag.getBooleanOr("Extended", false);
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putString("Color", color.getSerializedName());
         tag.putFloat("TargetExtensionState", targetExtensionState);
         tag.putFloat("ExtensionState", currentExtensionState);

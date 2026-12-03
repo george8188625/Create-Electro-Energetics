@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.energy_meter;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.CEEBlockEntityTypes;
 import com.george_vi.electroenergetics.compat.computercraft.CCProxy;
 import com.george_vi.electroenergetics.foundation.CEELang;
@@ -61,12 +65,12 @@ public class EnergyMeterBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         boolean first = totalEnergy == -1;
-        totalEnergy = tag.getDouble("TotalEnergy");
-        activePower = tag.getDouble("ActivePower");
-        disconnected = tag.getBoolean("Disconnected");
+        totalEnergy = tag.getDoubleOr("TotalEnergy", 0.0);
+        activePower = tag.getDoubleOr("ActivePower", 0.0);
+        disconnected = tag.getBooleanOr("Disconnected", false);
         setOwner(tag.contains("Owner") ? tag.getUUID("Owner") : null);
 
         if (clientPacket)
@@ -79,8 +83,8 @@ public class EnergyMeterBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
 
         tag.putDouble("TotalEnergy", totalEnergy);
         tag.putDouble("ActivePower", activePower);
@@ -90,7 +94,7 @@ public class EnergyMeterBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         behaviours.add(computerBehaviour = CCProxy.behaviour(this));
         behaviours.add(scale = new ScalingScrollValueBehaviour(CEELang.translateDirect("gauge.scaling"),
                 this, new ValueBox()));

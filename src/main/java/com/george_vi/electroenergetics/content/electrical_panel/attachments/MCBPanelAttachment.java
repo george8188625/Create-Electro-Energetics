@@ -17,12 +17,12 @@ import com.zurrtum.create.AllItems;
 import net.createmod.catnip.platform.CatnipServices;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
@@ -90,18 +90,18 @@ public class MCBPanelAttachment extends PanelAttachment {
     }
 
     @Override
-    public ItemInteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    public InteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (stack.getItem() instanceof WireSpoolItem ||
                 stack.getItem() instanceof EmptySpoolItem ||
                 AllItems.WRENCH.isIn(stack))
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (!level.isClientSide()) {
             CEESoundEvents.playOnServer(level, pos, isClosed ? CEESoundEvents.MCB_TRIP.get() : CEESoundEvents.MCB_CLOSE.get(), 1f, 1f);
 
             isClosed ^= true;
             sendData();
         }
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -121,10 +121,10 @@ public class MCBPanelAttachment extends PanelAttachment {
     @Override
     public void read(CompoundTag tag, boolean clientPacket, HolderLookup.Provider registries) {
         if (!clientPacket)
-            behaviour = new SwitchingBehaviour(tag.getCompound("Behaviour"));
-        isClosed = tag.getBoolean("IsClosed");
-        temp = tag.getFloat("Temp");
-        setAmperage = tag.getInt("SetAmperage");
+            behaviour = new SwitchingBehaviour(tag.getCompoundOrEmpty("Behaviour"));
+        isClosed = tag.getBooleanOr("IsClosed", false);
+        temp = tag.getFloatOr("Temp", 0f);
+        setAmperage = tag.getIntOr("SetAmperage", 0);
     }
 
     @Override

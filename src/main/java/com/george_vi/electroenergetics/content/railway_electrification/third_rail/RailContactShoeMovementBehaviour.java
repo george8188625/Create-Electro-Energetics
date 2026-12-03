@@ -18,7 +18,7 @@ import com.zurrtum.create.catnip.math.VecHelper;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
@@ -32,7 +32,7 @@ public class RailContactShoeMovementBehaviour implements MovementBehaviour {
         if (!(context.contraption.entity instanceof CarriageContraptionEntity e))
             return;
 
-        boolean prevDisabled = context.data.getBoolean("Disabled");
+        boolean prevDisabled = context.data.getBooleanOr("Disabled", false);
         if (!context.data.contains("Forward")) {
             TrainPantographEntry pantographState = ((IPantographList) e.getCarriage()).getPantographState(context.localPos);
             if (pantographState != null)
@@ -70,11 +70,11 @@ public class RailContactShoeMovementBehaviour implements MovementBehaviour {
                         distance = cp.add(0, -halfThickness, 0);
                 }
             }
-            context.data.putDouble("PrevDistanceY", context.data.getDouble("DistanceY"));
-            context.data.putDouble("DistanceY", distance == null ? (Math.min(0.05, context.data.getDouble("DistanceY") + 0.05)) : distance.y);
+            context.data.putDouble("PrevDistanceY", context.data.getDoubleOr("DistanceY", 0.0));
+            context.data.putDouble("DistanceY", distance == null ? (Math.min(0.05, context.data.getDoubleOr("DistanceY", 0.0) + 0.05)) : distance.y);
         } else if (context.world.isClientSide()) {
-            context.data.putDouble("PrevDistanceY", context.data.getDouble("DistanceY"));
-            context.data.putDouble("DistanceY", (Math.min(0.05, context.data.getDouble("DistanceY") + 0.05)));
+            context.data.putDouble("PrevDistanceY", context.data.getDoubleOr("DistanceY", 0.0));
+            context.data.putDouble("DistanceY", (Math.min(0.05, context.data.getDoubleOr("DistanceY", 0.0) + 0.05)));
         }
         context.data.putBoolean("Disabled", context.disabled);
     }
@@ -111,7 +111,7 @@ public class RailContactShoeMovementBehaviour implements MovementBehaviour {
 
     @Override
     public void renderInContraption(MovementContext context, VirtualRenderWorld renderWorld, ContraptionMatrices matrices, MultiBufferSource buffer) {
-        double distanceY = Mth.lerp(AnimationTickHolder.getPartialTicks(), context.data.getDouble("PrevDistanceY"), context.data.getDouble("DistanceY"));
+        double distanceY = Mth.lerp(AnimationTickHolder.getPartialTicks(), context.data.getDoubleOr("PrevDistanceY", 0.0), context.data.getDoubleOr("DistanceY", 0.0));
 
         PoseStack ms = matrices.getViewProjection();
         BlockState state = context.state;

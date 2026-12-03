@@ -44,7 +44,7 @@ public class FuseDevice extends SimpleElectricalDevice {
         temp = ElectricalDevice.updateTemp(temp, (float) current);
 
         behaviour.isClosed = !isBroken;
-        behaviour.postTick(voltage / 2, pos.getCenter(), level);
+        behaviour.postTick(voltage / 2, Vec3.atCenterOf(pos), level);
 
         if (current < 1 || this.isBroken)
             this.temp = 0;
@@ -79,10 +79,10 @@ public class FuseDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        isBroken = tag.getBoolean("Broken");
-        temp = tag.getFloat("Temp");
-        behaviour = new SwitchingBehaviour(tag.getCompound("Behaviour"));
-        setAmperage = tag.getDouble("SetAmperage");
+        isBroken = tag.getBooleanOr("Broken", false);
+        temp = tag.getFloatOr("Temp", 0f);
+        behaviour = new SwitchingBehaviour(tag.getCompoundOrEmpty("Behaviour"));
+        setAmperage = tag.getDoubleOr("SetAmperage", 0.0);
     }
 
     @Override

@@ -106,15 +106,15 @@ public class ThreePhaseAlternatorBrushesDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        this.controlModifier = tag.getFloat("ControlModifier");
-        this.stress = tag.getFloat("Stress");
-        this.voltage = tag.getFloat("Voltage");
-        this.rpmSpeed = tag.getFloat("RPM");
-        this.storedEnergy.set(tag.getFloat("StoredEnergy"));
-        this.virtualRotor.angle = tag.getFloat("Angle");
+        this.controlModifier = tag.getFloatOr("ControlModifier", 0f);
+        this.stress = tag.getFloatOr("Stress", 0f);
+        this.voltage = tag.getFloatOr("Voltage", 0f);
+        this.rpmSpeed = tag.getFloatOr("RPM", 0f);
+        this.storedEnergy.set(tag.getFloatOr("StoredEnergy", 0f));
+        this.virtualRotor.angle = tag.getFloatOr("Angle", 0f);
         this.otherBrush = tag.contains("OtherBrush") ? NBTHelper.readBlockPos(tag, "OtherBrush") : null;
-        this.fast = tag.getInt("Fast");
-        this.slow = tag.getInt("Slow");
+        this.fast = tag.getIntOr("Fast", 0);
+        this.slow = tag.getIntOr("Slow", 0);
     }
 
     @Override

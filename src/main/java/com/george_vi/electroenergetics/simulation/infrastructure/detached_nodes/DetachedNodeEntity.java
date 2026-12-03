@@ -133,7 +133,7 @@ public class DetachedNodeEntity extends Entity {
 
     @Override
     protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
-        detachedNodeID = tag.getInt("DetachedNodeID");
+        detachedNodeID = tag.getIntOr("DetachedNodeID", 0);
     }
 
     @Override

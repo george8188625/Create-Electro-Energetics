@@ -224,38 +224,38 @@ public class InfrastructureSavedData extends SavedData {
         sd.CATENARY_DATA = new HashMap<>();
 
         // Read nodes
-        ListTag nodeList = infrastructureTag.getList("Nodes", Tag.TAG_COMPOUND);
+        ListTag nodeList = infrastructureTag.getListOrEmpty("Nodes");
 
         NBTHelper.iterateCompoundList(nodeList, nodeTag -> {
             InWorldNode node = InWorldNode.readFromTag(nodeTag);
             InWorldNodeData nodeData = sd.newNode(node);
 
-            CompoundTag lastKnownGlobalPosTag = nodeTag.getCompound("LastKnownPos");
-            CompoundTag lastKnownLocalPosTag = nodeTag.getCompound("LastKnownLocalPos");
+            CompoundTag lastKnownGlobalPosTag = nodeTag.getCompoundOrEmpty("LastKnownPos");
+            CompoundTag lastKnownLocalPosTag = nodeTag.getCompoundOrEmpty("LastKnownLocalPos");
 
             Vec3 lastKnownGlobalPos = nodeTag.contains("LastKnownPos") ?
-                    new Vec3(lastKnownGlobalPosTag.getDouble("X"),
-                            lastKnownGlobalPosTag.getDouble("Y"),
-                            lastKnownGlobalPosTag.getDouble("Z")) : null;
+                    new Vec3(lastKnownGlobalPosTag.getDoubleOr("X", 0.0),
+                            lastKnownGlobalPosTag.getDoubleOr("Y", 0.0),
+                            lastKnownGlobalPosTag.getDoubleOr("Z", 0.0)) : null;
 
             Vec3 lastKnownLocalPos = nodeTag.contains("LastKnownLocalPos") ?
-                    new Vec3(lastKnownLocalPosTag.getDouble("X"),
-                            lastKnownLocalPosTag.getDouble("Y"),
-                            lastKnownLocalPosTag.getDouble("Z")) : null;
+                    new Vec3(lastKnownLocalPosTag.getDoubleOr("X", 0.0),
+                            lastKnownLocalPosTag.getDoubleOr("Y", 0.0),
+                            lastKnownLocalPosTag.getDoubleOr("Z", 0.0)) : null;
 
             // It can be null, as InWorldNodeData returns center when its null.
             nodeData.globalPos = lastKnownGlobalPos;
             nodeData.localPos = lastKnownLocalPos;
 
             if (nodeTag.contains("DetachedNodeType"))
-                nodeData.detachedNodeType = DetachedNodeType.byName(nodeTag.getString("DetachedNodeType"));
+                nodeData.detachedNodeType = DetachedNodeType.byName(nodeTag.getStringOr("DetachedNodeType", ""));
             if (nodeTag.contains("DetachedNodeUUID"))
                 nodeData.detachedNodeEntityId = nodeTag.getUUID("DetachedNodeUUID");
 
             if (nodeTag.contains("Label"))
-                nodeData.label = nodeTag.getString("Label");
+                nodeData.label = nodeTag.getStringOr("Label", "");
 
-            if (nodeTag.getBoolean("DynamicPos")) {
+            if (nodeTag.getBooleanOr("DynamicPos", false)) {
                 sd.DYNAMIC_POSITION_NODES.add(nodeData);
                 nodeData.isDynamic = true;
             }
@@ -268,7 +268,7 @@ public class InfrastructureSavedData extends SavedData {
             InWorldNode node = InWorldNode.readFromTag(nodeTag);
             InWorldNodeData nodeData = sd.getNodeData(node);
 
-            NBTHelper.iterateCompoundList(nodeTag.getList("ConnectedNodes", Tag.TAG_COMPOUND), connectionTag -> {
+            NBTHelper.iterateCompoundList(nodeTag.getListOrEmpty("ConnectedNodes"), connectionTag -> {
                 InWorldNode adjacentNode = InWorldNode.readFromTag(connectionTag);
                 InWorldNodeData adjacentNodeData = sd.getNodeData(adjacentNode);
                 if (adjacentNodeData == null) {
@@ -287,7 +287,7 @@ public class InfrastructureSavedData extends SavedData {
                     return;
 
                 // Parse wire type
-                String wireTypeID = connectionTag.getString("WireType");
+                String wireTypeID = connectionTag.getStringOr("WireType", "");
                 WireType wireType = CEERegistries.WIRE_TYPE.get(Identifier.tryParse(wireTypeID));
 
                 if (wireType == null) {
@@ -298,19 +298,19 @@ public class InfrastructureSavedData extends SavedData {
 
                 // Parse attachments
                 List<Pair<Float, WireAttachment>> attachments = new ArrayList<>();
-                NBTHelper.iterateCompoundList(connectionTag.getList("Attachments", Tag.TAG_COMPOUND), attachmentTag -> {
-                    float point = attachmentTag.getFloat("Point");
+                NBTHelper.iterateCompoundList(connectionTag.getListOrEmpty("Attachments"), attachmentTag -> {
+                    float point = attachmentTag.getFloatOr("Point", 0f);
                     try {
                         WireAttachment attachment = WireAttachment.read(attachmentTag);
                         attachments.add(Pair.of(point, attachment));
                     } catch (Throwable ignored) {
-                        LOGGER.warn("Could not load wire attachment: {}", attachmentTag.getString("ID"));
+                        LOGGER.warn("Could not load wire attachment: {}", attachmentTag.getStringOr("ID", ""));
                     }
                 });
 
                 // Finalize everything
-                double length = connectionTag.getDouble("Length");
-                float temperature = Float.isNaN(connectionTag.getFloat("Temperature")) ? 0f : connectionTag.getFloat("Temperature");
+                double length = connectionTag.getDoubleOr("Length", 0.0);
+                float temperature = Float.isNaN(connectionTag.getFloatOr("Temperature", 0f)) ? 0f : connectionTag.getFloatOr("Temperature", 0f);
                 WireData wireData = new WireData(wireType, temperature, attachments, length);
 
                 nodeData.adjacency.put(adjacentNodeData.id, wireData);
@@ -322,16 +322,16 @@ public class InfrastructureSavedData extends SavedData {
         // Migrate devices from old versions
         if (infrastructureTag.contains("Devices", Tag.TAG_LIST)) {
             DevicesSavedData deviceSD = DevicesSavedData.load(level);
-            migrateFromLegacy(infrastructureTag.getList("Devices", Tag.TAG_COMPOUND), deviceSD);
+            migrateFromLegacy(infrastructureTag.getListOrEmpty("Devices"), deviceSD);
         }
 
         // Read Railway Catenary
-        ListTag catenaryList = infrastructureTag.getList("Catenary", Tag.TAG_COMPOUND);
+        ListTag catenaryList = infrastructureTag.getListOrEmpty("Catenary");
         NBTHelper.iterateCompoundList(catenaryList, tag -> {
             BlockPos from = NBTHelper.readBlockPos(tag, "From");
 
             // Legacy
-            tag.getList("Connections", Tag.TAG_INT_ARRAY).forEach(connectionTag -> {
+            tag.getListOrEmpty("Connections").forEach(connectionTag -> {
                 int[] arr = ((IntArrayTag)connectionTag).getAsIntArray();
                 if (arr.length != 3) {
                     LOGGER.warn("Could not load catenary connection, at pos: {} in: {}",
@@ -347,7 +347,7 @@ public class InfrastructureSavedData extends SavedData {
 
             });
 
-            NBTHelper.iterateCompoundList(tag.getList("Connections", Tag.TAG_COMPOUND), connectionTag -> {
+            NBTHelper.iterateCompoundList(tag.getListOrEmpty("Connections"), connectionTag -> {
                 int[] arr = connectionTag.getIntArray("Pos");
                 if (arr.length != 3) {
                     LOGGER.warn("Could not load catenary connection, invalid position at pos: {} in: {}",
@@ -358,9 +358,9 @@ public class InfrastructureSavedData extends SavedData {
                 BlockPos to = new BlockPos(arr[0], arr[1], arr[2]);
 
                 sd.CATENARY_ADJACENCY.computeIfAbsent(from, k -> new ArrayList<>()).add(to);
-                boolean isLow = connectionTag.getBoolean("IsLow");
-                float temperature = Float.isNaN(connectionTag.getFloat("Temperature")) ? 0f : connectionTag.getFloat("Temperature");
-                double length = connectionTag.getDouble("Length");
+                boolean isLow = connectionTag.getBooleanOr("IsLow", false);
+                float temperature = Float.isNaN(connectionTag.getFloatOr("Temperature", 0f)) ? 0f : connectionTag.getFloatOr("Temperature", 0f);
+                double length = connectionTag.getDoubleOr("Length", 0.0);
                 CatenaryConnectionData catenaryData = new CatenaryConnectionData(temperature, isLow, length);
                 sd.CATENARY_DATA.put(new CatenaryConnection(from, to), catenaryData);
             });
@@ -409,8 +409,8 @@ public class InfrastructureSavedData extends SavedData {
         for (Tag rawTag : legacyDevices) {
             CompoundTag tag = (CompoundTag) rawTag;
             BlockPos pos = NBTHelper.readBlockPos(tag, "Pos");
-            Identifier id = Identifier.parse(tag.getString("ID"));
-            CompoundTag extraData = tag.getCompound("ExtraData");
+            Identifier id = Identifier.parse(tag.getStringOr("ID", ""));
+            CompoundTag extraData = tag.getCompoundOrEmpty("ExtraData");
 
             SimulatedDeviceType<?> type = CEERegistries.SIMULATED_DEVICE_TYPE.get(id);
             if (type == null) {
@@ -800,10 +800,10 @@ public class InfrastructureSavedData extends SavedData {
     public Vec3 getNodePositionOrCenter(InWorldNode node) {
         InWorldNodeData nodeData = getNodeData(node);
         if (nodeData == null)
-            return node.sourcePos().getCenter();
+            return Vec3.atCenterOf(node.sourcePos());
         updateNodePosition(nodeData);
         Vec3 pos = nodeData.globalPos;
-        return pos == null ? node.sourcePos().getCenter() : pos;
+        return pos == null ? Vec3.atCenterOf(node.sourcePos()) : pos;
     }
 
     /**
@@ -884,7 +884,7 @@ public class InfrastructureSavedData extends SavedData {
      * You usually shouldn't call it yourself.
      */
     public InWorldNodeData createNode(InWorldNode node) {
-        return createNode(node, node.sourcePos().getCenter(), VecHelper.CENTER_OF_ORIGIN);
+        return createNode(node, Vec3.atCenterOf(node.sourcePos()), VecHelper.CENTER_OF_ORIGIN);
     }
 
     /**

@@ -161,8 +161,8 @@ public class WireSimulationState {
     }
 
     void addCatenaryConnection(InWorldNodeConnection connection, CatenaryConnectionData catenaryData, boolean load) {
-        Vec3 pos1 = connection.node1().sourcePos().getBottomCenter();
-        Vec3 pos2 = connection.node2().sourcePos().getBottomCenter();
+        Vec3 pos1 = Vec3.atBottomCenterOf(connection.node1().sourcePos());
+        Vec3 pos2 = Vec3.atBottomCenterOf(connection.node2().sourcePos());
 
         List<Vec3> points;
         if (catenaryData.isLow) {

@@ -26,7 +26,7 @@ public class CreativeBatteryBlockEntity extends SmartBlockEntity {
     protected VoltageScrollValueBehaviour voltage;
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         voltage = new VoltageScrollValueBehaviour(CEELang.translateDirect("creative_battery.voltage"),
                 this, new ValueBox());
         voltage.withCallback(i -> this.updateVoltage());

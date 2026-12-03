@@ -159,7 +159,7 @@ public class Network {
         }
 
         for (int i = 0; i < solverIterationTickerIDs.size(); i++) {
-            long packedConnection = solverIterationTickerIDs.getLong(i);
+            long packedConnection = solverIterationTickerIDs.getLongOr(i, 0L);
             int nodeID = DataPacker.unpackFirstI(packedConnection);
             int neighborID = DataPacker.unpackSecondI(packedConnection);
             ISolverIterationTicker ticker = solverIterationTickers.get(i);

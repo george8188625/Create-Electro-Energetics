@@ -61,8 +61,8 @@ public class CircuitBuilder {
     }
 
     public ElectricalProperties getConnectionProperties(Node n1, Node n2) {
-        int nodeId1 = nodeIndexes.getInt(n1);
-        int nodeId2 = nodeIndexes.getInt(n2);
+        int nodeId1 = nodeIndexes.getIntOr(n1, 0);
+        int nodeId2 = nodeIndexes.getIntOr(n2, 0);
         if (nodeId1 == -1 || nodeId2 == -1)
             return ResistorProperties.ZERO_CONDUCTANCE;
         return getConnectionProperties(nodeId1, nodeId2);
@@ -110,11 +110,11 @@ public class CircuitBuilder {
     }
 
     public void connect(Node n1, Node n2, ElectricalProperties properties) {
-        int i1 = nodeIndexes.getInt(n1);
+        int i1 = nodeIndexes.getIntOr(n1, 0);
         if (i1 == -1)
             i1 = addNode(n1).ordinal;
 
-        int i2 = nodeIndexes.getInt(n2);
+        int i2 = nodeIndexes.getIntOr(n2, 0);
         if (i2 == -1)
             i2 = addNode(n2).ordinal;
 
@@ -132,7 +132,7 @@ public class CircuitBuilder {
     }
 
     public void ground(Node node, double conductance) {
-        int i = nodeIndexes.getInt(node);
+        int i = nodeIndexes.getIntOr(node, 0);
         if (i == -1)
             i = addNode(node).ordinal;
         ground(i, conductance);
@@ -148,7 +148,7 @@ public class CircuitBuilder {
     }
 
     public void defaultZeroPotential(Node node, int priority) {
-        int i = nodeIndexes.getInt(node);
+        int i = nodeIndexes.getIntOr(node, 0);
         if (i == -1)
             i = addNode(node).ordinal;
         defaultZeroPotential(i, priority);
@@ -330,7 +330,7 @@ public class CircuitBuilder {
     }
 
     public SimulationNode getNode(Node node) {
-        int i = nodeIndexes.getInt(node);
+        int i = nodeIndexes.getIntOr(node, 0);
         if (i == -1)
             return null;
         return allIndexedNodes.get(i);

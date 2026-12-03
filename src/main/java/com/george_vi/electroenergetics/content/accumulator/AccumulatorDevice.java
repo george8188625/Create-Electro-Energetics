@@ -90,10 +90,10 @@ public class AccumulatorDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        this.cell1Charge = tag.getDouble("Cell1Charge");
-        this.cell2Charge = tag.getDouble("Cell2Charge");
-        this.isDoubleCell = tag.getBoolean("IsDoubleCell");
-        this.temp = tag.getFloat("Temp");
+        this.cell1Charge = tag.getDoubleOr("Cell1Charge", 0.0);
+        this.cell2Charge = tag.getDoubleOr("Cell2Charge", 0.0);
+        this.isDoubleCell = tag.getBooleanOr("IsDoubleCell", false);
+        this.temp = tag.getFloatOr("Temp", 0f);
     }
 
     @Override

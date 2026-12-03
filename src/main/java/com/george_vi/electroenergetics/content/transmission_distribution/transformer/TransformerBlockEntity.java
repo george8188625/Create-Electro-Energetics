@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.transmission_distribution.transformer;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.CreateElectroEnergetics;
 import com.george_vi.electroenergetics.content.ElectricHumSoundInstance;
 import com.george_vi.electroenergetics.foundation.CEELang;
@@ -131,7 +135,7 @@ public class TransformerBlockEntity extends SmartBlockEntity implements IHaveGog
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
 
         ratio = new ScrollValueBehaviour(CEELang.translate("transformer.ratio").component(),
                 this, new ValueBox()) {
@@ -182,8 +186,8 @@ public class TransformerBlockEntity extends SmartBlockEntity implements IHaveGog
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         if (clientPacket) {
             tag.putDouble("Power", power);
             tag.putDouble("PV", primaryVoltage);
@@ -192,12 +196,12 @@ public class TransformerBlockEntity extends SmartBlockEntity implements IHaveGog
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         if (clientPacket) {
-            power = tag.getDouble("Power");
-            primaryVoltage = tag.getDouble("PV");
-            secondaryVoltage = tag.getDouble("SV");
+            power = tag.getDoubleOr("Power", 0.0);
+            primaryVoltage = tag.getDoubleOr("PV", 0.0);
+            secondaryVoltage = tag.getDoubleOr("SV", 0.0);
         }
     }
 

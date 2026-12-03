@@ -57,7 +57,7 @@ public class BannerAttachmentType extends WireAttachmentType {
         if (pattern == null)
             pattern = BannerPatternLayers.EMPTY;
         ModelPart flag = mc.getEntityModels().bakeLayer(ModelLayers.BANNER).getChild("flag");
-        DyeColor color = DyeColor.byName(attachment.data.getString("BaseColor"), DyeColor.WHITE);
+        DyeColor color = DyeColor.byName(attachment.data.getStringOr("BaseColor", ""), DyeColor.WHITE);
 
         PoseTransformStack msr = TransformStack.of(pose);
         msr.pushPose();
@@ -96,7 +96,7 @@ public class BannerAttachmentType extends WireAttachmentType {
         if (pattern == null)
             pattern = BannerPatternLayers.EMPTY;
 
-        DyeColor color = DyeColor.byName(attachment.data.getString("BaseColor"), DyeColor.WHITE);
+        DyeColor color = DyeColor.byName(attachment.data.getStringOr("BaseColor", ""), DyeColor.WHITE);
         ItemStack stack = BannerBlock.byColor(color).asItem().getDefaultInstance();
         stack.set(DataComponents.BANNER_PATTERNS, pattern);
         return List.of(stack);
@@ -113,7 +113,7 @@ public class BannerAttachmentType extends WireAttachmentType {
         if (pattern == null)
             pattern = BannerPatternLayers.EMPTY;
 
-        DyeColor color = DyeColor.byName(attachment.data.getString("BaseColor"), DyeColor.WHITE);
+        DyeColor color = DyeColor.byName(attachment.data.getStringOr("BaseColor", ""), DyeColor.WHITE);
         ItemStack stack = BannerBlock.byColor(color).asItem().getDefaultInstance();
         stack.set(DataComponents.BANNER_PATTERNS, pattern);
         return List.of(stack);

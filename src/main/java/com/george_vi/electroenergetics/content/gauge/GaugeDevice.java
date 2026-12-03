@@ -69,7 +69,7 @@ public class GaugeDevice extends SimpleElectricalDevice {
     public void read(CompoundTag tag) {
         this.rmsVoltages = new RMSHolder(2);
         this.rmsVoltages.read(tag, "Voltages");
-        this.temp = tag.getFloat("Temp");
+        this.temp = tag.getFloatOr("Temp", 0f);
     }
 
     @Override

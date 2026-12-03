@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.resistive_heater;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
@@ -26,7 +30,7 @@ public class ResistiveHeaterBlockEntity extends SmartBlockEntity implements IHav
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
 
     }
 
@@ -48,19 +52,19 @@ public class ResistiveHeaterBlockEntity extends SmartBlockEntity implements IHav
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putFloat("Heat", heat);
         if (!clientPacket)
             tag.putFloat("Voltage", voltage);
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        heat = tag.getFloat("Heat");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        heat = tag.getFloatOr("Heat", 0f);
         if (!clientPacket)
-            voltage = tag.getFloat("Voltage");
+            voltage = tag.getFloatOr("Voltage", 0f);
         else
             smoothHeat.chase(heat, 0.002, LerpedFloat.Chaser.LINEAR);
 

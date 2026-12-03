@@ -15,7 +15,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.createmod.catnip.platform.CatnipServices;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -32,7 +32,7 @@ public class FuseHeldFuse extends FuseHoldable {
 
     @Override
     public void preTick(CompoundTag data, int id1, int id2, BridgeCollector.Builder bridges, Level level, BlockPos pos) {
-        SwitchingBehaviour behaviour = new SwitchingBehaviour(data.getCompound("Behaviour"));
+        SwitchingBehaviour behaviour = new SwitchingBehaviour(data.getCompoundOrEmpty("Behaviour"));
         double r = behaviour.resistance();
         if (r < 1e+10d)
             bridges.resistor(id1, id2, r);
@@ -40,18 +40,18 @@ public class FuseHeldFuse extends FuseHoldable {
 
     @Override
     public void postTick(CompoundTag data, int id1, int id2, SimulationResults results, Level level, BlockPos pos) {
-        SwitchingBehaviour behaviour = new SwitchingBehaviour(data.getCompound("Behaviour"));
-        boolean isBroken = data.getBoolean("Broken");
-        float setAmperage = (float) data.getDouble("SetAmperage");
+        SwitchingBehaviour behaviour = new SwitchingBehaviour(data.getCompoundOrEmpty("Behaviour"));
+        boolean isBroken = data.getBooleanOr("Broken", false);
+        float setAmperage = (float) data.getDoubleOr("SetAmperage", 0.0);
 
         double voltage = Math.abs(results.getVoltageAt(pos, id1, id2));
         double current = voltage / behaviour.resistance();
 
-        float temp = data.getFloat("Temp");
+        float temp = data.getFloatOr("Temp", 0f);
         temp = ElectricalDevice.updateTemp(temp, (float) current);
 
         behaviour.isClosed = !isBroken;
-        behaviour.postTick(voltage / 2, pos.getCenter(), level);
+        behaviour.postTick(voltage / 2, Vec3.atCenterOf(pos), level);
 
         if (current < 1 || isBroken)
             temp = 0;
@@ -83,8 +83,8 @@ public class FuseHeldFuse extends FuseHoldable {
 
     @Override
     public NonNullList<ItemStack> getDrops(CompoundTag data) {
-        ItemStack stack = data.getBoolean("Broken") ? CEEBlocks.BROKEN_FUSE.asStack() : CEEBlocks.FUSE.asStack();
-        int setAmperage = (int) data.getDouble("SetAmperage");
+        ItemStack stack = data.getBooleanOr("Broken", false) ? CEEBlocks.BROKEN_FUSE.asStack() : CEEBlocks.FUSE.asStack();
+        int setAmperage = (int) data.getDoubleOr("SetAmperage", 0.0);
         if (setAmperage != 100)
             stack.set(CEEDataComponents.FUSE_AMPERAGE, setAmperage);
         return NonNullList.of(Items.AIR.getDefaultInstance(), stack);
@@ -92,7 +92,7 @@ public class FuseHeldFuse extends FuseHoldable {
 
     @Override
     public void render(CompoundTag data, PoseStack pose, MultiBufferSource buffer, int light) {
-        CachedBuffers.partial(data.getBoolean("Broken") ? CEEPartialModels.FUSE_HOLDER_BROKEN_FUSE : CEEPartialModels.FUSE_HOLDER_FUSE, Blocks.ANDESITE.defaultBlockState())
+        CachedBuffers.partial(data.getBooleanOr("Broken", false) ? CEEPartialModels.FUSE_HOLDER_BROKEN_FUSE : CEEPartialModels.FUSE_HOLDER_FUSE, Blocks.ANDESITE.defaultBlockState())
                 .light(light)
                 .renderInto(pose, buffer.getBuffer(RenderType.cutout()));
     }

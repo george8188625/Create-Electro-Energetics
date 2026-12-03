@@ -189,14 +189,14 @@ public class VoltageRegulatorDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        this.steps = tag.getInt("Steps");
-        this.temp = tag.getFloat("Temp");
-        this.targetVoltage = tag.getDouble("Voltage");
-        this.lastVoltage = tag.getDouble("LastVoltage");
-        this.top = tag.getBoolean("Top");
-        this.bottom = tag.getBoolean("Bottom");
-        this.poleLength = tag.getInt("PoleLength");
-        this.sliced = tag.getInt("Sliced");
+        this.steps = tag.getIntOr("Steps", 0);
+        this.temp = tag.getFloatOr("Temp", 0f);
+        this.targetVoltage = tag.getDoubleOr("Voltage", 0.0);
+        this.lastVoltage = tag.getDoubleOr("LastVoltage", 0.0);
+        this.top = tag.getBooleanOr("Top", false);
+        this.bottom = tag.getBooleanOr("Bottom", false);
+        this.poleLength = tag.getIntOr("PoleLength", 0);
+        this.sliced = tag.getIntOr("Sliced", 0);
     }
 
     @Override

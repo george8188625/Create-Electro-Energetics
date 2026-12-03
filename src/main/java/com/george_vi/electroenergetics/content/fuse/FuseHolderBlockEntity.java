@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.fuse;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.content.fuse.fuse_held.FuseHoldable;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
@@ -24,13 +28,13 @@ public class FuseHolderBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
 
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         if (firstFuse != null) {
             tag.putString("FirstID", firstFuse.getFirst().getID().toString());
             tag.put("FirstData", firstFuse.getSecond());
@@ -42,24 +46,24 @@ public class FuseHolderBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
 
-        Identifier firstID = Identifier.tryParse(tag.getString("FirstID"));
+        Identifier firstID = Identifier.tryParse(tag.getStringOr("FirstID", ""));
         if (firstID != null) {
             FuseHoldable type = FuseHoldable.ALL.get(firstID);
             if (type != null) {
-                firstFuse = Pair.of(type, tag.getCompound("FirstData"));
+                firstFuse = Pair.of(type, tag.getCompoundOrEmpty("FirstData"));
             } else
                 firstFuse = null;
         } else
             firstFuse = null;
 
-        Identifier secondID = Identifier.tryParse(tag.getString("SecondID"));
+        Identifier secondID = Identifier.tryParse(tag.getStringOr("SecondID", ""));
         if (secondID != null) {
             FuseHoldable type = FuseHoldable.ALL.get(secondID);
             if (type != null) {
-                secondFuse = Pair.of(type, tag.getCompound("SecondData"));
+                secondFuse = Pair.of(type, tag.getCompoundOrEmpty("SecondData"));
             } else
                 secondFuse = null;
         } else
@@ -94,14 +98,14 @@ public class FuseHolderBlockEntity extends SmartBlockEntity {
     public void updateFusesFromDevice(CompoundTag firstData, CompoundTag secondData) {
         boolean update = false;
         if (firstFuse != null && firstData != null) {
-            if (firstData.getBoolean("UpdateThisTick")) {
+            if (firstData.getBooleanOr("UpdateThisTick", false)) {
                 firstData.remove("UpdateThisTick");
                 update = true;
             }
             firstFuse = Pair.of(firstFuse.getFirst(), firstData);
         }
         if (secondFuse != null && secondData != null) {
-            if (secondData.getBoolean("UpdateThisTick")) {
+            if (secondData.getBooleanOr("UpdateThisTick", false)) {
                 secondData.remove("UpdateThisTick");
                 update = true;
             }

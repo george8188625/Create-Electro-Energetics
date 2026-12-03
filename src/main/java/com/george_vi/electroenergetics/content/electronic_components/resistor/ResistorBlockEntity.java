@@ -28,7 +28,7 @@ public class ResistorBlockEntity extends SmartBlockEntity {
     protected ResistanceScrollValueBehaviour resistance;
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         resistance = new ResistanceScrollValueBehaviour(CEELang.translate("resistor.resistance").component(), this, new ValueBox());
         resistance.withCallback(i -> this.updateResistance());
         behaviours.add(resistance);

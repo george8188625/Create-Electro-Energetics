@@ -42,7 +42,7 @@ public class BuntingAttachmentType extends WireAttachmentType {
         msr.rotateZDegrees(pitch);
         msr.translate(0.25, -0.19, 0);
 
-        DyeColor color = DyeColor.byName(attachment.data.getString("BaseColor"), DyeColor.WHITE);
+        DyeColor color = DyeColor.byName(attachment.data.getStringOr("BaseColor", ""), DyeColor.WHITE);
         BuntingBlockTileRenderer.renderBunting(color, Direction.WEST, 0, pose, null, buffer, light, OverlayTexture.NO_OVERLAY, BlockPos.containing(pos), mc.level.getGameTime());
     }
 
@@ -50,7 +50,7 @@ public class BuntingAttachmentType extends WireAttachmentType {
     public List<ItemStack> getDrops(WireAttachment attachment, Level level) {
         if (!ModList.get().isLoaded("supplementaries"))
             return Collections.emptyList();
-        DyeColor color = DyeColor.byName(attachment.data.getString("BaseColor"), DyeColor.WHITE);
+        DyeColor color = DyeColor.byName(attachment.data.getStringOr("BaseColor", ""), DyeColor.WHITE);
         return List.of(ModRegistry.BUNTING_BLOCKS.get(color).get().asItem().getDefaultInstance());
     }
 
@@ -58,7 +58,7 @@ public class BuntingAttachmentType extends WireAttachmentType {
     public List<ItemStack> getItemRequirements(WireAttachment attachment) {
         if (!ModList.get().isLoaded("supplementaries"))
             return Collections.emptyList();
-        DyeColor color = DyeColor.byName(attachment.data.getString("BaseColor"), DyeColor.WHITE);
+        DyeColor color = DyeColor.byName(attachment.data.getStringOr("BaseColor", ""), DyeColor.WHITE);
         return List.of(ModRegistry.BUNTING_BLOCKS.get(color).get().asItem().getDefaultInstance());
     }
 }

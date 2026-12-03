@@ -12,7 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -60,9 +60,9 @@ public class MomentarySwitchBlock extends DirectionalRolledDeviceBlock<Momentary
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (AllItems.WRENCH.isIn(stack) || stack.getItem() instanceof WireSpoolItem || CEEItems.EMPTY_SPOOL.isIn(stack))
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
 
         if (level instanceof ServerLevel serverLevel) {
             MomentarySwitchDevice device = DevicesSavedData.load(serverLevel).getDevice(pos, MomentarySwitchDevice.class);
@@ -75,7 +75,7 @@ public class MomentarySwitchBlock extends DirectionalRolledDeviceBlock<Momentary
         }
 
         level.setBlockAndUpdate(pos, state.setValue(CLOSED, true));
-        return state.getValue(CLOSED) ? ItemInteractionResult.CONSUME : ItemInteractionResult.SUCCESS;
+        return state.getValue(CLOSED) ? InteractionResult.CONSUME : InteractionResult.SUCCESS;
     }
 
     protected void openSwitch(BlockState state, ServerLevel level, BlockPos pos) {

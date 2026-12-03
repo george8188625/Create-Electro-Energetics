@@ -164,22 +164,22 @@ public class SynchroscopeDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        prevPeriodP = tag.getDouble("PrevPeriodP");
-        prevPeriodS = tag.getDouble("PrevPeriodS");
-        prevCrossP = tag.getDouble("PrevCrossP");
-        prevCrossS = tag.getDouble("PrevCrossS");
-        prevP = tag.getDouble("PrevP");
-        prevS = tag.getDouble("PrevS");
-        prevP1 = tag.getDouble("PrevP1");
-        prevS1 = tag.getDouble("PrevS1");
-        prevP2 = tag.getDouble("PrevP2");
-        prevS2 = tag.getDouble("PrevS2");
-        prevDiff = tag.getDouble("PrevDiff");
-        ticks = tag.getInt("Ticks");
-        isFirstPhaseP = tag.getBoolean("IsFirstPhaseP");
-        isFirstPhaseS = tag.getBoolean("IsFirstPhaseS");
-        phaseOrderP = tag.getByte("PhaseOrderP");
-        phaseOrderS = tag.getByte("PhaseOrderS");
+        prevPeriodP = tag.getDoubleOr("PrevPeriodP", 0.0);
+        prevPeriodS = tag.getDoubleOr("PrevPeriodS", 0.0);
+        prevCrossP = tag.getDoubleOr("PrevCrossP", 0.0);
+        prevCrossS = tag.getDoubleOr("PrevCrossS", 0.0);
+        prevP = tag.getDoubleOr("PrevP", 0.0);
+        prevS = tag.getDoubleOr("PrevS", 0.0);
+        prevP1 = tag.getDoubleOr("PrevP1", 0.0);
+        prevS1 = tag.getDoubleOr("PrevS1", 0.0);
+        prevP2 = tag.getDoubleOr("PrevP2", 0.0);
+        prevS2 = tag.getDoubleOr("PrevS2", 0.0);
+        prevDiff = tag.getDoubleOr("PrevDiff", 0.0);
+        ticks = tag.getIntOr("Ticks", 0);
+        isFirstPhaseP = tag.getBooleanOr("IsFirstPhaseP", false);
+        isFirstPhaseS = tag.getBooleanOr("IsFirstPhaseS", false);
+        phaseOrderP = tag.getByteOr("PhaseOrderP", (byte) 0);
+        phaseOrderS = tag.getByteOr("PhaseOrderS", (byte) 0);
     }
 
     @Override

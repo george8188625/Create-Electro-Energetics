@@ -57,8 +57,8 @@ public class ConcretePoleDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        top = tag.getBoolean("Top");
-        bottom = tag.getBoolean("Bottom");
+        top = tag.getBooleanOr("Top", false);
+        bottom = tag.getBooleanOr("Bottom", false);
     }
 
     @Override

@@ -46,7 +46,7 @@ public class BuzzerDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        temp = tag.getFloat("Temp");
+        temp = tag.getFloatOr("Temp", 0f);
     }
 
     @Override

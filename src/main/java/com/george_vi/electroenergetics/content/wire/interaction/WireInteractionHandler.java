@@ -91,8 +91,8 @@ public class WireInteractionHandler {
             Vec3 pos2 = connection.node2().getPosition(mc.level);
 
             if (pos1 == null || pos2 == null) {
-                pos1 = connection.node1().sourcePos().getCenter();
-                pos2 = connection.node2().sourcePos().getCenter();
+                pos1 = Vec3.atCenterOf(connection.node1().sourcePos());
+                pos2 = Vec3.atCenterOf(connection.node2().sourcePos());
             }
 
             double wirePointsDistance = pos1.distanceTo(pos2);

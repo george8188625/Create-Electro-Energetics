@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.electronic_components.capacitor;
 
+import net.minecraft.world.phys.Vec3;
+
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
@@ -57,7 +59,7 @@ public class CapacitorDevice extends SimpleElectricalDevice {
 
         if (temp > 17000) {
             if (level.isLoaded(pos)) {
-                CatnipServices.NETWORK.sendToClientsAround((ServerLevel) level, pos.getCenter(), 40, new SendSparkPacket(pos.getCenter(), SendSparkPacket.SparkSize.SMALL));
+                CatnipServices.NETWORK.sendToClientsAround((ServerLevel) level, Vec3.atCenterOf(pos), 40, new SendSparkPacket(Vec3.atCenterOf(pos), SendSparkPacket.SparkSize.SMALL));
                 ((ServerLevel) level).sendParticles(ParticleTypes.EXPLOSION, pos.getX() + 0.5f, pos.getY() + 0.5f, pos.getZ() + 0.5f, 0, 0, 0,0, 0);
             }
             deviceSD.removeDevice(pos);
@@ -68,9 +70,9 @@ public class CapacitorDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        this.lastVoltage = tag.getDouble("LastVoltage");
-        this.capacitance = tag.getDouble("Capacitance");
-        this.temp = tag.getFloat("Temp");
+        this.lastVoltage = tag.getDoubleOr("LastVoltage", 0.0);
+        this.capacitance = tag.getDoubleOr("Capacitance", 0.0);
+        this.temp = tag.getFloatOr("Temp", 0f);
         this.properties = new CapacitorProperties();
     }
 

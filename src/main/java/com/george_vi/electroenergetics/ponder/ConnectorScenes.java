@@ -240,8 +240,8 @@ public class ConnectorScenes {
         ElementLink<WirePonderElement> wire = connections.createConnection(connector1, connector2, CEEWireTypes.IRON.get());
         scene.idle(20);
 
-        Vec3 bannerClickPos = QuadraticWireHelper.posAt(connector1.sourcePos().getCenter(),
-                connector2.sourcePos().getCenter(),
+        Vec3 bannerClickPos = QuadraticWireHelper.posAt(Vec3.atCenterOf(connector1.sourcePos()),
+                Vec3.atCenterOf(connector2.sourcePos()),
                 bannerAttachmentPair.getFirst());
 
         scene.overlay().showControls(bannerClickPos, Pointing.DOWN, 20)
@@ -257,8 +257,8 @@ public class ConnectorScenes {
         scene.idle(20);
 
         // Attach damper:
-        Vec3 damperClickPos = QuadraticWireHelper.posAt(connector1.sourcePos().getCenter(),
-                connector2.sourcePos().getCenter(),
+        Vec3 damperClickPos = QuadraticWireHelper.posAt(Vec3.atCenterOf(connector1.sourcePos()),
+                Vec3.atCenterOf(connector2.sourcePos()),
                 damperAttachmentPair.getFirst());
 
         scene.overlay().showControls(damperClickPos, Pointing.DOWN, 20)

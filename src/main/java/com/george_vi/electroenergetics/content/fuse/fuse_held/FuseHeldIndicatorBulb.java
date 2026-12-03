@@ -10,7 +10,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.foundation.render.RenderTypes;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -32,7 +32,7 @@ public class FuseHeldIndicatorBulb extends FuseHoldable {
     @Override
     public void postTick(CompoundTag data, int id1, int id2, SimulationResults results, Level level, BlockPos pos) {
         float light = (float) Math.min(1, Math.abs(results.getVoltageAt(pos, id1, id2) / 70));
-        float lastLight = data.getFloat("Light");
+        float lastLight = data.getFloatOr("Light", 0f);
         if (Math.abs(light - lastLight) > 0.01) {
             data.putFloat("Light", light);
             data.putBoolean("UpdateThisTick", true);
@@ -56,8 +56,8 @@ public class FuseHeldIndicatorBulb extends FuseHoldable {
 
     @Override
     public void render(CompoundTag data, PoseStack pose, MultiBufferSource buffer, int light) {
-        float lightStrength = data.getFloat("Light");
-        DyeColor color = DyeColor.byName(data.getString("Color"), DyeColor.WHITE);
+        float lightStrength = data.getFloatOr("Light", 0f);
+        DyeColor color = DyeColor.byName(data.getStringOr("Color", ""), DyeColor.WHITE);
         CachedBuffers.partial(CEEPartialModels.FUSE_HOLDER_INDICATOR_BULB, Blocks.ANDESITE.defaultBlockState())
                 .light(light)
                 .renderInto(pose, buffer.getBuffer(RenderType.cutout()));

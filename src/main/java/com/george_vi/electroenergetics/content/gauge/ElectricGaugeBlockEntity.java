@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.gauge;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.CEEBlockEntityTypes;
 import com.george_vi.electroenergetics.CreateElectroEnergetics;
 import com.george_vi.electroenergetics.compat.computercraft.CCProxy;
@@ -56,17 +60,17 @@ public class ElectricGaugeBlockEntity extends SmartBlockEntity implements IHaveG
     }
 
     @Override
-    public void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+    public void write(ValueOutput compound, boolean clientPacket) {
         compound.putFloat("Value", dialTarget);
         compound.putDouble("Voltage", voltage);
-        super.write(compound, registries, clientPacket);
+        super.write(compound, clientPacket);
     }
 
     @Override
-    protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        dialTarget = compound.getFloat("Value");
-        voltage = compound.getDouble("Voltage");
-        super.read(compound, registries, clientPacket);
+    protected void read(ValueInput compound, boolean clientPacket) {
+        dialTarget = compound.getFloatOr("Value", 0f);
+        voltage = compound.getDoubleOr("Voltage", 0.0);
+        super.read(compound, clientPacket);
     }
 
     @Override
@@ -116,7 +120,7 @@ public class ElectricGaugeBlockEntity extends SmartBlockEntity implements IHaveG
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         scaling = new ScalingScrollValueBehaviour(CEELang.translateDirect("gauge.scaling"), this, new ValueBox());
         scaling.withCallback(i -> updateScale());
         behaviours.add(computerBehaviour = CCProxy.behaviour(this));

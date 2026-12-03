@@ -30,7 +30,7 @@ public class ElectricFanBlockEntityMixin extends SmartBlockEntity implements Blo
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
 
     }
 

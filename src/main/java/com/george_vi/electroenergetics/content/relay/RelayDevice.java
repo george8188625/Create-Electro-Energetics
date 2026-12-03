@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.relay;
 
+import net.minecraft.world.phys.Vec3;
+
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.content.cut_off_switch.SwitchingBehaviour;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
@@ -56,7 +58,7 @@ public class RelayDevice extends SimpleElectricalDevice {
         double lossAtArc = switchedVoltage * switchedVoltage / behaviour.resistance();
 
         behaviour.isClosed = closed ^ inverted;
-        behaviour.postTickNoParticles(switchedVoltage / 2, pos.getCenter(), level);
+        behaviour.postTickNoParticles(switchedVoltage / 2, Vec3.atCenterOf(pos), level);
 
         float loss = (float) ((voltage * voltage) / 1000);
 
@@ -67,7 +69,7 @@ public class RelayDevice extends SimpleElectricalDevice {
 
         if (temp > 550) {
             if (level.isLoaded(pos)) {
-                CatnipServices.NETWORK.sendToClientsAround((ServerLevel) level, pos.getCenter(), 40, new SendSparkPacket(pos.getCenter(), SendSparkPacket.SparkSize.SMALL));
+                CatnipServices.NETWORK.sendToClientsAround((ServerLevel) level, Vec3.atCenterOf(pos), 40, new SendSparkPacket(Vec3.atCenterOf(pos), SendSparkPacket.SparkSize.SMALL));
                 ((ServerLevel) level).sendParticles(ParticleTypes.EXPLOSION, pos.getX() + 0.5f, pos.getY() + 0.5f, pos.getZ() + 0.5f, 0, 0, 0,0, 0);
             }
             deviceSD.removeDevice(pos);
@@ -78,10 +80,10 @@ public class RelayDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        inverted = tag.getBoolean("Inverted");
-        closed = tag.getBoolean("Closed");
-        temp = tag.getFloat("Temp");
-        behaviour = new SwitchingBehaviour(tag.getCompound("Behaviour"));
+        inverted = tag.getBooleanOr("Inverted", false);
+        closed = tag.getBooleanOr("Closed", false);
+        temp = tag.getFloatOr("Temp", 0f);
+        behaviour = new SwitchingBehaviour(tag.getCompoundOrEmpty("Behaviour"));
     }
 
     @Override

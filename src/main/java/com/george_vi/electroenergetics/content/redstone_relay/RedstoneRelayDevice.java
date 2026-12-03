@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.redstone_relay;
 
+import net.minecraft.world.phys.Vec3;
+
 import com.george_vi.electroenergetics.CEEBlocks;
 import com.george_vi.electroenergetics.content.cut_off_switch.SwitchingBehaviour;
 import com.george_vi.electroenergetics.foundation.device.SimpleElectricalDevice;
@@ -39,14 +41,14 @@ public class RedstoneRelayDevice extends SimpleElectricalDevice {
     @Override
     public void postTick(SimulationResults results) {
         this.behaviour.isClosed = this.powered ^ this.inverted;
-        this.behaviour.postTickNoParticles(results.getVoltageAt(pos, 0, 1) / 2, pos.getCenter(), level);
+        this.behaviour.postTickNoParticles(results.getVoltageAt(pos, 0, 1) / 2, Vec3.atCenterOf(pos), level);
     }
 
     @Override
     public void read(CompoundTag tag) {
-        inverted = tag.getBoolean("Inverted");
-        powered = tag.getBoolean("Powered");
-        behaviour = new SwitchingBehaviour(tag.getCompound("Behaviour"));
+        inverted = tag.getBooleanOr("Inverted", false);
+        powered = tag.getBooleanOr("Powered", false);
+        behaviour = new SwitchingBehaviour(tag.getCompoundOrEmpty("Behaviour"));
     }
 
     @Override

@@ -1,5 +1,11 @@
 package com.george_vi.electroenergetics.content.railway_electrification.catenary;
 
+import net.minecraft.world.phys.Vec3;
+
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.content.pole.ConcretePoleBlock;
 import com.zurrtum.create.content.decoration.girder.GirderBlock;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
@@ -29,7 +35,7 @@ public class CatenaryHolderBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
 
     }
 
@@ -77,14 +83,14 @@ public class CatenaryHolderBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         attachedTo = NbtUtils.readBlockPos(tag, "AttachedTo").orElse(null);
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         if (attachedTo != null)
             tag.put("AttachedTo", NbtUtils.writeBlockPos(attachedTo));
     }

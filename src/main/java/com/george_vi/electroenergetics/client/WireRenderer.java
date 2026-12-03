@@ -36,7 +36,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockAndTintGetter;
@@ -211,11 +211,11 @@ public class WireRenderer {
             if (pos1 == null) {
                 if (DetachedNodeHelper.isDetached(node1))
                     continue;
-                pos1 = node1.sourcePos().getCenter();
+                pos1 = Vec3.atCenterOf(node1.sourcePos());
             } if (pos2 == null) {
                 if (DetachedNodeHelper.isDetached(node2))
                     continue;
-                pos2 = node2.sourcePos().getCenter();
+                pos2 = Vec3.atCenterOf(node2.sourcePos());
             }
 
             boolean isBlock1Outer = state1.getBlock() instanceof ElectricalDeviceBlock<?> db &&

@@ -95,8 +95,8 @@ public class BulbDevice extends SimpleElectricalDevice implements SpawnPreventin
 
     @Override
     public void read(CompoundTag tag) {
-        temp = tag.getFloat("Temp");
-        destroyed = tag.getBoolean("Destroyed");
+        temp = tag.getFloatOr("Temp", 0f);
+        destroyed = tag.getBooleanOr("Destroyed", false);
     }
 
     @Override

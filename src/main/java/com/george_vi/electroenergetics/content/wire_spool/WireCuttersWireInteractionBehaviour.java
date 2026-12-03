@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.wire_spool;
 
+import net.minecraft.world.phys.Vec3;
+
 import com.george_vi.electroenergetics.CEEDataComponents;
 import com.george_vi.electroenergetics.CEEItems;
 import com.george_vi.electroenergetics.CEETags;
@@ -28,7 +30,7 @@ public class WireCuttersWireInteractionBehaviour extends WireInteractionBehaviou
 
         WireData data = sd.removeConnection(new InWorldNodeConnection(point.node1(), point.node2()));
 
-        AllSoundEvents.WRENCH_REMOVE.playOnServer(level, BlockPos.containing(point.posAt(point.node1().sourcePos().getCenter(), point.node2().sourcePos().getCenter(), data.wireType().getSag())));
+        AllSoundEvents.WRENCH_REMOVE.playOnServer(level, BlockPos.containing(point.posAt(Vec3.atCenterOf(point.node1().sourcePos()), Vec3.atCenterOf(point.node2().sourcePos()), data.wireType().getSag())));
 
         if (!player.isCreative()) {
             if (CEEConfigs.server().alternateWirePlacement.get()) {

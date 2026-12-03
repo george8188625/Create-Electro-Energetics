@@ -11,7 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -88,9 +88,9 @@ public class BulbBlock extends DirectionalRolledDeviceBlock<BulbDevice> implemen
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (!stack.is(CEETags.BULB_REPAIR_ITEM) || !broken)
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
 
         if (level instanceof ServerLevel sl) {
             BulbDevice device = DevicesSavedData.load(sl).getDevice(pos, BulbDevice.class);
@@ -102,7 +102,7 @@ public class BulbBlock extends DirectionalRolledDeviceBlock<BulbDevice> implemen
         level.setBlockAndUpdate(pos, CEEBlocks.BULB.get().withPropertiesOf(state));
         if (!player.isCreative())
             stack.shrink(1);
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override

@@ -72,7 +72,7 @@ public class TrainMixin implements ICEETrainExtension {
     @WrapMethod(method = "read")
     private static Train electroEnergetics$read(CompoundTag tag, HolderLookup.Provider registries, Map<UUID, TrackGraph> trackNetworks, DimensionPalette dimensions, Operation<Train> original) {
         Train originalTrain = original.call(tag, registries, trackNetworks, dimensions);
-        String id = tag.getString("CEETrainSoundType");
+        String id = tag.getStringOr("CEETrainSoundType", "");
         Identifier location = Identifier.tryParse(id);
         ElectricTrainSoundType soundType = null;
         if (location != null)
@@ -82,10 +82,10 @@ public class TrainMixin implements ICEETrainExtension {
         ICEETrainExtension train = (ICEETrainExtension) originalTrain;
         train.setSoundType(soundType);
         ElectricTrainData electricTrainData = train.getElectricTrainData();
-        electricTrainData.accumulators = tag.getInt("CEEAccumulators");
-        electricTrainData.accumulatorCharge = tag.getDouble("CEEAccumulatorCharge");
-        electricTrainData.hasCreativeSource = tag.getBoolean("CEECreativeSource");
-        electricTrainData.lastVoltage = tag.getDouble("CEELastVoltage");
+        electricTrainData.accumulators = tag.getIntOr("CEEAccumulators", 0);
+        electricTrainData.accumulatorCharge = tag.getDoubleOr("CEEAccumulatorCharge", 0.0);
+        electricTrainData.hasCreativeSource = tag.getBooleanOr("CEECreativeSource", false);
+        electricTrainData.lastVoltage = tag.getDoubleOr("CEELastVoltage", 0.0);
         return originalTrain;
     }
 }

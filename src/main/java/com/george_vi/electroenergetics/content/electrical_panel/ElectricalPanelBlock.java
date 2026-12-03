@@ -23,7 +23,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
@@ -41,7 +40,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -56,7 +54,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 public class ElectricalPanelBlock extends SimpleElectricalDeviceBlock<ElectricalPanelDevice> implements ProperOilAndWaterloggedBlock, IBE<ElectricalPanelBlockEntity> {
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<LoggedState> LOGGED_STATE = ProperOilAndWaterloggedBlock.LOGGED_STATE;
     public static final BooleanProperty TOP = BooleanProperty.create("top");
     public static final BooleanProperty BOTTOM = BooleanProperty.create("bottom");
@@ -160,7 +158,7 @@ public class ElectricalPanelBlock extends SimpleElectricalDeviceBlock<Electrical
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (hitResult.getDirection() != state.getValue(FACING) ||
                 !(level.getBlockEntity(pos) instanceof ElectricalPanelBlockEntity be))
@@ -185,7 +183,7 @@ public class ElectricalPanelBlock extends SimpleElectricalDeviceBlock<Electrical
 
         if (attachments[slotIndex] == null) {
             if (attachmentType == null)
-                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                return InteractionResult.TRY_WITH_EMPTY_HAND;
             // Insert attachment
             attachments[slotIndex] = attachmentType.createNew(pos,
                     attachmentType.mode.getNodesFor(pos, clickedSlot), level, clickedSlot, facing,
@@ -200,7 +198,7 @@ public class ElectricalPanelBlock extends SimpleElectricalDeviceBlock<Electrical
             if (!player.isCreative())
                 stack.shrink(1);
             be.attachmentUpdate();
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         } else {
             Vec3 rotatedClickPos = VecHelper.rotateCentered(localClickPos, facing.toYRot() + 180, Direction.Axis.Y);
             double clickedX = rotatedClickPos.x;
@@ -220,20 +218,20 @@ public class ElectricalPanelBlock extends SimpleElectricalDeviceBlock<Electrical
                     else
                         AllSoundEvents.CLIPBOARD_CHECKMARK.playOnServer(level, pos);
                     be.sendData();
-                    return ItemInteractionResult.SUCCESS;
+                    return InteractionResult.SUCCESS;
                 }
-                return ItemInteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             }
 
-            ItemInteractionResult result = attachments[slotIndex].onInteract(stack, player, hand, hitResult);
+            InteractionResult result = attachments[slotIndex].onInteract(stack, player, hand, hitResult);
             if (result == null)
-                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                return InteractionResult.TRY_WITH_EMPTY_HAND;
             be.sendData();
             return result;
         }
     }
 
-    private ItemInteractionResult interactOnPanelItself(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    private InteractionResult interactOnPanelItself(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                                         Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (stack.getItem() instanceof DyeItem item) {
             DyeColor color = item.getDyeColor();
@@ -256,10 +254,10 @@ public class ElectricalPanelBlock extends SimpleElectricalDeviceBlock<Electrical
                 }
             }
 
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     @Override

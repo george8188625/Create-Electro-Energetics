@@ -16,13 +16,13 @@ import com.zurrtum.create.client.catnip.lang.Lang;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
@@ -53,8 +53,8 @@ public class VelocitySensorPanelAttachment extends PanelAttachment {
             return;
         }
 
-        Vec3 prevPosition = subLevel.lastPose().transformPosition(pos.getCenter());
-        Vec3 position = subLevel.logicalPose().transformPosition(pos.getCenter());
+        Vec3 prevPosition = subLevel.lastPose().transformPosition(Vec3.atCenterOf(pos));
+        Vec3 position = subLevel.logicalPose().transformPosition(Vec3.atCenterOf(pos));
 
         double distance = position.distanceTo(prevPosition);
         // distance meters / tick
@@ -109,8 +109,8 @@ public class VelocitySensorPanelAttachment extends PanelAttachment {
             return;
         }
 
-        Vec3 prevPosition = subLevel.lastPose().transformPosition(pos.getCenter());
-        Vec3 position = subLevel.logicalPose().transformPosition(pos.getCenter());
+        Vec3 prevPosition = subLevel.lastPose().transformPosition(Vec3.atCenterOf(pos));
+        Vec3 position = subLevel.logicalPose().transformPosition(Vec3.atCenterOf(pos));
 
         double distance = position.distanceTo(prevPosition);
         // distance meters / tick
@@ -123,18 +123,18 @@ public class VelocitySensorPanelAttachment extends PanelAttachment {
     }
 
     @Override
-    public ItemInteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    public InteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
 
         if (AllItems.WRENCH.isIn(stack)) {
             speedUnit = SpeedUnit.values()[(speedUnit.ordinal() + 1) % SpeedUnit.values().length];
             sendData();
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         if (stack.getItem() == type.item.asItem() && slot.isHorizontal) {
             wide ^= true;
             sendData();
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         return super.onInteract(stack, player, hand, hitResult);
@@ -166,9 +166,9 @@ public class VelocitySensorPanelAttachment extends PanelAttachment {
 
     @Override
     public void read(CompoundTag tag, boolean clientPacket, HolderLookup.Provider registries) {
-        value = tag.getDouble("Value");
-        wide = tag.getBoolean("Wide");
-        speedUnit = SpeedUnit.values()[Mth.clamp(tag.getInt("SpeedUnit"), 0, SpeedUnit.values().length - 1)];
+        value = tag.getDoubleOr("Value", 0.0);
+        wide = tag.getBooleanOr("Wide", false);
+        speedUnit = SpeedUnit.values()[Mth.clamp(tag.getIntOr("SpeedUnit", 0), 0, SpeedUnit.values().length - 1)];
     }
 
     @Override
