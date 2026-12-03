@@ -96,7 +96,7 @@ public class ElectricGaugeBlock extends SimpleElectricalDeviceBlock<GaugeDevice>
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
         if (level.getBlockEntity(pos) instanceof ElectricGaugeBlockEntity be)
             return Mth.clamp(be.redstoneSignal, 0, 15);
         return 0;

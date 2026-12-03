@@ -110,17 +110,6 @@ public class FuseHolderBlock extends DirectionalRolledDeviceBlock<FuseHolderDevi
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
-    @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!newState.is(state.getBlock()))
-            if (level.getBlockEntity(pos) instanceof FuseHolderBlockEntity be) {
-                if (be.firstFuse != null)
-                    Containers.dropContents(level, pos, be.firstFuse.getFirst().getDrops(be.firstFuse.getSecond()));
-                if (be.secondFuse != null)
-                    Containers.dropContents(level, pos, be.secondFuse.getFirst().getDrops(be.secondFuse.getSecond()));
-            }
-        super.onRemove(state, level, pos, newState, movedByPiston);
-    }
 
     @Override
     public SimulatedDeviceType<FuseHolderDevice> getDevice() {

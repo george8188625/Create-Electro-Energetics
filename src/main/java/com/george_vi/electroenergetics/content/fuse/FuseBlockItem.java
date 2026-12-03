@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.fuse;
 
+import java.util.function.Consumer;
+
+import net.minecraft.world.item.component.TooltipDisplay;
+
 import com.george_vi.electroenergetics.CEEDataComponents;
 import com.george_vi.electroenergetics.CEETags;
 import com.george_vi.electroenergetics.client.ElectricPropertiesOverlay;
@@ -39,13 +43,13 @@ public class FuseBlockItem extends BlockItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents,
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipComponents,
                                 TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+        super.appendHoverText(stack, context, display, tooltipComponents, tooltipFlag);
         int currentAmperage = stack.getOrDefault(CEEDataComponents.FUSE_AMPERAGE, 100);
 
         CEELang.builder().translate("tooltip.fuse.set_amperage", CEELang.formatAmperage(currentAmperage))
-                .style(ChatFormatting.GRAY).addTo(tooltipComponents);
+                .style(ChatFormatting.GRAY).addTo(tooltipComponents::accept);
     }
 
     private static boolean playScroll = false;

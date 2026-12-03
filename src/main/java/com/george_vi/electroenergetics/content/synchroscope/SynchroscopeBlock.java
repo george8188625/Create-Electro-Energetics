@@ -87,7 +87,7 @@ public class SynchroscopeBlock extends SimpleElectricalDeviceBlock<SynchroscopeD
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
         if (level.getBlockEntity(pos) instanceof SynchroscopeBlockEntity be)
             return Mth.clamp(be.redstoneSignal, 0, 15);
         return 0;

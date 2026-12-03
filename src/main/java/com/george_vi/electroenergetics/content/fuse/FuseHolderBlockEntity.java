@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.fuse;
 
+import net.minecraft.world.Containers;
+
 import net.minecraft.world.level.storage.ValueOutput;
 
 import net.minecraft.world.level.storage.ValueInput;
@@ -114,5 +116,16 @@ public class FuseHolderBlockEntity extends SmartBlockEntity {
 
         if (update)
             sendData();
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (level == null)
+            return;
+        if (firstFuse != null)
+            Containers.dropContents(level, pos, firstFuse.getFirst().getDrops(firstFuse.getSecond()));
+        if (secondFuse != null)
+            Containers.dropContents(level, pos, secondFuse.getFirst().getDrops(secondFuse.getSecond()));
     }
 }

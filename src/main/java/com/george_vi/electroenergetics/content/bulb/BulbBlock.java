@@ -116,7 +116,7 @@ public class BulbBlock extends DirectionalRolledDeviceBlock<BulbDevice> implemen
     }
 
     @Override
-    public int getLightEmission(BlockState state, BlockGetter level, BlockPos pos) {
+    public int getLightEmission(BlockState state) {
         if (broken)
             return 0;
         return state.getValue(LIGHT);

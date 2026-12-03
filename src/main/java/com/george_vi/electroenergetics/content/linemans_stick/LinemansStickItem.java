@@ -135,15 +135,16 @@ public class LinemansStickItem extends Item {
         }
     }
 
-    @Override
     public void onStopUsing(ItemStack stack, LivingEntity entity, int count) {
         stack.remove(CEEDataComponents.NODE_CONNECTION);
-        CatnipServices.PLATFORM.executeOnClientOnly(() -> this::stopMetering);
+        if (entity.level().isClientSide())
+            stopMetering();
     }
 
     @Override
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int timeCharged) {
+    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int timeCharged) {
         onStopUsing(stack, livingEntity, timeCharged);
+        return true;
     }
 
     @Environment(EnvType.CLIENT)
