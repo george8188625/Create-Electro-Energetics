@@ -83,7 +83,8 @@ public class TransformerCoreBlockEntity extends SmartBlockEntity implements IHav
 
         if (!level.isClientSide())
             return;
-        CatnipServices.PLATFORM.executeOnClientOnly(() -> this::tickAudio);
+        if (level != null && level.isClientSide())
+            tickAudio();
     }
 
     @Override

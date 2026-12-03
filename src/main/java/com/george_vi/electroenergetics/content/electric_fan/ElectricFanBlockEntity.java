@@ -76,7 +76,8 @@ public class ElectricFanBlockEntity extends SmartBlockEntity implements IAirCurr
         }
 
         if (level.isClientSide())
-            CatnipServices.PLATFORM.executeOnClientOnly(() -> this::tickAudio);
+            if (level != null && level.isClientSide())
+            tickAudio();
 
         // From EncasedFanBlockEntity#tick
 

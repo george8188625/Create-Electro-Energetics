@@ -75,14 +75,16 @@ public class ClampMeterItem extends Item {
                 return;
 
             double resistance = wire.getSecond().getResistance();
-            CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> setMetering((float) (voltage / resistance)));
+            if (level.isClientSide())
+            setMetering((float) (voltage / resistance));
         }
     }
 
     @Override
     public void onStopUsing(ItemStack stack, LivingEntity entity, int count) {
         stack.remove(CEEDataComponents.NODE_CONNECTION);
-        CatnipServices.PLATFORM.executeOnClientOnly(() -> this::stopMetering);
+        if (level != null && level.isClientSide())
+            stopMetering();
     }
 
     @Override

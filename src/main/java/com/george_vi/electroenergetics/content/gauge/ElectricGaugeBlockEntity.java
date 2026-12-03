@@ -6,19 +6,15 @@ import net.minecraft.world.level.storage.ValueInput;
 
 import com.george_vi.electroenergetics.CEEBlockEntityTypes;
 import com.george_vi.electroenergetics.CreateElectroEnergetics;
-import com.george_vi.electroenergetics.compat.computercraft.CCProxy;
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.george_vi.electroenergetics.foundation.scroll_value.ServerScalingScrollValueBehaviour;
 import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
-import com.zurrtum.create.compat.Mods;
-import com.zurrtum.create.compat.computercraft.AbstractComputerBehaviour;
 import com.zurrtum.create.content.kinetics.gauge.GaugeBlock;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
 import com.zurrtum.create.client.foundation.item.TooltipHelper;
 import com.zurrtum.create.client.foundation.utility.CreateLang;
-import dan200.computercraft.api.peripheral.PeripheralCapability;
 import com.zurrtum.create.client.catnip.lang.Lang;
 import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.ChatFormatting;
@@ -32,7 +28,6 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
 import java.util.List;
 
@@ -42,7 +37,6 @@ public class ElectricGaugeBlockEntity extends SmartBlockEntity implements IHaveG
     public float prevDialState;
     public final boolean voltmeter;
     public double voltage;
-    public AbstractComputerBehaviour computerBehaviour;
     public ServerScalingScrollValueBehaviour scaling;
     public int redstoneSignal;
 
@@ -123,7 +117,6 @@ public class ElectricGaugeBlockEntity extends SmartBlockEntity implements IHaveG
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         scaling = new ServerScalingScrollValueBehaviour(this);
         scaling.withCallback(i -> updateScale());
-        behaviours.add(computerBehaviour = CCProxy.behaviour(this));
         behaviours.add(scaling);
     }
 
@@ -131,27 +124,7 @@ public class ElectricGaugeBlockEntity extends SmartBlockEntity implements IHaveG
 
     }
 
-    @Override
-    public void invalidate() {
-        super.invalidate();
-        computerBehaviour.removePeripheral();
-    }
 
-    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        if (Mods.COMPUTERCRAFT.isLoaded()) {
-            event.registerBlockEntity(
-                    PeripheralCapability.get(),
-                    CEEBlockEntityTypes.VOLTMETER.get(),
-                    (be, context) -> be.computerBehaviour.getPeripheralCapability()
-            );
-
-            event.registerBlockEntity(
-                    PeripheralCapability.get(),
-                    CEEBlockEntityTypes.AMMETER.get(),
-                    (be, context) -> be.computerBehaviour.getPeripheralCapability()
-            );
-        }
-    }
 
     public void setValue(double v) {
         dialTarget = (float) Mth.clamp(voltmeter ? v / 1000 : v / 40, 0, 1);

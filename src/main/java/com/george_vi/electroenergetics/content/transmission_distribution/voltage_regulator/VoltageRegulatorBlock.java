@@ -43,7 +43,6 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraft.world.ticks.LevelTickAccess;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
@@ -110,9 +109,7 @@ public class VoltageRegulatorBlock extends SimpleElectricalDeviceBlock<VoltageRe
         boolean change = false;
         if (CEEBlocks.VOLTAGE_REGULATOR.has(below) == state.getValue(BOTTOM) ||
                 CEEBlocks.VOLTAGE_REGULATOR.has(above) == state.getValue(TOP)) {
-            LevelTickAccess<Block> blockTicks = level.getBlockTicks();
-            if (!blockTicks.hasScheduledTick(pos, this))
-                level.scheduleTick(pos, this, 1);
+                scheduledTickAccess.scheduleTick(pos, this, 1);
             change = true;
         }
 

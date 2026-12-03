@@ -93,7 +93,8 @@ public class EnergyMeterBlock extends SimpleElectricalDeviceBlock<EnergyMeterDev
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (stack.is(AllItems.WRENCH) || stack.getItem() instanceof WireSpoolItem || CEEItems.EMPTY_SPOOL.isIn(stack))
             return InteractionResult.TRY_WITH_EMPTY_HAND;
-        CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> withBlockEntityDo(level, pos, be -> this.displayScreen(be, player)));
+        if (level.isClientSide())
+            withBlockEntityDo(level, pos, be -> this.displayScreen(be, player));
         return InteractionResult.SUCCESS;
     }
 

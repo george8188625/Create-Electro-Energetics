@@ -109,7 +109,8 @@ public class TransformerBlockEntity extends SmartBlockEntity implements IHaveGog
         if (!level.isClientSide())
             return;
 
-        CatnipServices.PLATFORM.executeOnClientOnly(() -> this::tickAudio);
+        if (level != null && level.isClientSide())
+            tickAudio();
     }
 
     @Override

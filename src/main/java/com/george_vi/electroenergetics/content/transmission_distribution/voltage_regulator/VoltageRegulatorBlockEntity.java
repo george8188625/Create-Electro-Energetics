@@ -113,7 +113,8 @@ public class VoltageRegulatorBlockEntity extends SmartBlockEntity implements IHa
         if (!level.isClientSide())
             return;
 
-        CatnipServices.PLATFORM.executeOnClientOnly(() -> this::tickAudio);
+        if (level != null && level.isClientSide())
+            tickAudio();
     }
 
     @Override

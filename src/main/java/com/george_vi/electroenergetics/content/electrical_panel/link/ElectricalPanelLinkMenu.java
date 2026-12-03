@@ -1,12 +1,13 @@
 package com.george_vi.electroenergetics.content.electrical_panel.link;
 
+import net.minecraft.world.inventory.Slot;
+
 import com.george_vi.electroenergetics.CEEMenuTypes;
 import com.zurrtum.create.foundation.gui.menu.GhostItemMenu;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
 import com.zurrtum.create.infrastructure.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
 
 public class ElectricalPanelLinkMenu extends AbstractLinkMenu {
 
@@ -27,8 +28,8 @@ public class ElectricalPanelLinkMenu extends AbstractLinkMenu {
     protected void addSlots() {
         addPlayerSlots(-45, 131);
 
-        addSlot(new SlotItemHandler(ghostInventory, 0, 24, 34));
-        addSlot(new SlotItemHandler(ghostInventory, 1, 24, 52));
+        addSlot(new Slot(ghostInventory, 0, 24, 34));
+        addSlot(new Slot(ghostInventory, 1, 24, 52));
     }
 
     @Override

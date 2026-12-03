@@ -52,7 +52,8 @@ public class HVSwitchBlockEntity extends SmartBlockEntity {
         if (!level.isClientSide())
             return;
 
-        CatnipServices.PLATFORM.executeOnClientOnly(() -> this::tickAudio);
+        if (level != null && level.isClientSide())
+            tickAudio();
     }
 
     @Environment(EnvType.CLIENT)

@@ -46,7 +46,8 @@ public abstract class BaseEnergyMeterAttachment extends PanelAttachment {
     public InteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (stack.is(AllItems.WRENCH) || stack.getItem() instanceof WireSpoolItem || CEEItems.EMPTY_SPOOL.isIn(stack))
             return InteractionResult.TRY_WITH_EMPTY_HAND;
-        CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> this.displayScreen(player));
+        if (level.isClientSide())
+            this.displayScreen(player);
         return InteractionResult.SUCCESS;
     }
 

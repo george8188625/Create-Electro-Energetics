@@ -16,7 +16,8 @@ public class ElectricTrainSoundType {
     public final Supplier<Object2IntMap<Block>> validBlocks;
     public ElectricTrainSoundType(Supplier<Supplier<ElectricTrainSoundBehaviour>> soundBehaviour, Identifier id, Supplier<Object2IntMap<Block>> validBlocks) {
         this.validBlocks = validBlocks;
-        CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> this.soundBehaviour = soundBehaviour.get());
+        if (level.isClientSide())
+            this.soundBehaviour = soundBehaviour.get();
         this.id = id;
     }
 

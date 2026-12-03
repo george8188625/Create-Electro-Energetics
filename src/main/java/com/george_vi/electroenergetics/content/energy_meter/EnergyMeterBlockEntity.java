@@ -5,15 +5,11 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 
 import com.george_vi.electroenergetics.CEEBlockEntityTypes;
-import com.george_vi.electroenergetics.compat.computercraft.CCProxy;
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.george_vi.electroenergetics.foundation.scroll_value.ServerScalingScrollValueBehaviour;
-import com.zurrtum.create.compat.Mods;
-import com.zurrtum.create.compat.computercraft.AbstractComputerBehaviour;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
-import dan200.computercraft.api.peripheral.PeripheralCapability;
 import com.zurrtum.create.catnip.animation.LerpedFloat;
 import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
@@ -24,7 +20,6 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
 import java.util.List;
 import java.util.UUID;
@@ -42,7 +37,6 @@ public class EnergyMeterBlockEntity extends SmartBlockEntity {
     public boolean disconnected;
     public UUID owner;
 
-    public AbstractComputerBehaviour computerBehaviour;
     public ServerScalingScrollValueBehaviour scale;
 
     public void setTotalEnergy(double newTotalEnergy) {
@@ -95,7 +89,6 @@ public class EnergyMeterBlockEntity extends SmartBlockEntity {
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
-        behaviours.add(computerBehaviour = CCProxy.behaviour(this));
         behaviours.add(scale = new ServerScalingScrollValueBehaviour(this));
     }
 
@@ -118,13 +111,4 @@ public class EnergyMeterBlockEntity extends SmartBlockEntity {
         }
     }
 
-    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        if (Mods.COMPUTERCRAFT.isLoaded()) {
-            event.registerBlockEntity(
-                    PeripheralCapability.get(),
-                    CEEBlockEntityTypes.ENERGY_METER.get(),
-                    (be, context) -> be.computerBehaviour.getPeripheralCapability()
-            );
-        }
-    }
 }

@@ -44,7 +44,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraft.world.ticks.LevelTickAccess;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
@@ -119,9 +118,7 @@ public class ConcretePoleBlock extends SimpleElectricalDeviceBlock<ConcretePoleD
 
         if (CEEBlocks.CONCRETE_POLE.has(below) == state.getValue(BOTTOM) ||
                 CEEBlocks.CONCRETE_POLE.has(above) == state.getValue(TOP)) {
-            LevelTickAccess<Block> blockTicks = level.getBlockTicks();
-            if (!blockTicks.hasScheduledTick(pos, this))
-                level.scheduleTick(pos, this, 1);
+                scheduledTickAccess.scheduleTick(pos, this, 1);
         }
 
         updateWater(level, scheduledTickAccess, state, pos);

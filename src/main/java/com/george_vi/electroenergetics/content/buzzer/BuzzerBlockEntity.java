@@ -34,7 +34,8 @@ public class BuzzerBlockEntity extends SmartBlockEntity {
     @Override
     public void tick() {
         super.tick();
-        CatnipServices.PLATFORM.executeOnClientOnly(() -> this::tickAudio);
+        if (level != null && level.isClientSide())
+            tickAudio();
     }
 
     @Environment(EnvType.CLIENT)

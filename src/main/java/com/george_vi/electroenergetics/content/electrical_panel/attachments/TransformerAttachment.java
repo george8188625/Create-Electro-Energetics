@@ -176,7 +176,8 @@ public class TransformerAttachment extends PanelAttachment {
     public InteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (!stack.is(AllItems.WRENCH))
             return InteractionResult.TRY_WITH_EMPTY_HAND;
-        CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> this.displayScreen(player));
+        if (level.isClientSide())
+            this.displayScreen(player);
         return InteractionResult.SUCCESS;
     }
 

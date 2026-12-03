@@ -29,7 +29,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -70,8 +70,8 @@ public class LinemansStickItem extends Item {
     }
 
     @Override
-    public @NotNull UseAnim getUseAnimation(@NotNull ItemStack stack) {
-        return UseAnim.NONE;
+    public @NotNull ItemUseAnimation getItemUseAnimationation(@NotNull ItemStack stack) {
+        return ItemUseAnimation.NONE;
     }
 
     @Override
@@ -131,7 +131,8 @@ public class LinemansStickItem extends Item {
                 return;
 
             double resistance = wire.getSecond().getResistance();
-            CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> setMetering((float) (voltage / resistance)));
+            if (level.isClientSide())
+            setMetering((float) (voltage / resistance));
         }
     }
 
