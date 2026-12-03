@@ -48,3 +48,4 @@
 CarriageSoundsMixin: в Create Fly нет CarriageSounds — отключён, см. todo-integrations
 ComparatorBlockMixin удалён: в 26.2 ваниль уже передаёт Direction в getAnalogOutputSignal
 plant_oil: семена -> дробилка -> жмых (seed_meal); 2 жмыха + вода (подогрев) -> масло в миксере
+CC: Tweaked: опциональная интеграция (compat/computercraft), peripherals: energy meter, accumulator, voltmeter/ammeter

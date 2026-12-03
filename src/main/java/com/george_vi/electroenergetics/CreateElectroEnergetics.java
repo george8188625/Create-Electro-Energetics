@@ -49,6 +49,8 @@ public class CreateElectroEnergetics implements ModInitializer {
         CEESimulatedDeviceFeatureTypes.register();
         FuseHoldables.register();
         com.george_vi.electroenergetics.events.GameEvents.register();
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("computercraft"))
+            com.george_vi.electroenergetics.compat.computercraft.CEEComputerPeripherals.register();
         com.george_vi.electroenergetics.devices.device.DeviceFeatureType.freeze();
         // TODO(после релиза): CC: Tweaked (todo-integrations/computercraft), Strut Your Stuff, JEI, Sable/Simulated.
     }

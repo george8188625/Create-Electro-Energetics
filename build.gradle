@@ -32,6 +32,9 @@ dependencies {
 
     // Create Fly: Create + Catnip + Ponder + Flywheel в одном jar, пакет com.zurrtum.create
     implementation "maven.modrinth:dKvj0eNn:${create_fly_version}"
+    // CC: Tweaked - опциональная интеграция (подключается только если мод установлен)
+    compileOnly "maven.modrinth:cc-tweaked:P99UehrV"
+    localRuntime "maven.modrinth:cc-tweaked:P99UehrV"
 
     // Team Reborn Energy: общая шина энергии на сервере (её же использует Create Addition, jar-in-jar).
     // Заменяет Forge Energy из NeoForge-версии. include - чтобы мод работал и без Create Addition.
