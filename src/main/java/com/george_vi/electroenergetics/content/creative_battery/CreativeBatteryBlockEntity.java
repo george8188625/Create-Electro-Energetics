@@ -1,7 +1,7 @@
 package com.george_vi.electroenergetics.content.creative_battery;
 
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.george_vi.electroenergetics.foundation.scroll_value.VoltageScrollValueBehaviour;
+import com.george_vi.electroenergetics.foundation.scroll_value.ServerVoltageScrollValueBehaviour;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
@@ -23,12 +23,11 @@ public class CreativeBatteryBlockEntity extends SmartBlockEntity {
         super(type, pos, state);
     }
 
-    protected VoltageScrollValueBehaviour voltage;
+    protected ServerVoltageScrollValueBehaviour voltage;
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
-        voltage = new VoltageScrollValueBehaviour(CEELang.translateDirect("creative_battery.voltage"),
-                this, new ValueBox());
+        voltage = new ServerVoltageScrollValueBehaviour(this);
         voltage.withCallback(i -> this.updateVoltage());
 
         behaviours.add(voltage);
@@ -43,7 +42,7 @@ public class CreativeBatteryBlockEntity extends SmartBlockEntity {
             device.voltage = voltage.getVoltage();
     }
 
-    static class ValueBox extends ValueBoxTransform.Sided {
+    public static class ValueBox extends ValueBoxTransform.Sided {
 
         @Override
         protected Vec3 getSouthLocation() {
@@ -51,8 +50,8 @@ public class CreativeBatteryBlockEntity extends SmartBlockEntity {
         }
 
         @Override
-        public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-            return super.getLocalOffset(level, pos, state);
+        public Vec3 getLocalOffset(BlockState state) {
+            return super.getLocalOffset(state);
         }
 
         @Override

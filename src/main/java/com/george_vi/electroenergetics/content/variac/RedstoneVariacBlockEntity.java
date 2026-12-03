@@ -12,7 +12,8 @@ import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
 import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
 import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
+import com.george_vi.electroenergetics.foundation.scroll_value.IntServerScrollValueBehaviour;
+import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollValueBehaviour;
 import com.zurrtum.create.catnip.animation.LerpedFloat;
 import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
@@ -33,7 +34,7 @@ import java.util.List;
 
 public class RedstoneVariacBlockEntity extends SmartBlockEntity {
 
-    protected ScrollValueBehaviour ratio;
+    protected ServerScrollValueBehaviour ratio;
     protected float progress;
     protected LerpedFloat smoothProgress = LerpedFloat.linear();
     protected float targetProgress;
@@ -44,18 +45,7 @@ public class RedstoneVariacBlockEntity extends SmartBlockEntity {
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
-        ratio = new ScrollValueBehaviour(CEELang.translate("variac.ratio").component(),
-                this, new ValueBox()) {
-            @Override
-            public ValueSettingsBoard createBoard(Player player, BlockHitResult hitResult) {
-                return new ValueSettingsBoard(label, max, ratios.length / 11, ImmutableList.of(CEELang.translate("transformer.ratio_symbol").component()),
-                        new ValueSettingsFormatter(valueSettings -> Component.literal(indexToRatio(valueSettings.value()) + CEELang.string("variac.ratio_scaling_symbol"))));
-            }
-        };
-
-        ratio.between(0, ratios.length);
-        ratio.value = ratios.length / 2 - 1;
-        ratio.withFormatter(i -> indexToRatio(i) + CEELang.string("variac.ratio_scaling_symbol"));
+        ratio = new IntServerScrollValueBehaviour(this, 0, ratios.length, ratios.length / 2 - 1);
         ratio.withCallback(i -> this.updateRatio());
         behaviours.add(ratio);
     }
@@ -89,7 +79,7 @@ public class RedstoneVariacBlockEntity extends SmartBlockEntity {
         VariacDevice device = DevicesSavedData.load(sl).getDevice(worldPosition, VariacDevice.class);
 
         if (device != null)
-            device.ratio = indexToRatio(ratio.value);
+            device.ratio = indexToRatio(ratio.getValue());
     }
 
     @Override
@@ -108,7 +98,7 @@ public class RedstoneVariacBlockEntity extends SmartBlockEntity {
         tag.putFloat("Target", targetProgress);
     }
 
-    static class ValueBox extends ValueBoxTransform.Sided {
+    public static class ValueBox extends ValueBoxTransform.Sided {
 
         @Override
         protected Vec3 getSouthLocation() {
@@ -116,8 +106,8 @@ public class RedstoneVariacBlockEntity extends SmartBlockEntity {
         }
 
         @Override
-        public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-            return super.getLocalOffset(level, pos, state);
+        public Vec3 getLocalOffset(BlockState state) {
+            return super.getLocalOffset(state);
         }
 
         @Override
@@ -126,7 +116,7 @@ public class RedstoneVariacBlockEntity extends SmartBlockEntity {
         }
     }
 
-    static double[] ratios = new double[]{
+    public static double[] ratios = new double[]{
             0.1d,
             0.2d,
             0.3d,

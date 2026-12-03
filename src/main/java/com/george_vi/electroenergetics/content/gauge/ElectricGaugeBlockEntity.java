@@ -8,7 +8,7 @@ import com.george_vi.electroenergetics.CEEBlockEntityTypes;
 import com.george_vi.electroenergetics.CreateElectroEnergetics;
 import com.george_vi.electroenergetics.compat.computercraft.CCProxy;
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.george_vi.electroenergetics.foundation.scroll_value.ScalingScrollValueBehaviour;
+import com.george_vi.electroenergetics.foundation.scroll_value.ServerScalingScrollValueBehaviour;
 import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.compat.Mods;
 import com.zurrtum.create.compat.computercraft.AbstractComputerBehaviour;
@@ -43,7 +43,7 @@ public class ElectricGaugeBlockEntity extends SmartBlockEntity implements IHaveG
     public final boolean voltmeter;
     public double voltage;
     public AbstractComputerBehaviour computerBehaviour;
-    public ScalingScrollValueBehaviour scaling;
+    public ServerScalingScrollValueBehaviour scaling;
     public int redstoneSignal;
 
     ElectricGaugeBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, boolean voltmeter) {
@@ -121,7 +121,7 @@ public class ElectricGaugeBlockEntity extends SmartBlockEntity implements IHaveG
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
-        scaling = new ScalingScrollValueBehaviour(CEELang.translateDirect("gauge.scaling"), this, new ValueBox());
+        scaling = new ServerScalingScrollValueBehaviour(this);
         scaling.withCallback(i -> updateScale());
         behaviours.add(computerBehaviour = CCProxy.behaviour(this));
         behaviours.add(scaling);
@@ -158,7 +158,7 @@ public class ElectricGaugeBlockEntity extends SmartBlockEntity implements IHaveG
         sendData();
     }
 
-    static class ValueBox extends ValueBoxTransform.Sided {
+    public static class ValueBox extends ValueBoxTransform.Sided {
 
         @Override
         protected Vec3 getSouthLocation() {
@@ -166,8 +166,8 @@ public class ElectricGaugeBlockEntity extends SmartBlockEntity implements IHaveG
         }
 
         @Override
-        public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-            return super.getLocalOffset(level, pos, state);
+        public Vec3 getLocalOffset(BlockState state) {
+            return super.getLocalOffset(state);
         }
 
         @Override

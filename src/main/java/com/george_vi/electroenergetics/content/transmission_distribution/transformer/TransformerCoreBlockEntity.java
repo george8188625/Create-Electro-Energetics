@@ -18,7 +18,8 @@ import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
 import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
 import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
+import com.george_vi.electroenergetics.foundation.scroll_value.IntServerScrollValueBehaviour;
+import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollValueBehaviour;
 import com.zurrtum.create.catnip.data.Iterate;
 import com.zurrtum.create.client.catnip.lang.Lang;
 import com.zurrtum.create.client.catnip.lang.LangNumberFormat;
@@ -54,7 +55,7 @@ public class TransformerCoreBlockEntity extends SmartBlockEntity implements IHav
         setLazyTickRate(20);
     }
 
-    protected ScrollValueBehaviour turns;
+    protected ServerScrollValueBehaviour turns;
     protected double power;
     protected double lastSentPower = -1;
     protected double heatDissipationFactor = 0;
@@ -66,15 +67,7 @@ public class TransformerCoreBlockEntity extends SmartBlockEntity implements IHav
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
-        turns = new ScrollValueBehaviour(CEELang.translate("transformer.turns").component(), this, new ValueBox()) {
-            @Override
-            public ValueSettingsBoard createBoard(Player player, BlockHitResult hitResult) {
-                return new ValueSettingsBoard(label, max, 10, ImmutableList.of(CEELang.translate("transformer.turns_symbol").component()),
-                        new ValueSettingsFormatter(ValueSettings::format));
-            }
-        };
-        turns.between(1, 100);
-        turns.value = 10;
+        turns = new IntServerScrollValueBehaviour(this, 1, 100, 10);
         turns.withCallback(i -> this.updateTurns());
         behaviours.add(turns);
     }
@@ -229,7 +222,7 @@ public class TransformerCoreBlockEntity extends SmartBlockEntity implements IHav
             if (level.getBlockEntity(otherPos) instanceof TransformerCoreBlockEntity be) {
                 TransformerCoreDevice device = DevicesSavedData.load(sl).getDevice(worldPosition, TransformerCoreDevice.class);
                 if (device != null)
-                    device.ratio = (double) turns.value / be.turns.value;
+                    device.ratio = (double) turns.getValue() / be.turns.getValue();
             }
         } else {
             if (level.getBlockEntity(otherPos) instanceof TransformerCoreBlockEntity be) {
@@ -262,7 +255,7 @@ public class TransformerCoreBlockEntity extends SmartBlockEntity implements IHav
         }
     }
 
-    static class ValueBox extends ValueBoxTransform.Sided {
+    public static class ValueBox extends ValueBoxTransform.Sided {
 
         @Override
         protected Vec3 getSouthLocation() {
@@ -270,8 +263,8 @@ public class TransformerCoreBlockEntity extends SmartBlockEntity implements IHav
         }
 
         @Override
-        public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-            return super.getLocalOffset(level, pos, state);
+        public Vec3 getLocalOffset(BlockState state) {
+            return super.getLocalOffset(state);
         }
 
         @Override

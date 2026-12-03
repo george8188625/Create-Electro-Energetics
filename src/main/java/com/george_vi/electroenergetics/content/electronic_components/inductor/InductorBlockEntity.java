@@ -2,7 +2,7 @@ package com.george_vi.electroenergetics.content.electronic_components.inductor;
 
 import com.george_vi.electroenergetics.content.creative_battery.CreativeBatteryBlock;
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.george_vi.electroenergetics.foundation.scroll_value.InductanceScrollValueBehaviour;
+import com.george_vi.electroenergetics.foundation.scroll_value.ServerInductanceScrollValueBehaviour;
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
@@ -24,11 +24,11 @@ public class InductorBlockEntity extends SmartBlockEntity {
         super(type, pos, state);
     }
 
-    protected InductanceScrollValueBehaviour inductance;
+    protected ServerInductanceScrollValueBehaviour inductance;
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
-        inductance = new InductanceScrollValueBehaviour(CEELang.translate("inductor.inductance").component(), this, new ValueBox());
+        inductance = new ServerInductanceScrollValueBehaviour(this);
         inductance.withCallback(i -> this.updateInductance());
         behaviours.add(inductance);
     }
@@ -44,7 +44,7 @@ public class InductorBlockEntity extends SmartBlockEntity {
 
     }
 
-    static class ValueBox extends ValueBoxTransform.Sided {
+    public static class ValueBox extends ValueBoxTransform.Sided {
 
         @Override
         protected Vec3 getSouthLocation() {
@@ -52,8 +52,8 @@ public class InductorBlockEntity extends SmartBlockEntity {
         }
 
         @Override
-        public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-            return super.getLocalOffset(level, pos, state);
+        public Vec3 getLocalOffset(BlockState state) {
+            return super.getLocalOffset(state);
         }
 
         @Override

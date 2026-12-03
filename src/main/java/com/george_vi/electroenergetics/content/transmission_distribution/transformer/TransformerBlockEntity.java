@@ -15,7 +15,8 @@ import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
 import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
 import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
+import com.george_vi.electroenergetics.foundation.scroll_value.IntServerScrollValueBehaviour;
+import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollValueBehaviour;
 import com.zurrtum.create.catnip.data.Couple;
 import com.zurrtum.create.client.catnip.lang.Lang;
 import com.zurrtum.create.client.catnip.lang.LangNumberFormat;
@@ -48,7 +49,7 @@ public class TransformerBlockEntity extends SmartBlockEntity implements IHaveGog
         setLazyTickRate(20);
     }
 
-    protected ScrollValueBehaviour ratio;
+    protected ServerScrollValueBehaviour ratio;
     protected double power;
     protected double lastSentPower = -1;
     protected double primaryVoltage;
@@ -137,22 +138,12 @@ public class TransformerBlockEntity extends SmartBlockEntity implements IHaveGog
     @Override
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
 
-        ratio = new ScrollValueBehaviour(CEELang.translate("transformer.ratio").component(),
-                this, new ValueBox()) {
-            @Override
-            public ValueSettingsBoard createBoard(Player player, BlockHitResult hitResult) {
-                return new ValueSettingsBoard(label, max, ratios.length / 11, ImmutableList.of(CEELang.translate("transformer.ratio_symbol").component()),
-                        new ValueSettingsFormatter(valueSettings -> Component.literal(indexToRatioString(valueSettings.value()))));
-            }
-        };
-        ratio.between(0, ratios.length * 2);
-        ratio.value = ratios.length;
-        ratio.withFormatter(TransformerBlockEntity::indexToRatioString);
+        ratio = new IntServerScrollValueBehaviour(this, 0, ratios.length * 2, ratios.length);
         ratio.withCallback(i -> this.updateRatio());
         behaviours.add(ratio);
     }
 
-    static String indexToRatioString(int i) {
+    public static String indexToRatioString(int i) {
         if (i == ratios.length)
             return "1 / 1";
         if (i > ratios.length) {
@@ -164,7 +155,7 @@ public class TransformerBlockEntity extends SmartBlockEntity implements IHaveGog
         }
     }
 
-    static double indexToRatio(int i) {
+    public static double indexToRatio(int i) {
         if (i == ratios.length)
             return 1;
         if (i > ratios.length) {
@@ -182,7 +173,7 @@ public class TransformerBlockEntity extends SmartBlockEntity implements IHaveGog
         TransformerDevice device = DevicesSavedData.load(sl).getDevice(worldPosition, TransformerDevice.class);
 
         if (device != null)
-            device.ratio = indexToRatio(ratio.value);
+            device.ratio = indexToRatio(ratio.getValue());
     }
 
     @Override
@@ -205,7 +196,7 @@ public class TransformerBlockEntity extends SmartBlockEntity implements IHaveGog
         }
     }
 
-    static class ValueBox extends ValueBoxTransform.Sided {
+    public static class ValueBox extends ValueBoxTransform.Sided {
 
         @Override
         protected Vec3 getSouthLocation() {
@@ -213,8 +204,8 @@ public class TransformerBlockEntity extends SmartBlockEntity implements IHaveGog
         }
 
         @Override
-        public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-            return super.getLocalOffset(level, pos, state);
+        public Vec3 getLocalOffset(BlockState state) {
+            return super.getLocalOffset(state);
         }
 
         @Override
@@ -224,7 +215,7 @@ public class TransformerBlockEntity extends SmartBlockEntity implements IHaveGog
     }
 
     @SuppressWarnings("unchecked")
-    static Couple<Integer>[] ratios = new Couple[]{
+    public static Couple<Integer>[] ratios = new Couple[]{
             Couple.create(9, 10),
             Couple.create(8, 9),
             Couple.create(7, 8),

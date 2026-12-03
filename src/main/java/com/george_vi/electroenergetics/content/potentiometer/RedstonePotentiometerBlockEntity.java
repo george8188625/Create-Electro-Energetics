@@ -7,7 +7,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import com.george_vi.electroenergetics.content.variac.VariacDevice;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.george_vi.electroenergetics.foundation.scroll_value.ResistanceScrollValueBehaviour;
+import com.george_vi.electroenergetics.foundation.scroll_value.ServerResistanceScrollValueBehaviour;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
@@ -28,7 +28,7 @@ import java.util.List;
 
 public class RedstonePotentiometerBlockEntity extends SmartBlockEntity {
 
-    protected ResistanceScrollValueBehaviour resistance;
+    protected ServerResistanceScrollValueBehaviour resistance;
     protected float progress;
     protected LerpedFloat smoothProgress = LerpedFloat.linear();
     protected float targetProgress;
@@ -39,7 +39,7 @@ public class RedstonePotentiometerBlockEntity extends SmartBlockEntity {
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
-        resistance = new ResistanceScrollValueBehaviour(CEELang.translate("resistor.resistance").component(), this, new ValueBox());
+        resistance = new ServerResistanceScrollValueBehaviour(this);
         resistance.withCallback(i -> this.updateResistance());
         behaviours.add(resistance);
     }
@@ -88,7 +88,7 @@ public class RedstonePotentiometerBlockEntity extends SmartBlockEntity {
         tag.putFloat("Target", targetProgress);
     }
 
-    static class ValueBox extends ValueBoxTransform.Sided {
+    public static class ValueBox extends ValueBoxTransform.Sided {
 
         @Override
         protected Vec3 getSouthLocation() {
@@ -96,8 +96,8 @@ public class RedstonePotentiometerBlockEntity extends SmartBlockEntity {
         }
 
         @Override
-        public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-            return super.getLocalOffset(level, pos, state);
+        public Vec3 getLocalOffset(BlockState state) {
+            return super.getLocalOffset(state);
         }
 
         @Override

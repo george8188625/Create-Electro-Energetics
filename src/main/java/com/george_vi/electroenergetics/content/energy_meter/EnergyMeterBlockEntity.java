@@ -7,7 +7,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import com.george_vi.electroenergetics.CEEBlockEntityTypes;
 import com.george_vi.electroenergetics.compat.computercraft.CCProxy;
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.george_vi.electroenergetics.foundation.scroll_value.ScalingScrollValueBehaviour;
+import com.george_vi.electroenergetics.foundation.scroll_value.ServerScalingScrollValueBehaviour;
 import com.zurrtum.create.compat.Mods;
 import com.zurrtum.create.compat.computercraft.AbstractComputerBehaviour;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
@@ -43,7 +43,7 @@ public class EnergyMeterBlockEntity extends SmartBlockEntity {
     public UUID owner;
 
     public AbstractComputerBehaviour computerBehaviour;
-    public ScalingScrollValueBehaviour scale;
+    public ServerScalingScrollValueBehaviour scale;
 
     public void setTotalEnergy(double newTotalEnergy) {
         double d = (Math.abs(newTotalEnergy - totalEnergy));
@@ -96,11 +96,10 @@ public class EnergyMeterBlockEntity extends SmartBlockEntity {
     @Override
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         behaviours.add(computerBehaviour = CCProxy.behaviour(this));
-        behaviours.add(scale = new ScalingScrollValueBehaviour(CEELang.translateDirect("gauge.scaling"),
-                this, new ValueBox()));
+        behaviours.add(scale = new ServerScalingScrollValueBehaviour(this));
     }
 
-    static class ValueBox extends ValueBoxTransform.Sided {
+    public static class ValueBox extends ValueBoxTransform.Sided {
 
         @Override
         protected Vec3 getSouthLocation() {
@@ -108,8 +107,8 @@ public class EnergyMeterBlockEntity extends SmartBlockEntity {
         }
 
         @Override
-        public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-            return super.getLocalOffset(level, pos, state);
+        public Vec3 getLocalOffset(BlockState state) {
+            return super.getLocalOffset(state);
         }
 
         @Override

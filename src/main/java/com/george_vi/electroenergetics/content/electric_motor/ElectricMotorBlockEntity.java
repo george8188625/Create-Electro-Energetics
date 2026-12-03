@@ -9,7 +9,7 @@ import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.content.ElectricHumSoundInstance;
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.george_vi.electroenergetics.foundation.RMSHolder;
-import com.george_vi.electroenergetics.foundation.scroll_value.KineticUnlockableScrollValueBehaviour;
+import com.george_vi.electroenergetics.foundation.scroll_value.ServerKineticUnlockableScrollValueBehaviour;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.content.kinetics.base.GeneratingKineticBlockEntity;
 import com.zurrtum.create.content.kinetics.deployer.DeployerBlock;
@@ -44,7 +44,7 @@ public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity {
     float prevMotorCapacity;
     float prevMotorSpeed;
 
-    protected KineticUnlockableScrollValueBehaviour generatedSpeed;
+    protected ServerKineticUnlockableScrollValueBehaviour generatedSpeed;
 
     RMSHolder averageVoltage;
 
@@ -107,10 +107,9 @@ public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity {
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         int max = 256;
-        generatedSpeed = new KineticUnlockableScrollValueBehaviour(CreateLang.translateDirect("kinetics.creative_motor.rotation_speed"),
-                this, new ValueBox());
+        generatedSpeed = new ServerKineticUnlockableScrollValueBehaviour(this);
         generatedSpeed.between(-max, max);
-        generatedSpeed.value = 32;
+        generatedSpeed.setValue(32);
         behaviours.add(generatedSpeed);
     }
 
@@ -239,7 +238,7 @@ public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity {
         return 0;
     }
 
-    static class ValueBox extends ValueBoxTransform.Sided {
+    public static class ValueBox extends ValueBoxTransform.Sided {
 
         @Override
         protected Vec3 getSouthLocation() {
@@ -247,7 +246,7 @@ public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity {
         }
 
         @Override
-        public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
+        public Vec3 getLocalOffset(BlockState state) {
             Direction facing = state.getValue(DeployerBlock.FACING);
             Vec3 vec = VecHelper.voxelSpace(8f, 8f, 15f);
 

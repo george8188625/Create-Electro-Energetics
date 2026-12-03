@@ -101,7 +101,7 @@ public class RedstoneVariacBlock extends SimpleElectricalDeviceBlock<VariacDevic
     public CompoundTag getDefaultDeviceData(Level level, BlockPos pos, BlockState state) {
         CompoundTag tag = new CompoundTag();
         if (level.getBlockEntity(pos) instanceof RedstoneVariacBlockEntity be) {
-            tag.putDouble("Ratio", RedstoneVariacBlockEntity.indexToRatio(be.ratio.value));
+            tag.putDouble("Ratio", RedstoneVariacBlockEntity.indexToRatio(be.ratio.getValue()));
             tag.putDouble("Progress", be.progress);
         }
         return tag;

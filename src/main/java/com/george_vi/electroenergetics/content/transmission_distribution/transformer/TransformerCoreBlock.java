@@ -71,7 +71,7 @@ public class TransformerCoreBlock extends SimpleElectricalDeviceBlock<Transforme
             BlockPos otherPos = pos.relative(facing);
             if (facing.getAxisDirection() == Direction.AxisDirection.POSITIVE) {
                 if (level.getBlockEntity(otherPos) instanceof TransformerCoreBlockEntity be2) {
-                    tag.putDouble("Ratio", (double) be.turns.value / be2.turns.value);
+                    tag.putDouble("Ratio", (double) be.turns.getValue() / be2.turns.getValue());
                 }
             }
         }

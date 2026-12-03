@@ -1,30 +1,24 @@
 package com.george_vi.electroenergetics.foundation.scroll_value;
 
-import com.george_vi.electroenergetics.foundation.CEELang;
 import com.google.common.collect.ImmutableList;
-import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
 import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
 import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
 
-public class CapacitanceScrollValueBehaviour extends ScrollValueBehaviour {
-    public CapacitanceScrollValueBehaviour(Component label, SmartBlockEntity be, ValueBoxTransform slot) {
-        super(label, be, slot);
+import com.george_vi.electroenergetics.foundation.CEELang;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.foundation.blockEntity.behaviour.ValueSettings;
+import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollValueBehaviour;
+import net.minecraft.world.entity.player.Player;
+
+/** Серверная часть (CapacitanceScrollValueBehaviour): значение, диапазон и перевод в ValueSettings. Клиентская часть: client.scroll_value. */
+public class ServerCapacitanceScrollValueBehaviour extends ServerScrollValueBehaviour {
+    public ServerCapacitanceScrollValueBehaviour(SmartBlockEntity be) {
+        super(be);
         this.between(0, 1_000_000_000);
         this.value = 300_000;
-    }
-
-    @Override
-    public ValueSettingsBoard createBoard(Player player, BlockHitResult hitResult) {
-        return new ValueSettingsBoard(label, 190, 10, ImmutableList.of(
-                CEELang.translate("capacitor.nano_capacitance_symbol").component(),
-                CEELang.translate("capacitor.micro_capacitance_symbol").component(),
-                CEELang.translate("capacitor.milli_capacitance_symbol").component()),
-                new ValueSettingsFormatter(valueSettings -> CEELang.formatCapacitance(indexToCapacitance(valueSettings.value(), valueSettings.row())).component()));
     }
 
     @Override
@@ -52,16 +46,11 @@ public class CapacitanceScrollValueBehaviour extends ScrollValueBehaviour {
 
     }
 
-    @Override
-    public String formatValue() {
-        return CEELang.formatCapacitance(value / 1e+9d).string();
-    }
-
     public double getCapacitance() {
         return value / 1e+9d;
     }
 
-    private static double indexToCapacitance(int i, int row) {
+    public static double indexToCapacitance(int i, int row) {
         if (row == 0) {
 
             if (i < 100)

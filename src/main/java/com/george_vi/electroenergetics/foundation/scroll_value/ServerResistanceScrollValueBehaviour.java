@@ -1,30 +1,24 @@
 package com.george_vi.electroenergetics.foundation.scroll_value;
 
-import com.george_vi.electroenergetics.foundation.CEELang;
 import com.google.common.collect.ImmutableList;
-import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
 import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
 import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
 
-public class ResistanceScrollValueBehaviour extends ScrollValueBehaviour {
-    public ResistanceScrollValueBehaviour(Component label, SmartBlockEntity be, ValueBoxTransform slot) {
-        super(label, be, slot);
+import com.george_vi.electroenergetics.foundation.CEELang;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.foundation.blockEntity.behaviour.ValueSettings;
+import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollValueBehaviour;
+import net.minecraft.world.entity.player.Player;
+
+/** Серверная часть (ResistanceScrollValueBehaviour): значение, диапазон и перевод в ValueSettings. Клиентская часть: client.scroll_value. */
+public class ServerResistanceScrollValueBehaviour extends ServerScrollValueBehaviour {
+    public ServerResistanceScrollValueBehaviour(SmartBlockEntity be) {
+        super(be);
         this.between(0, 1_000_000_000);
         this.value = 1_000_000;
-    }
-
-    @Override
-    public ValueSettingsBoard createBoard(Player player, BlockHitResult hitResult) {
-        return new ValueSettingsBoard(label, 190, 10, ImmutableList.of(CEELang.translate("resistor.milli_resistance_symbol").component(),
-                CEELang.translate("resistor.resistance_symbol").component(),
-                CEELang.translate("resistor.kilo_resistance_symbol").component()),
-                new ValueSettingsFormatter(valueSettings ->
-                        CEELang.formatResistance(indexToResistance(valueSettings.value(), valueSettings.row())).component()));
     }
 
     @Override
@@ -52,16 +46,11 @@ public class ResistanceScrollValueBehaviour extends ScrollValueBehaviour {
         return new ValueSettings(0, (value - 100) / 50);
     }
 
-    @Override
-    public String formatValue() {
-        return CEELang.formatResistance(value / 1000d).string();
-    }
-
     public double getResistance() {
         return Math.max(0.01, value / 1000d);
     }
 
-    private static double indexToResistance(int i, int row) {
+    public static double indexToResistance(int i, int row) {
         if (row == 0) {
             return (i / 20d) + 0.1;
         } else if (row == 1) {

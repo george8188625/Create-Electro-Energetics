@@ -1,7 +1,7 @@
 package com.george_vi.electroenergetics.content.transmission_distribution.hv_capacitor;
 
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.george_vi.electroenergetics.foundation.scroll_value.CapacitanceScrollValueBehaviour;
+import com.george_vi.electroenergetics.foundation.scroll_value.ServerCapacitanceScrollValueBehaviour;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
@@ -23,11 +23,11 @@ public class HVCapacitorBlockEntity extends SmartBlockEntity {
         super(type, pos, state);
     }
 
-    protected CapacitanceScrollValueBehaviour capacitance;
+    protected ServerCapacitanceScrollValueBehaviour capacitance;
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
-        capacitance = new CapacitanceScrollValueBehaviour(CEELang.translate("capacitor.capacitance").component(), this, new ValueBox());
+        capacitance = new ServerCapacitanceScrollValueBehaviour(this);
         capacitance.withCallback(i -> this.updateCapacitance());
         behaviours.add(capacitance);
     }
@@ -41,7 +41,7 @@ public class HVCapacitorBlockEntity extends SmartBlockEntity {
             device.capacitance = capacitance.getCapacitance();
     }
 
-    static class ValueBox extends ValueBoxTransform.Sided {
+    public static class ValueBox extends ValueBoxTransform.Sided {
 
         @Override
         protected Vec3 getSouthLocation() {
@@ -49,8 +49,8 @@ public class HVCapacitorBlockEntity extends SmartBlockEntity {
         }
 
         @Override
-        public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-            Vec3 location = super.getLocalOffset(level, pos, state);
+        public Vec3 getLocalOffset(BlockState state) {
+            Vec3 location = super.getLocalOffset(state);
             Direction facing = state.getValue(HVCapacitorBlock.FACING);
             if (state.getValue(HVCapacitorBlock.ROLL)) {
                 if (facing == Direction.DOWN)

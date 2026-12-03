@@ -5,7 +5,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.george_vi.electroenergetics.foundation.scroll_value.ScalingScrollValueBehaviour;
+import com.george_vi.electroenergetics.foundation.scroll_value.ServerScalingScrollValueBehaviour;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
@@ -30,11 +30,11 @@ public class CurrentTransformerBlockEntity extends SmartBlockEntity implements I
         setLazyTickRate(20);
     }
 
-    public ScalingScrollValueBehaviour scaling;
+    public ServerScalingScrollValueBehaviour scaling;
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
-        scaling = new ScalingScrollValueBehaviour(CEELang.translateDirect("gauge.scaling"), this, new ValueBox());
+        scaling = new ServerScalingScrollValueBehaviour(this);
         scaling.withCallback(i -> updateScale());
         behaviours.add(scaling);
     }
@@ -64,7 +64,7 @@ public class CurrentTransformerBlockEntity extends SmartBlockEntity implements I
                 be.scaling.setValue(scaling.getValue());
     }
 
-    static class ValueBox extends ValueBoxTransform.Sided {
+    public static class ValueBox extends ValueBoxTransform.Sided {
 
         @Override
         protected Vec3 getSouthLocation() {
@@ -72,8 +72,8 @@ public class CurrentTransformerBlockEntity extends SmartBlockEntity implements I
         }
 
         @Override
-        public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-            return super.getLocalOffset(level, pos, state);
+        public Vec3 getLocalOffset(BlockState state) {
+            return super.getLocalOffset(state);
         }
 
         @Override

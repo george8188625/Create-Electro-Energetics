@@ -58,7 +58,7 @@ public class TransformerBlock extends SimpleElectricalDeviceBlock<TransformerDev
     public CompoundTag getDefaultDeviceData(Level level, BlockPos pos, BlockState state) {
         CompoundTag tag = new CompoundTag();
         if (level.getBlockEntity(pos) instanceof TransformerBlockEntity be)
-            tag.putDouble("Ratio", TransformerBlockEntity.indexToRatio(be.ratio.value));
+            tag.putDouble("Ratio", TransformerBlockEntity.indexToRatio(be.ratio.getValue()));
         return tag;
     }
 

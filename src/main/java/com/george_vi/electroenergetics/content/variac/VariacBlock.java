@@ -88,7 +88,7 @@ public class VariacBlock extends HorizontalKineticBlock implements IBE<VariacBlo
     public CompoundTag getDefaultDeviceData(Level level, BlockPos pos, BlockState state) {
         CompoundTag tag = new CompoundTag();
         if (level.getBlockEntity(pos) instanceof VariacBlockEntity be) {
-            tag.putDouble("Ratio", VariacBlockEntity.indexToRatio(be.ratio.value));
+            tag.putDouble("Ratio", VariacBlockEntity.indexToRatio(be.ratio.getValue()));
             tag.putDouble("Progress", be.progress);
         }
         return tag;

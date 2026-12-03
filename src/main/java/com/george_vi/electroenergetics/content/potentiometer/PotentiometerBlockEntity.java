@@ -6,7 +6,7 @@ import net.minecraft.world.level.storage.ValueInput;
 
 import com.george_vi.electroenergetics.content.fuse.FuseHolderDevice;
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.george_vi.electroenergetics.foundation.scroll_value.ResistanceScrollValueBehaviour;
+import com.george_vi.electroenergetics.foundation.scroll_value.ServerResistanceScrollValueBehaviour;
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
@@ -29,7 +29,7 @@ import java.util.List;
 
 public class PotentiometerBlockEntity extends KineticBlockEntity {
 
-    protected ResistanceScrollValueBehaviour resistance;
+    protected ServerResistanceScrollValueBehaviour resistance;
     protected float progress;
     protected LerpedFloat smoothProgress = LerpedFloat.linear();
 
@@ -39,7 +39,7 @@ public class PotentiometerBlockEntity extends KineticBlockEntity {
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
-        resistance = new ResistanceScrollValueBehaviour(CEELang.translate("resistor.resistance").component(), this, new ValueBox());
+        resistance = new ServerResistanceScrollValueBehaviour(this);
         resistance.withCallback(i -> this.updateResistance());
         behaviours.add(resistance);
     }
@@ -91,7 +91,7 @@ public class PotentiometerBlockEntity extends KineticBlockEntity {
         return 0;
     }
 
-    static class ValueBox extends ValueBoxTransform.Sided {
+    public static class ValueBox extends ValueBoxTransform.Sided {
 
         @Override
         protected Vec3 getSouthLocation() {
@@ -99,8 +99,8 @@ public class PotentiometerBlockEntity extends KineticBlockEntity {
         }
 
         @Override
-        public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-            return super.getLocalOffset(level, pos, state);
+        public Vec3 getLocalOffset(BlockState state) {
+            return super.getLocalOffset(state);
         }
 
         @Override

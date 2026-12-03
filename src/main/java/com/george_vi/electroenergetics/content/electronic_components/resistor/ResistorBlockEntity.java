@@ -2,7 +2,7 @@ package com.george_vi.electroenergetics.content.electronic_components.resistor;
 
 import com.george_vi.electroenergetics.content.creative_battery.CreativeBatteryBlock;
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.george_vi.electroenergetics.foundation.scroll_value.ResistanceScrollValueBehaviour;
+import com.george_vi.electroenergetics.foundation.scroll_value.ServerResistanceScrollValueBehaviour;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.simulation.electrical_properties.ElectricalProperties;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
@@ -25,11 +25,11 @@ public class ResistorBlockEntity extends SmartBlockEntity {
         super(type, pos, state);
     }
 
-    protected ResistanceScrollValueBehaviour resistance;
+    protected ServerResistanceScrollValueBehaviour resistance;
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
-        resistance = new ResistanceScrollValueBehaviour(CEELang.translate("resistor.resistance").component(), this, new ValueBox());
+        resistance = new ServerResistanceScrollValueBehaviour(this);
         resistance.withCallback(i -> this.updateResistance());
         behaviours.add(resistance);
     }
@@ -48,7 +48,7 @@ public class ResistorBlockEntity extends SmartBlockEntity {
 
     }
 
-    static class ValueBox extends ValueBoxTransform.Sided {
+    public static class ValueBox extends ValueBoxTransform.Sided {
 
         @Override
         protected Vec3 getSouthLocation() {
@@ -56,8 +56,8 @@ public class ResistorBlockEntity extends SmartBlockEntity {
         }
 
         @Override
-        public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-            return super.getLocalOffset(level, pos, state);
+        public Vec3 getLocalOffset(BlockState state) {
+            return super.getLocalOffset(state);
         }
 
         @Override

@@ -49,7 +49,7 @@ public class ConverterBlock extends DirectionalRolledDeviceBlock<ConverterDevice
         CompoundTag tag = new CompoundTag();
         tag.putBoolean("Source", state.getValue(SOURCE));
         if (level.getBlockEntity(pos) instanceof ConverterBlockEntity be)
-            tag.putDouble("Voltage", be.voltage.value * 10);
+            tag.putDouble("Voltage", be.voltage.getValue() * 10);
         return tag;
     }
 

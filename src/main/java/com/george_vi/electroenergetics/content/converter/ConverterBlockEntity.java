@@ -16,7 +16,8 @@ import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
 import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
 import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
+import com.george_vi.electroenergetics.foundation.scroll_value.IntServerScrollValueBehaviour;
+import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollValueBehaviour;
 import com.zurrtum.create.client.catnip.lang.Lang;
 import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.ChatFormatting;
@@ -45,7 +46,7 @@ public class ConverterBlockEntity extends SmartBlockEntity implements IHaveGoggl
         super(type, pos, state);
     }
 
-    protected ScrollValueBehaviour voltage;
+    protected ServerScrollValueBehaviour voltage;
     double power;
     double storedEnergy;
 
@@ -53,20 +54,7 @@ public class ConverterBlockEntity extends SmartBlockEntity implements IHaveGoggl
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
-        voltage = new ScrollValueBehaviour(Component.translatable("electroenergetics.converter.voltage"),
-                this, new ValueBox()) {
-            @Override
-            public ValueSettingsBoard createBoard(Player player, BlockHitResult hitResult) {
-                return new ValueSettingsBoard(
-                        label, max, 10,
-                        ImmutableList.of(Component.translatable("electroenergetics.converter.voltage_symbol")),
-                        new ValueSettingsFormatter(valueSettings ->
-                                CEELang.formatVoltage(valueSettings.value() * 10).component()));
-            }
-        };
-        voltage.between(0, 432);
-        voltage.value = 10;
-        voltage.withFormatter(v -> CEELang.formatVoltage(v * 10).string());
+        voltage = new IntServerScrollValueBehaviour(this, 0, 432, 10);
         voltage.withCallback(i -> this.updateVoltage());
         behaviours.add(voltage);
     }
@@ -80,7 +68,7 @@ public class ConverterBlockEntity extends SmartBlockEntity implements IHaveGoggl
         }
 
         if (converterDevice != null) {
-            converterDevice.voltage = voltage.value * 10;
+            converterDevice.voltage = voltage.getValue() * 10;
         }
     }
 
@@ -149,7 +137,7 @@ public class ConverterBlockEntity extends SmartBlockEntity implements IHaveGoggl
         storedEnergy = tag.getDoubleOr("StoredEnergy", 0.0);
     }
 
-    static class ValueBox extends ValueBoxTransform.Sided {
+    public static class ValueBox extends ValueBoxTransform.Sided {
 
         @Override
         protected Vec3 getSouthLocation() {
@@ -157,8 +145,8 @@ public class ConverterBlockEntity extends SmartBlockEntity implements IHaveGoggl
         }
 
         @Override
-        public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-            return super.getLocalOffset(level, pos, state);
+        public Vec3 getLocalOffset(BlockState state) {
+            return super.getLocalOffset(state);
         }
 
         @Override

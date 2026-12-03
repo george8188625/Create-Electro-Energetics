@@ -8,7 +8,7 @@ import com.george_vi.electroenergetics.CEEBlocks;
 import com.george_vi.electroenergetics.CreateElectroEnergetics;
 import com.george_vi.electroenergetics.content.ElectricHumSoundInstance;
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.george_vi.electroenergetics.foundation.scroll_value.VoltageScrollValueBehaviour;
+import com.george_vi.electroenergetics.foundation.scroll_value.ServerVoltageScrollValueBehaviour;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
@@ -42,7 +42,7 @@ public class VoltageRegulatorBlockEntity extends SmartBlockEntity implements IHa
         setLazyTickRate(20);
     }
 
-    protected VoltageScrollValueBehaviour voltage;
+    protected ServerVoltageScrollValueBehaviour voltage;
     protected double power;
     protected double lastSentPower = -1;
     protected double inputVoltage;
@@ -141,7 +141,7 @@ public class VoltageRegulatorBlockEntity extends SmartBlockEntity implements IHa
     @Override
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
 
-        voltage = new VoltageScrollValueBehaviour(CEELang.translate("voltage_regulator.voltage").component(), this, new ValueBox());
+        voltage = new ServerVoltageScrollValueBehaviour(this);
 
         voltage.withCallback(i -> this.updateVoltage());
         behaviours.add(voltage);
@@ -181,7 +181,7 @@ public class VoltageRegulatorBlockEntity extends SmartBlockEntity implements IHa
                 be.voltage.setValue(voltage.value);
     }
 
-    static class ValueBox extends ValueBoxTransform.Sided {
+    public static class ValueBox extends ValueBoxTransform.Sided {
 
         @Override
         protected Vec3 getSouthLocation() {
@@ -189,8 +189,8 @@ public class VoltageRegulatorBlockEntity extends SmartBlockEntity implements IHa
         }
 
         @Override
-        public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-            return super.getLocalOffset(level, pos, state);
+        public Vec3 getLocalOffset(BlockState state) {
+            return super.getLocalOffset(state);
         }
 
         @Override

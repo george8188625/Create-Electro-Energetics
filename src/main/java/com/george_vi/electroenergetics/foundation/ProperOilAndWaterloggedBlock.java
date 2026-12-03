@@ -1,5 +1,11 @@
 package com.george_vi.electroenergetics.foundation;
 
+import net.minecraft.world.level.ScheduledTickAccess;
+
+import net.minecraft.world.level.LevelReader;
+
+import net.minecraft.world.entity.LivingEntity;
+
 import com.george_vi.electroenergetics.CEEFluids;
 import com.zurrtum.create.client.catnip.lang.Lang;
 import net.minecraft.core.BlockPos;
@@ -31,11 +37,11 @@ public interface ProperOilAndWaterloggedBlock extends BucketPickup, LiquidBlockC
         return state.getValue(LOGGED_STATE).getFluidState();
     }
 
-    default void updateWater(LevelAccessor level, BlockState state, BlockPos pos) {
+    default void updateWater(LevelReader level, ScheduledTickAccess tickAccess, BlockState state, BlockPos pos) {
         LoggedState loggedState = state.getValue(LOGGED_STATE);
         if (loggedState.isWet()) {
             Fluid fluid = loggedState.getFluid();
-            level.scheduleTick(pos, fluid, fluid.getTickDelay(level));
+            tickAccess.scheduleTick(pos, fluid, fluid.getTickDelay(level));
         }
     }
 
@@ -59,7 +65,7 @@ public interface ProperOilAndWaterloggedBlock extends BucketPickup, LiquidBlockC
     }
 
     @Override
-    default boolean canPlaceLiquid(@Nullable Player player, BlockGetter level, BlockPos pos, BlockState state, Fluid fluid) {
+    default boolean canPlaceLiquid(@Nullable LivingEntity player, BlockGetter level, BlockPos pos, BlockState state, Fluid fluid) {
         return fluid == Fluids.WATER || fluid == CEEFluids.TRANSFORMER_OIL.getSource();
     }
 
@@ -86,7 +92,7 @@ public interface ProperOilAndWaterloggedBlock extends BucketPickup, LiquidBlockC
 
 
     @Override
-    default ItemStack pickupBlock(@Nullable Player player, LevelAccessor level, BlockPos pos, BlockState state) {
+    default ItemStack pickupBlock(@Nullable LivingEntity player, LevelAccessor level, BlockPos pos, BlockState state) {
         LoggedState loggedState = state.getValue(LOGGED_STATE);
         if (loggedState == LoggedState.DRY)
             return ItemStack.EMPTY;
