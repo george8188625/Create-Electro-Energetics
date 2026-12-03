@@ -13,11 +13,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
-import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLLoader;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import com.george_vi.electroenergetics.foundation.registry.DeferredHolder;
+import com.george_vi.electroenergetics.foundation.registry.DeferredRegister;
 
 @SuppressWarnings("unused")
 public class CEECreativeTab {
@@ -139,8 +138,8 @@ public class CEECreativeTab {
         return false;
     }
 
-    public static void register(IEventBus bus) {
-        REGISTER.register(bus);
+    public static void register() {
+        REGISTER.register();
     }
 
 }

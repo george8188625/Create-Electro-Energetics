@@ -10,7 +10,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import com.george_vi.electroenergetics.foundation.registry.DeferredHolder;
 
 import org.jetbrains.annotations.Nullable;
 import java.util.function.DoubleSupplier;

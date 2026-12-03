@@ -1,9 +1,8 @@
 package com.george_vi.electroenergetics;
 
 import com.george_vi.electroenergetics.content.railway_electrification.pantograph.PantographType;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import com.george_vi.electroenergetics.foundation.registry.DeferredHolder;
+import com.george_vi.electroenergetics.foundation.registry.DeferredRegister;
 
 public class CEEPantographTypes {
     private static final DeferredRegister<PantographType> PANTOGRAPH_TYPE =
@@ -13,7 +12,7 @@ public class CEEPantographTypes {
     public static final DeferredHolder<PantographType, PantographType> DOUBLE = PANTOGRAPH_TYPE.register("double", () -> new PantographType(3.25f, 0.5f, 0.5f, 2f));
     public static final DeferredHolder<PantographType, PantographType> RAIL_CONTACT_SHOE = PANTOGRAPH_TYPE.register("rail_contact_shoe", () -> new PantographType(1f, 0, -0.75f, 0.5f));
 
-    public static void register(IEventBus bus) {
-        PANTOGRAPH_TYPE.register(bus);
+    public static void register() {
+        PANTOGRAPH_TYPE.register();
     }
 }

@@ -4,9 +4,8 @@ import com.george_vi.electroenergetics.devices.device.DeviceFeatureType;
 import com.george_vi.electroenergetics.foundation.device.ElectricalDevice;
 import com.george_vi.electroenergetics.foundation.device.SpawnPreventingDevice;
 import com.george_vi.electroenergetics.foundation.device.TickingElectricalDevice;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import com.george_vi.electroenergetics.foundation.registry.DeferredHolder;
+import com.george_vi.electroenergetics.foundation.registry.DeferredRegister;
 
 public class CEESimulatedDeviceFeatureTypes {
 
@@ -23,8 +22,8 @@ public class CEESimulatedDeviceFeatureTypes {
     public static final DeferredHolder<DeviceFeatureType, DeviceFeatureType> SPAWN_PREVENTING = DEVICE_FEATURE_TYPES.register("spawn_preventing",
             () -> new DeviceFeatureType(SpawnPreventingDevice.class));
 
-    public static void register(IEventBus bus) {
-        DEVICE_FEATURE_TYPES.register(bus);
+    public static void register() {
+        DEVICE_FEATURE_TYPES.register();
     }
 
 }

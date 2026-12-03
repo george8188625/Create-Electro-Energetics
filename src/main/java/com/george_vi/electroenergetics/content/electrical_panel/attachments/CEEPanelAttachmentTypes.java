@@ -12,9 +12,8 @@ import com.zurrtum.create.AllBlocks;
 import dev.simulated_team.simulated.index.SimBlocks;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import com.george_vi.electroenergetics.foundation.registry.DeferredRegister;
 
 import java.util.function.Supplier;
 
@@ -78,8 +77,8 @@ public class CEEPanelAttachmentTypes {
         return Items.AIR;
     }
 
-    public static void register(IEventBus bus) {
-        PANEL_ATTACHMENT_TYPE.register(bus);
+    public static void register() {
+        PANEL_ATTACHMENT_TYPE.register();
     }
 
 }

@@ -3,9 +3,8 @@ package com.george_vi.electroenergetics;
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.simulation.WireType;
 import net.minecraft.world.item.DyeColor;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import com.george_vi.electroenergetics.foundation.registry.DeferredHolder;
+import com.george_vi.electroenergetics.foundation.registry.DeferredRegister;
 
 public class CEEWireTypes {
 
@@ -181,8 +180,8 @@ public class CEEWireTypes {
         }
     }
 
-    public static void register(IEventBus bus) {
-        WIRE_TYPES.register(bus);
+    public static void register() {
+        WIRE_TYPES.register();
     }
 
 }

@@ -19,6 +19,7 @@ public class CreateElectroEnergetics implements ModInitializer {
     public void onInitialize() {
         // TODO(26.2): тултипы Create (ItemDescription / KineticStats / ElectricStatsTooltipModifier) подключаются в клиентском порте.
         // Порядок важен: сначала блоки (вместе с BlockItem), потом предметы, BlockEntity и всё, что на них ссылается.
+        CEERegistries.init();
         CEEConfigs.register();
         CEEBlocks.register();
         CEEItems.register();
@@ -42,6 +43,7 @@ public class CreateElectroEnergetics implements ModInitializer {
         CEEWireInteractionBehaviours.register();
         CEESimulatedDeviceFeatureTypes.register();
         FuseHoldables.register();
+        com.george_vi.electroenergetics.devices.device.DeviceFeatureType.freeze();
         // TODO(после релиза): CC: Tweaked (todo-integrations/computercraft), Strut Your Stuff, JEI, Sable/Simulated.
     }
 

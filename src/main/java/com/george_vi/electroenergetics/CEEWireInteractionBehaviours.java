@@ -11,9 +11,8 @@ import com.george_vi.electroenergetics.content.wire_spool.ChangeLengthWireIntera
 import com.george_vi.electroenergetics.content.wire_spool.DyeWireInteractionBehaviour;
 import com.george_vi.electroenergetics.content.wire_spool.EmptySpoolWireInteractionBehaviour;
 import com.george_vi.electroenergetics.content.wire_spool.WireCuttersWireInteractionBehaviour;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import com.george_vi.electroenergetics.foundation.registry.DeferredHolder;
+import com.george_vi.electroenergetics.foundation.registry.DeferredRegister;
 
 @SuppressWarnings("unused")
 public class CEEWireInteractionBehaviours {
@@ -32,7 +31,7 @@ public class CEEWireInteractionBehaviours {
     public static final DeferredHolder<WireInteractionBehaviour, WireInteractionBehaviour> ATTACHMENT_REMOVAL = WIRE_INTERACTION_BEHAVIOURS.register("attachment_removal", AttachmentRemovalWireInteractionBehaviour::new);
     public static final DeferredHolder<WireInteractionBehaviour, WireInteractionBehaviour> CHANGE_LENGTH = WIRE_INTERACTION_BEHAVIOURS.register("change_length", ChangeLengthWireInteractionBehaviour::new);
 
-    public static void register(IEventBus bus) {
-        WIRE_INTERACTION_BEHAVIOURS.register(bus);
+    public static void register() {
+        WIRE_INTERACTION_BEHAVIOURS.register();
     }
 }

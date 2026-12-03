@@ -17,7 +17,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import com.george_vi.electroenergetics.foundation.registry.DeferredHolder;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.DoubleSupplier;
