@@ -37,7 +37,7 @@ import java.util.Map;
 import java.util.function.UnaryOperator;
 
 public class CEECommands {
-    private static final UnaryOperator<Style> white = st -> st.withColor(ChatFormatting.WHITE.getColor());
+    private static final UnaryOperator<Style> white = st -> st.withColor(0xFFFFFF);
     private static final UnaryOperator<Style> blue = st -> st.withColor(0xaac8e0);
     private static final UnaryOperator<Style> darkBlue = st -> st.withColor(0x88a5b7);
     private static final UnaryOperator<Style> darkerBlue = st -> st.withColor(0x6b8694);

@@ -8,6 +8,7 @@ public class CEEClient implements ClientModInitializer {
         CEEPackets.registerClient();
         com.george_vi.electroenergetics.client.CEEClientBehaviours.register();
         com.george_vi.electroenergetics.events.GameEvents.registerClient();
+        net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.attachElementAfter(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CROSSHAIR, CreateElectroEnergetics.rl("electric_properties"), com.george_vi.electroenergetics.client.ElectricPropertiesOverlay.INSTANCE);
         com.zurrtum.create.client.AllMenuScreens.register(CEEMenuTypes.ELECTRICAL_PANEL_LINK_MENU, com.george_vi.electroenergetics.content.electrical_panel.link.ElectricalPanelLinkScreen::create);
         com.zurrtum.create.client.AllMenuScreens.register(CEEMenuTypes.BIDIRECTIONAL_LINK_MENU, com.george_vi.electroenergetics.content.electrical_panel.link.BiDirectionalLinkScreen::create);
         // TODO(26.2): экран конфигов, рендереры BlockEntity/сущностей, визуалы Flywheel, частичные модели.

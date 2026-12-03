@@ -19,7 +19,7 @@ public class CreateElectroEnergetics implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        // TODO(26.2): тултипы Create (ItemDescription / KineticStats / ElectricStatsTooltipModifier) подключаются в клиентском порте.
+        // ElectricStatsTooltipModifier подключается в GameEvents.registerClient (ItemTooltipCallback).
         // Порядок важен: сначала блоки (вместе с BlockItem), потом предметы, BlockEntity и всё, что на них ссылается.
         CEERegistries.init();
         com.george_vi.electroenergetics.foundation.CEEPlayerNames.register();

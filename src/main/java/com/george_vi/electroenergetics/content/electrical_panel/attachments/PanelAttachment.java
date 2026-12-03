@@ -180,8 +180,7 @@ public abstract class PanelAttachment {
                 )
                 .scale(-scale, -scale, -scale);
 
-        mc.font.drawInBatch(label, -fullWidth - width / 2f, 0, 0xffffff, true, ms.last().pose(), queue,
-                Font.DisplayMode.NORMAL, 0, LightCoordsUtil.FULL_BRIGHT);
+        queue.submitText(ms, -fullWidth - width / 2f, 0, Component.literal(label).getVisualOrderText(), true, Font.DisplayMode.NORMAL, LightCoordsUtil.FULL_BRIGHT, 0xFFFFFFFF, 0, 0);
     }
 
     public @NotNull ItemStack defaultDroppedStack() {

@@ -70,8 +70,7 @@ public enum CEEGuiTextures implements ScreenElement, TextureSheetSegment {
 
     @Environment(EnvType.CLIENT)
     public void render(GuiGraphicsExtractor graphics, int x, int y, Color c) {
-        bind();
-        UIRenderHelper.drawColoredTexture(graphics, c, x, y, startX, startY, width, height);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, location, x, y, (float) startX, (float) startY, width, height, 256, 256, c.getRGB());
     }
 
     @Override

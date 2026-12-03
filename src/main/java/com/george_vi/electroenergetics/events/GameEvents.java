@@ -66,7 +66,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * Обработчики игровых событий. На NeoForge это были @SubscribeEvent на шине, здесь - колбэки Fabric API.
- * TODO(26.2, клиентский порт): подсветка блоков (RenderHighlightEvent), стадия рендера мира (провода),
+ * TODO(26.2, клиентский порт): стадия рендера мира (провода),
  * ReloadLevelRendererEvent (Flywheel), прокрутка колеса мыши (миксин на MouseHandler),
  * запрет спавна мобов у ламп (миксин на SpawnPlacements).
  */
@@ -94,7 +94,22 @@ public class GameEvents {
             for (Player player : level.players())
                 LinemansStickItem.tickPlayerRange(player);
         });
+        net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((ctx, outline) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.level == null || !(mc.hitResult instanceof BlockHitResult hit) || mc.hitResult.getType() == net.minecraft.world.phys.HitResult.Type.MISS)
+                return true;
+            net.minecraft.world.level.block.state.BlockState state = mc.level.getBlockState(hit.getBlockPos());
+            net.minecraft.world.phys.Vec3 cam = mc.gameRenderer.mainCamera().position();
+            boolean handled = false;
+            if (state.getBlock() instanceof com.george_vi.electroenergetics.content.accumulator.AccumulatorBlock)
+                handled = com.george_vi.electroenergetics.content.accumulator.AccumulatorBlock.renderHighlightBlock(hit, ctx.poseStack(), ctx.submitNodeCollector(), cam, state);
+            else if (state.getBlock() instanceof com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlock)
+                handled = com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelClientTicker.renderHighlightBlock(hit, ctx.poseStack(), ctx.submitNodeCollector(), cam, state);
+            return !handled;
+        });
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+            if (com.george_vi.electroenergetics.client.ElectricStatsTooltipModifier.ALL_ENTRIES.get(stack.getItem()) != null)
+                new com.george_vi.electroenergetics.client.ElectricStatsTooltipModifier(stack.getItem()).modify(lines, Minecraft.getInstance().player);
             if (stack.is(CEETags.ELECTRICAL_PANEL_ATTACHMENT) && CEEConfigs.client().displayPanelTooltip.get())
                 lines.add(CEELang.translateDirect("hint.placeable_in_electrical_panel"));
         });

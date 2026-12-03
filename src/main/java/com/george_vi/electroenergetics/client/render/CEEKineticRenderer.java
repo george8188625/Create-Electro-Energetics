@@ -28,7 +28,7 @@ public class CEEKineticRenderer<T extends KineticBlockEntity> extends KineticBlo
         state.be = be;
         state.partialTicks = tickProgress;
         if (state.lightCoords == 0 && be.getLevel() != null)
-            state.lightCoords = net.minecraft.client.renderer.LevelRenderer.getLightCoords(be.getLevel(), be.getBlockPos());
+            state.lightCoords = com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer.getLightCoords(be.getLevel(), be.getBlockPos());
     }
 
     @Override

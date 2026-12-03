@@ -65,7 +65,7 @@ public class CEEClientBehaviours {
                 vs -> Component.literal(TransformerBlockEntity.indexToRatioString(vs.value())), TransformerBlockEntity::indexToRatioString));
         add(CEEBlockEntityTypes.TRANSFORMER_CORE.get(), be -> new IntScrollValueBehaviour(CEELang.translate("transformer.turns").component(), be,
                 new TransformerCoreBlockEntity.ValueBox(), () -> 10, CEELang.translate("transformer.turns_symbol").component(),
-                vs -> vs.format(), i -> Integer.toString(i)));
+                vs -> Component.literal(Integer.toString(vs.value())), i -> Integer.toString(i)));
         add(CEEBlockEntityTypes.VARIAC.get(), be -> new IntScrollValueBehaviour(CEELang.translate("variac.ratio").component(), be,
                 new VariacBlockEntity.ValueBox(), () -> VariacBlockEntity.ratios.length / 11,
                 CEELang.translate("transformer.ratio_symbol").component(),

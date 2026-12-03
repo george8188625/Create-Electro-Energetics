@@ -32,13 +32,13 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -130,10 +130,10 @@ public class AccumulatorBlock extends DirectionalRolledDeviceBlock<AccumulatorDe
     }
 
     @Environment(EnvType.CLIENT)
-    public static void renderHighlightBlock(RenderHighlightEvent.Block event, BlockState state) {
-        BlockPos pos = event.getTarget().getBlockPos();
+    public static boolean renderHighlightBlock(BlockHitResult target, PoseStack ms, SubmitNodeCollector queue, Vec3 camPos, BlockState state) {
+        BlockPos pos = target.getBlockPos();
         Minecraft mc = Minecraft.getInstance();
-        HitResult hitResult = event.getTarget();
+        HitResult hitResult = target;
 
         Direction facing = state.getValue(AccumulatorBlock.FACING);
         boolean roll = state.getValue(AccumulatorBlock.ROLL);
@@ -142,15 +142,7 @@ public class AccumulatorBlock extends DirectionalRolledDeviceBlock<AccumulatorDe
                 hitResult.getLocation().subtract(Vec3.atLowerCornerOf(pos)));
 
         if (state.getValue(AccumulatorBlock.STACK).isSingle())
-            return;
-
-        VertexConsumer vb = event.getMultiBufferSource()
-                .getBuffer(RenderType.lines());
-
-        Vec3 camPos = event.getCamera()
-                .getPosition();
-
-        PoseStack ms = event.getPoseStack();
+            return false;
 
         Vec3 localPos = Vec3.atLowerCornerOf(pos);
 
@@ -162,11 +154,11 @@ public class AccumulatorBlock extends DirectionalRolledDeviceBlock<AccumulatorDe
             shape = roll ? CEEShapes.ACCUMULATOR_OUTLINE_RF.get(facing) : CEEShapes.ACCUMULATOR_OUTLINE_F.get(facing);
         else
             shape = roll ? CEEShapes.ACCUMULATOR_OUTLINE_R.get(facing) : CEEShapes.ACCUMULATOR_OUTLINE.get(facing);
-        TrackBlockOutline.renderShape(shape, ms, vb, null);
+        TrackBlockOutline.submitShape(shape, ms, queue, 0x66000000, 2.5f);
 
         ms.popPose();
 
-        event.setCanceled(true);
+        return true;
     }
 
 

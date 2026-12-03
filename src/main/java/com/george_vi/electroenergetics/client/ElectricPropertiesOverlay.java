@@ -13,13 +13,12 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class ElectricPropertiesOverlay implements LayeredDraw.Layer {
+public class ElectricPropertiesOverlay implements net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement {
     public static final ElectricPropertiesOverlay INSTANCE = new ElectricPropertiesOverlay();
 
     NodeVoltageHolder.VoltageEntry voltage;
@@ -93,9 +92,9 @@ public class ElectricPropertiesOverlay implements LayeredDraw.Layer {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.options.hideGui || mc.level == null)
+        if (mc.gui.hud.isHidden() || mc.level == null)
             return;
 
         int x = graphics.guiWidth() / 2;
@@ -103,7 +102,7 @@ public class ElectricPropertiesOverlay implements LayeredDraw.Layer {
         float alpha = 1;
 
         Color color = new Color(0xffffff);
-        Color titleColor = (invalidConnection || connectionTooLong) ? new Color(ChatFormatting.RED.getColor()) : new Color(0xFBDC7D);
+        Color titleColor = (invalidConnection || connectionTooLong) ? new Color(0xFF5555) : new Color(0xFBDC7D);
         color.setAlpha(alpha);
         titleColor.setAlpha(alpha);
         if (mode == OverlayMode.HOVER_NODE) {

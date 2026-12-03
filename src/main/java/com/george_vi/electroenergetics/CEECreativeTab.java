@@ -26,7 +26,6 @@ public class CEECreativeTab {
     private static CreativeModeTab build() {
         return CreativeModeTab.builder(null, -1)
                     .title(Component.translatable("itemGroup.electroenergetics"))
-                    .withTabsBefore(AllCreativeModeTabs.PALETTES_GROUP)
                     .icon(() -> new ItemStack(CEEBlocks.CONNECTOR.get()))
                     .displayItems(((parameters, output) -> {
                         output.accept(CEEBlocks.CONNECTOR.asStack());

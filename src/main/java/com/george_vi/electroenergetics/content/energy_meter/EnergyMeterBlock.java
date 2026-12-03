@@ -99,7 +99,7 @@ public class EnergyMeterBlock extends SimpleElectricalDeviceBlock<EnergyMeterDev
         return InteractionResult.SUCCESS;
     }
 
-    @OnlyIn(value = EnvType.CLIENT)
+    @net.fabricmc.api.Environment(EnvType.CLIENT)
     protected void displayScreen(EnergyMeterBlockEntity be, Player player) {
         if (player instanceof LocalPlayer)
             ScreenOpener.open(new EnergyMeterScreen(be));

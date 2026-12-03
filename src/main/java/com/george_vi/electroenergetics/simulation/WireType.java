@@ -148,9 +148,9 @@ public class WireType {
     @Environment(EnvType.CLIENT)
     public RenderType renderType() {
         return switch (renderType) {
-            case SOLID, SOLID_NOT_SCALED -> RenderType.solid();
-            case CUTOUT, CUTOUT_NOT_SCALED -> RenderType.cutout();
-            case TRANSLUCENT, TRANSLUCENT_NOT_SCALED -> RenderType.translucent();
+            case SOLID, SOLID_NOT_SCALED -> net.minecraft.client.renderer.rendertype.RenderTypes.solidMovingBlock();
+            case CUTOUT, CUTOUT_NOT_SCALED -> net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock();
+            case TRANSLUCENT, TRANSLUCENT_NOT_SCALED -> net.minecraft.client.renderer.rendertype.RenderTypes.translucentMovingBlock();
         };
     }
 

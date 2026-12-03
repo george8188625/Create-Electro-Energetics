@@ -73,9 +73,9 @@ public class ClampMeterRenderer extends CustomRenderedItemModelRenderer {
 
         pose.pushPose();
         pose.translate(
-                -camera.getPosition().x() + base.x(),
-                -camera.getPosition().y() + base.y(),
-                -camera.getPosition().z() + base.z());
+                -camera.position().x() + base.x(),
+                -camera.position().y() + base.y(),
+                -camera.position().z() + base.z());
 
         Vec3 hitPos = LinemansStickClientHandler.linemansStickTarget.getHitPos(AnimationTickHolder.getPartialTicks());
 
