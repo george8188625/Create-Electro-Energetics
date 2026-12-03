@@ -86,7 +86,7 @@ public abstract class BaseEnergyMeterAttachment extends PanelAttachment {
 
     @Override
     public void read(CompoundTag tag, boolean clientPacket, HolderLookup.Provider registries) {
-        super.read(tag, registries);
+        super.read(tag, clientPacket, registries);
         totalEnergy = tag.getDoubleOr("TotalEnergy", 0.0);
         activePower = tag.getDoubleOr("ActivePower", 0.0);
         disconnected = tag.getBooleanOr("Disconnected", false);
@@ -100,7 +100,7 @@ public abstract class BaseEnergyMeterAttachment extends PanelAttachment {
 
     @Override
     public void write(CompoundTag tag, boolean clientPacket, HolderLookup.Provider registries) {
-        super.write(tag, registries);
+        super.write(tag, clientPacket, registries);
         tag.putDouble("TotalEnergy", totalEnergy);
         tag.putDouble("ActivePower", activePower);
         tag.putBoolean("Disconnected", disconnected);

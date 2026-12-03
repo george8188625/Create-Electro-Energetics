@@ -16,7 +16,7 @@ public class ElectricTrainSoundType {
     public final Supplier<Object2IntMap<Block>> validBlocks;
     public ElectricTrainSoundType(Supplier<Supplier<ElectricTrainSoundBehaviour>> soundBehaviour, Identifier id, Supplier<Object2IntMap<Block>> validBlocks) {
         this.validBlocks = validBlocks;
-        if (level.isClientSide())
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().getEnvironmentType() == net.fabricmc.api.EnvType.CLIENT)
             this.soundBehaviour = soundBehaviour.get();
         this.id = id;
     }

@@ -70,8 +70,8 @@ public class HVCapacitorBlockEntity extends SmartBlockEntity {
         }
 
         @Override
-        public void rotate(LevelAccessor level, BlockPos pos, BlockState state, PoseStack ms) {
-            super.rotate(level, pos, state, ms);
+        public void rotate(BlockState state, PoseStack ms) {
+            super.rotate(state, ms);
         }
 
         @Override

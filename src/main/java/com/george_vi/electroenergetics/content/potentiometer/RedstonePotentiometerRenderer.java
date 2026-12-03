@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public class RedstonePotentiometerRenderer extends CEEBlockEntityRenderer<RedstonePotentiometerBlockEntity> {
 
     public RedstonePotentiometerRenderer(BlockEntityRendererProvider.Context context) {
+        super(context);
     }
 
     @Override

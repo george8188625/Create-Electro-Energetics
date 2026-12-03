@@ -39,7 +39,7 @@ import net.fabricmc.api.Environment;
 
 import java.util.List;
 
-public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity {
+public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity implements com.zurrtum.create.client.api.goggles.IHaveGoggleInformation {
 
     float load = 0;
     float prevMotorCapacity;
@@ -260,8 +260,8 @@ public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity {
         }
 
         @Override
-        public void rotate(LevelAccessor level, BlockPos pos, BlockState state, PoseStack ms) {
-            super.rotate(level, pos, state, ms);
+        public void rotate(BlockState state, PoseStack ms) {
+            super.rotate(state, ms);
         }
 
         @Override

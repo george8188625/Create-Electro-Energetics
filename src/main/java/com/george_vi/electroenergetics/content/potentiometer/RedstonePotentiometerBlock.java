@@ -97,7 +97,7 @@ public class RedstonePotentiometerBlock extends SimpleElectricalDeviceBlock<Pote
     public CompoundTag getDefaultDeviceData(Level level, BlockPos pos, BlockState state) {
         CompoundTag tag = new CompoundTag();
         if (level.getBlockEntity(pos) instanceof PotentiometerBlockEntity be) {
-            tag.putDouble("Resistance", Math.max(0.01, be.resistance.value / 1000d));
+            tag.putDouble("Resistance", Math.max(0.01, be.resistance.getValue() / 1000d));
             tag.putDouble("Progress", be.progress);
         }
         return tag;

@@ -179,7 +179,7 @@ public class VoltageRegulatorBlockEntity extends SmartBlockEntity implements IHa
 
         if (!getBlockState().getValue(VoltageRegulatorBlock.BOTTOM))
             if (level.getBlockEntity(worldPosition.below()) instanceof VoltageRegulatorBlockEntity be)
-                be.voltage.setValue(voltage.value);
+                be.voltage.setValue(voltage.getValue());
     }
 
     public static class ValueBox extends ValueBoxTransform.Sided {

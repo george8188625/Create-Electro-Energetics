@@ -23,7 +23,7 @@ public class ResistorRenderer extends CEEBlockEntityRenderer<ResistorBlockEntity
 
     @Override
     protected void renderSafe(ResistorBlockEntity blockEntity, float partialTicks, PoseStack ms, SubmitNodeCollector queue, int light, int overlay) {
-        double resistance = blockEntity.resistance.value / 1000d;
+        double resistance = blockEntity.resistance.getValue() / 1000d;
         if (resistance > 1000000 || resistance < 0.1)
             return;
 

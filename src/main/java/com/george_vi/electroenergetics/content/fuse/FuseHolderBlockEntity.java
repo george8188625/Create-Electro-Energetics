@@ -39,11 +39,11 @@ public class FuseHolderBlockEntity extends SmartBlockEntity {
         super.write(tag, clientPacket);
         if (firstFuse != null) {
             tag.putString("FirstID", firstFuse.getFirst().getID().toString());
-            tag.put("FirstData", firstFuse.getSecond());
+            tag.store("FirstData", CompoundTag.CODEC, firstFuse.getSecond());
         }
         if (secondFuse != null) {
             tag.putString("SecondID", secondFuse.getFirst().getID().toString());
-            tag.put("SecondData", secondFuse.getSecond());
+            tag.store("SecondData", CompoundTag.CODEC, secondFuse.getSecond());
         }
     }
 
@@ -55,7 +55,7 @@ public class FuseHolderBlockEntity extends SmartBlockEntity {
         if (firstID != null) {
             FuseHoldable type = FuseHoldable.ALL.get(firstID);
             if (type != null) {
-                firstFuse = Pair.of(type, tag.getCompoundOrEmpty("FirstData"));
+                firstFuse = Pair.of(type, tag.read("FirstData", CompoundTag.CODEC).orElseGet(CompoundTag::new));
             } else
                 firstFuse = null;
         } else
@@ -65,7 +65,7 @@ public class FuseHolderBlockEntity extends SmartBlockEntity {
         if (secondID != null) {
             FuseHoldable type = FuseHoldable.ALL.get(secondID);
             if (type != null) {
-                secondFuse = Pair.of(type, tag.getCompoundOrEmpty("SecondData"));
+                secondFuse = Pair.of(type, tag.read("SecondData", CompoundTag.CODEC).orElseGet(CompoundTag::new));
             } else
                 secondFuse = null;
         } else

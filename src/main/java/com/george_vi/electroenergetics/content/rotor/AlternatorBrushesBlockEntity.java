@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.ArrayList;
 import java.util.List;
 
-public class AlternatorBrushesBlockEntity extends KineticBlockEntity {
+public class AlternatorBrushesBlockEntity extends KineticBlockEntity implements com.zurrtum.create.client.api.goggles.IHaveGoggleInformation {
 
     List<AlternatorRotorBlockEntity> rotors = new ArrayList<>();
     BlockPos otherBrush = null;

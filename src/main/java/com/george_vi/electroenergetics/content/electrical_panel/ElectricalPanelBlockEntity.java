@@ -70,11 +70,8 @@ public class ElectricalPanelBlockEntity extends SmartBlockEntity implements IHav
     protected void read(ValueInput tag, boolean clientPacket) {
         super.read(tag, clientPacket);
         PanelAttachment[] attachments = getAttachments();
-        readAttachments(tag, attachments, worldPosition, level, level.registryAccess(), clientPacket, getBlockState().getValue(ElectricalPanelBlock.FACING));
-        if (Arrays.stream(attachments).allMatch(Objects::isNull)) {
-            Arrays.fill(attachments, null);
-            readLegacyAttachments(tag, attachments, worldPosition, level, level.registryAccess(), getBlockState().getValue(ElectricalPanelBlock.FACING));
-        }
+        CompoundTag root = tag.read("Attachments", CompoundTag.CODEC).orElseGet(CompoundTag::new);
+        readAttachments(root, attachments, worldPosition, level, level.registryAccess(), clientPacket, getBlockState().getValue(ElectricalPanelBlock.FACING));
     }
 
     static void readLegacyAttachments(CompoundTag tag, PanelAttachment[] toFill, BlockPos worldPosition, Level level,
@@ -149,6 +146,7 @@ public class ElectricalPanelBlockEntity extends SmartBlockEntity implements IHav
     protected void write(ValueOutput tag, boolean clientPacket) {
         super.write(tag, clientPacket);
         PanelAttachment[] attachments = getAttachments();
+        CompoundTag root = new CompoundTag();
         for (int i = 0; i < attachments.length; i++) {
             if (attachments[i] == null)
                 continue;
@@ -158,16 +156,17 @@ public class ElectricalPanelBlockEntity extends SmartBlockEntity implements IHav
                 continue;
 
             CompoundTag attachmentTag = new CompoundTag();
-            tag.put("AttachmentSlot" + i, attachmentTag);
+            root.put("AttachmentSlot" + i, attachmentTag);
 
             attachmentTag.putString("ID", id.toString());
 
             CompoundTag dataTag = new CompoundTag();
             attachmentTag.put("Data", dataTag);
-            attachments[i].write(dataTag, clientPacket, registries);
+            attachments[i].write(dataTag, clientPacket, level.registryAccess());
             if (attachments[i].label != null)
                 attachmentTag.putString("Label", attachments[i].label);
         }
+        tag.store("Attachments", CompoundTag.CODEC, root);
     }
 
     @Override

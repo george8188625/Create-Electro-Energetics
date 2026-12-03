@@ -145,7 +145,7 @@ public class TriPolarEnergyMeterAttachment extends BaseEnergyMeterAttachment {
 
     @Override
     public void read(CompoundTag tag, boolean clientPacket, HolderLookup.Provider registries) {
-        super.read(tag, registries);
+        super.read(tag, clientPacket, registries);
         if (clientPacket)
             return;
         behaviour1 = new SwitchingBehaviour(tag.getCompoundOrEmpty("Behaviour1"));
@@ -155,7 +155,7 @@ public class TriPolarEnergyMeterAttachment extends BaseEnergyMeterAttachment {
 
     @Override
     public void write(CompoundTag tag, boolean clientPacket, HolderLookup.Provider registries) {
-        super.write(tag, registries);
+        super.write(tag, clientPacket, registries);
         if (clientPacket)
             return;
         tag.put("Behaviour1", behaviour1.write());
