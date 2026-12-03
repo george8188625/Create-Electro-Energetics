@@ -46,7 +46,7 @@ public class BulbBlock extends DirectionalRolledDeviceBlock<BulbDevice> implemen
     }
 
     public BulbBlock(Properties properties, boolean broken) {
-        super(properties);
+        super(properties.lightLevel(state -> broken ? 0 : state.getValue(LIGHT)));
         this.broken = broken;
         registerDefaultState(defaultBlockState().setValue(COMPACT, false).setValue(LIGHT, 0));
     }
@@ -113,13 +113,6 @@ public class BulbBlock extends DirectionalRolledDeviceBlock<BulbDevice> implemen
     @Override
     public BlockState getRotatedBlockState(BlockState originalState, Direction targetedFace) {
         return targetedFace.getAxis() == originalState.getValue(FACING).getAxis() ? super.getRotatedBlockState(originalState, targetedFace) : originalState.cycle(COMPACT);
-    }
-
-    @Override
-    public int getLightEmission(BlockState state) {
-        if (broken)
-            return 0;
-        return state.getValue(LIGHT);
     }
 
     @Override

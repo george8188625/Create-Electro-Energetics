@@ -14,6 +14,6 @@ public class ElectricMotorRenderer extends CEEKineticRenderer<ElectricMotorBlock
 
     @Override
     protected SuperByteBuffer getRotatedModel(ElectricMotorBlockEntity be, State<ElectricMotorBlockEntity> state) {
-        return CachedBuffers.partialFacing(CEEPartialModels.ELECTRIC_MOTOR_SHAFT, state.blockState);
+        return CachedBuffers.partialFacing(CEEPartialModels.ELECTRIC_MOTOR_SHAFT, be.getBlockState());
     }
 }

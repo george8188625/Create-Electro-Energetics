@@ -21,7 +21,6 @@ public class ResistiveHeaterRenderer extends CEEBlockEntityRenderer<ResistiveHea
 
     @Override
     protected void renderSafe(ResistiveHeaterBlockEntity blockEntity, float partialTicks, PoseStack ms, SubmitNodeCollector queue, int light, int overlay) {
-        super.renderSafe(blockEntity, partialTicks, ms, buffer, light, overlay);
 
         float t = blockEntity.smoothHeat.getValue(partialTicks);
 

@@ -17,12 +17,13 @@ public class MCBItem extends Item {
 
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents,
-                                TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+    public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> consumer, TooltipFlag tooltipFlag) {
+        super.appendHoverText(stack, context, display, consumer, tooltipFlag);
+        List<Component> tooltipComponents = new java.util.ArrayList<>();
         int currentAmperage = stack.getOrDefault(CEEDataComponents.FUSE_AMPERAGE, 100);
 
         CEELang.builder().translate("tooltip.fuse.set_amperage", CEELang.formatAmperage(currentAmperage))
                 .style(ChatFormatting.GRAY).addTo(tooltipComponents);
+        tooltipComponents.forEach(consumer);
     }
 }

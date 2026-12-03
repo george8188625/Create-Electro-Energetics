@@ -17,8 +17,8 @@ import java.util.List;
 
 public record SendQuadraticParticlesPacket(Vec3 pos1, Vec3 pos2, ParticleOptions options, Float sag, float chance) implements ClientboundPacketPayload {
     public static final StreamCodec<RegistryFriendlyByteBuf, SendQuadraticParticlesPacket> STREAM_CODEC = StreamCodec.composite(
-            CatnipStreamCodecs.VEC3, SendQuadraticParticlesPacket::pos1,
-            CatnipStreamCodecs.VEC3, SendQuadraticParticlesPacket::pos2,
+            net.minecraft.world.phys.Vec3.STREAM_CODEC, SendQuadraticParticlesPacket::pos1,
+            net.minecraft.world.phys.Vec3.STREAM_CODEC, SendQuadraticParticlesPacket::pos2,
             ParticleTypes.STREAM_CODEC, SendQuadraticParticlesPacket::options,
             ByteBufCodecs.FLOAT, SendQuadraticParticlesPacket::sag,
             ByteBufCodecs.FLOAT, SendQuadraticParticlesPacket::chance,

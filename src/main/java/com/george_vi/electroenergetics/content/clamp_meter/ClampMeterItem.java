@@ -81,15 +81,11 @@ public class ClampMeterItem extends Item {
     }
 
     @Override
-    public void onStopUsing(ItemStack stack, LivingEntity entity, int count) {
+    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int timeCharged) {
         stack.remove(CEEDataComponents.NODE_CONNECTION);
         if (level != null && level.isClientSide())
             stopMetering();
-    }
-
-    @Override
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int timeCharged) {
-        onStopUsing(stack, livingEntity, timeCharged);
+        return false;
     }
 
     @Environment(EnvType.CLIENT)

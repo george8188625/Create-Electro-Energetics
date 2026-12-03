@@ -61,7 +61,7 @@ public class AccumulatorBlockItem extends BlockItem {
                 .setValue(AccumulatorBlock.FLIP, newFlip);
 
         level.setBlockAndUpdate(pos, newState);
-        SoundType soundtype = newState.getSoundType(level, pos, player);
+        SoundType soundtype = newState.getSoundType();
         level.playSound(
                 player,
                 pos,

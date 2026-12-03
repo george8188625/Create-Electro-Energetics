@@ -21,7 +21,6 @@ public class SynchroscopeRenderer extends CEEBlockEntityRenderer<SynchroscopeBlo
 
     @Override
     protected void renderSafe(SynchroscopeBlockEntity blockEntity, float partialTicks, PoseStack ms, SubmitNodeCollector queue, int light, int overlay) {
-        super.renderSafe(blockEntity, partialTicks, ms, buffer, light, overlay);
 //        float r = AngleHelper.angleLerp(Mth.clamp((blockEntity.counter + partialTicks - 1) / blockEntity.tickLength, 0, 1.1f), blockEntity.prevPhaseOffset, blockEntity.phaseOffset);
         float r = blockEntity.smoothPhase.getValue(partialTicks);
         float r1 = blockEntity.phaseOffset;

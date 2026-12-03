@@ -47,6 +47,6 @@ public class PotentiometerRenderer extends CEEKineticRenderer<PotentiometerBlock
 
     @Override
     protected SuperByteBuffer getRotatedModel(PotentiometerBlockEntity be, State<PotentiometerBlockEntity> state) {
-        return CachedBuffers.partialFacing(CEEPartialModels.POTENTIOMETER_SHAFT, state.blockState, Direction.WEST);
+        return CachedBuffers.partialFacing(CEEPartialModels.POTENTIOMETER_SHAFT, be.getBlockState(), Direction.WEST);
     }
 }

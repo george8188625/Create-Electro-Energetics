@@ -24,7 +24,6 @@ public class RailContactShoeRenderer extends CEEBlockEntityRenderer<RailContactS
 
     @Override
     protected void renderSafe(RailContactShoeBlockEntity blockEntity, float partialTicks, PoseStack ms, SubmitNodeCollector queue, int light, int overlay) {
-        super.renderSafe(blockEntity, partialTicks, ms, buffer, light, overlay);
         BlockState state = blockEntity.getBlockState();
 
         float distanceY = Mth.lerp(partialTicks, blockEntity.prevDistanceY, blockEntity.distanceY);

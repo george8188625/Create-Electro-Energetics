@@ -18,7 +18,7 @@ public record SendNodeDataPacket(InWorldNode node, Optional<String> label, Optio
     public static final StreamCodec<ByteBuf, SendNodeDataPacket> STREAM_CODEC = StreamCodec.composite(
             InWorldNode.STREAM_CODEC, SendNodeDataPacket::node,
             ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8), SendNodeDataPacket::label,
-            ByteBufCodecs.optional(CatnipStreamCodecs.VEC3), SendNodeDataPacket::detachedPosition,
+            ByteBufCodecs.optional(net.minecraft.world.phys.Vec3.STREAM_CODEC), SendNodeDataPacket::detachedPosition,
             ByteBufCodecs.BOOL, SendNodeDataPacket::remove,
             SendNodeDataPacket::new
     );

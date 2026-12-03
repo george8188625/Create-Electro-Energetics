@@ -60,7 +60,7 @@ public class RedstoneRelayBlock extends DirectionalRolledDeviceBlock<RedstoneRel
     }
 
     @Override
-    public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
+    protected boolean isSignalSource(BlockState state) {
         return true;
     }
 

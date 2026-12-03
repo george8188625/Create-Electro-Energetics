@@ -14,6 +14,6 @@ public class AlternatorBrushesRenderer extends CEEKineticRenderer<AlternatorBrus
 
     @Override
     protected SuperByteBuffer getRotatedModel(AlternatorBrushesBlockEntity be, State<AlternatorBrushesBlockEntity> state) {
-        return CachedBuffers.partialFacing(CEEPartialModels.ALTERNATOR_BRUSHES_SHAFT, state.blockState);
+        return CachedBuffers.partialFacing(CEEPartialModels.ALTERNATOR_BRUSHES_SHAFT, be.getBlockState());
     }
 }

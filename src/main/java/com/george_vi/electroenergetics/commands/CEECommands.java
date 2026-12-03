@@ -164,8 +164,8 @@ public class CEECommands {
         InfrastructureSavedData sd = InfrastructureSavedData.load(level);
         for (WireCrossContactModule.CrossContactEntry cce : sd.wireCrossContactModule.crossContacts.values()) {
             if (cce.pos1().distanceToSqr(player.position()) < 30 * 30) {
-                level.sendParticles(player, ParticleTypes.SNEEZE, true, cce.pos1().x, cce.pos1().y, cce.pos1().z, 3, 0, 0, 0, 0);
-                level.sendParticles(player, ParticleTypes.SCRAPE, true, cce.pos1().x, cce.pos1().y, cce.pos1().z, 3, 0, 0, 0, 0);
+                level.sendParticles(player, ParticleTypes.SNEEZE, true, true, cce.pos1().x, cce.pos1().y, cce.pos1().z, 3, 0, 0, 0, 0);
+                level.sendParticles(player, ParticleTypes.SCRAPE, true, true, cce.pos1().x, cce.pos1().y, cce.pos1().z, 3, 0, 0, 0, 0);
             }
         }
         return 1;
@@ -181,7 +181,7 @@ public class CEECommands {
         for (ConnectionEntry ce : sd.wireSimulationState.getAllConnectionEntries()) {
             for (Vec3 point : ce.points) {
                 if (point.distanceToSqr(player.position()) < 30 * 30)
-                    level.sendParticles(player, ParticleTypes.SCRAPE, true, point.x, point.y, point.z, 3, 0, 0, 0, 0);
+                    level.sendParticles(player, ParticleTypes.SCRAPE, true, true, point.x, point.y, point.z, 3, 0, 0, 0, 0);
             }
         }
         return 1;

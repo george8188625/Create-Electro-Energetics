@@ -23,7 +23,6 @@ public class ElectricalPanelRenderer extends CEEBlockEntityRenderer<ElectricalPa
     @Override
     protected void renderSafe(ElectricalPanelBlockEntity blockEntity, float partialTicks, PoseStack ms,
                               SubmitNodeCollector queue, int light, int overlay) {
-        super.renderSafe(blockEntity, partialTicks, ms, buffer, light, overlay);
 
         PanelAttachment[] attachments = blockEntity.getAttachments();
         for (PanelAttachment attachment : attachments) {

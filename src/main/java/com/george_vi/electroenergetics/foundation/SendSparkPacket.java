@@ -14,7 +14,7 @@ import net.fabricmc.api.Environment;
 
 public record SendSparkPacket(Vec3 pos, SparkSize size) implements ClientboundPacketPayload {
     public static final StreamCodec<ByteBuf, SendSparkPacket> STREAM_CODEC = StreamCodec.composite(
-            CatnipStreamCodecs.VEC3, SendSparkPacket::pos,
+            net.minecraft.world.phys.Vec3.STREAM_CODEC, SendSparkPacket::pos,
             CatnipStreamCodecBuilders.ofEnum(SparkSize.class), SendSparkPacket::size,
             SendSparkPacket::new
     );

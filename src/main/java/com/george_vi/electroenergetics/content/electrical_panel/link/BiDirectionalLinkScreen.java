@@ -22,7 +22,7 @@ public class BiDirectionalLinkScreen extends AbstractLinkScreen<BiDirectionalLin
     }
 
     public BiDirectionalLinkScreen(BiDirectionalLinkMenu container, Inventory inv, Component title) {
-        super(container, inv, title);
+        super(container, inv, title, CEEGuiTextures.BIDIRECTIONAL_LINK.getWidth(), CEEGuiTextures.BIDIRECTIONAL_LINK.getHeight() + 4 + PLAYER_INVENTORY.getHeight());
     }
 
     @Override
@@ -30,8 +30,6 @@ public class BiDirectionalLinkScreen extends AbstractLinkScreen<BiDirectionalLin
         assert minecraft != null;
         assert minecraft.player != null;
 
-        imageWidth = background.getWidth();
-        imageHeight = background.getHeight() + 4 + PLAYER_INVENTORY.getHeight();
         setWindowOffset(1, 0);
         super.init();
 

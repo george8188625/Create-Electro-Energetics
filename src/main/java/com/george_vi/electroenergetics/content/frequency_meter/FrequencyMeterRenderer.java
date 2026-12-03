@@ -19,7 +19,6 @@ public class FrequencyMeterRenderer extends CEEBlockEntityRenderer<FrequencyMete
 
     @Override
     protected void renderSafe(FrequencyMeterBlockEntity blockEntity, float partialTicks, PoseStack ms, SubmitNodeCollector queue, int light, int overlay) {
-        super.renderSafe(blockEntity, partialTicks, ms, buffer, light, overlay);
 
         float r = blockEntity.smoothFrequency.getValue(partialTicks);
 

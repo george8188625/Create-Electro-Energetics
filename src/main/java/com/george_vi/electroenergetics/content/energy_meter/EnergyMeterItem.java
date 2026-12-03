@@ -40,8 +40,9 @@ public class EnergyMeterItem extends BlockItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+    public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> consumer, TooltipFlag tooltipFlag) {
+        super.appendHoverText(stack, context, display, consumer, tooltipFlag);
+        List<Component> tooltipComponents = new java.util.ArrayList<>();
         String owner = stack.get(CEEDataComponents.OWNER_NAME);
         double energy = stack.getOrDefault(CEEDataComponents.ENERGY, 0d);
         if (owner != null) {
@@ -51,5 +52,6 @@ public class EnergyMeterItem extends BlockItem {
             CEELang.builder().translate("tooltip.energy_meter.owner", owner)
                     .style(ChatFormatting.GRAY).addTo(tooltipComponents);
         }
+        tooltipComponents.forEach(consumer);
     }
 }

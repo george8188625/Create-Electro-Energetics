@@ -14,8 +14,8 @@ import java.util.List;
 
 public abstract class AbstractLinkScreen<T extends AbstractLinkMenu> extends AbstractSimiContainerScreen<T> {
 
-    public AbstractLinkScreen(T container, Inventory inv, Component title) {
-        super(container, inv, title, 176, 166);
+    public AbstractLinkScreen(T container, Inventory inv, Component title, int width, int height) {
+        super(container, inv, title, width, height);
     }
 
     @Override

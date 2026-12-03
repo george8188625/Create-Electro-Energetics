@@ -47,6 +47,6 @@ public class VariacRenderer extends CEEKineticRenderer<VariacBlockEntity> {
 
     @Override
     protected SuperByteBuffer getRotatedModel(VariacBlockEntity be, State<VariacBlockEntity> state) {
-        return CachedBuffers.partialFacing(CEEPartialModels.VARIAC_SHAFT, state.blockState, Direction.WEST);
+        return CachedBuffers.partialFacing(CEEPartialModels.VARIAC_SHAFT, be.getBlockState(), Direction.WEST);
     }
 }
