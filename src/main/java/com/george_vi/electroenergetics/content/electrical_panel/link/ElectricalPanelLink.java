@@ -1,11 +1,12 @@
 package com.george_vi.electroenergetics.content.electrical_panel.link;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlockEntity;
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -119,7 +120,7 @@ public interface ElectricalPanelLink extends MenuProvider {
 
     @Environment(EnvType.CLIENT)
     default void renderLinkAntenna(ElectricalPanelBlockEntity be, PoseStack ms,
-                                   MultiBufferSource buffer, int light) {
+                                   SubmitNodeCollector queue, int light) {
         if (Arrays.stream(getLinkFrequencies()).allMatch(ItemStack::isEmpty))
             return;
 
@@ -135,7 +136,7 @@ public interface ElectricalPanelLink extends MenuProvider {
                         CEEPartialModels.PANEL_ATTACHMENT_LINK_ANTENNA_POWERED :
                         CEEPartialModels.PANEL_ATTACHMENT_LINK_ANTENNA, be.getBlockState())
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.CUTOUT));
+                .submit(ms, queue);
     }
 
     default boolean hasReturnToZeroOption() {

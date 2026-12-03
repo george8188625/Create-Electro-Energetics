@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.fuse.fuse_held;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.CEETags;
 import com.george_vi.electroenergetics.CreateElectroEnergetics;
@@ -7,7 +9,6 @@ import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
@@ -38,7 +39,7 @@ public abstract class FuseHoldable {
     public abstract NonNullList<ItemStack> getDrops(CompoundTag data);
 
     @Environment(EnvType.CLIENT)
-    public abstract void render(CompoundTag data, PoseStack pose, MultiBufferSource buffer, int light);
+    public abstract void render(CompoundTag data, PoseStack pose, SubmitNodeCollector queue, int light);
 
     public Identifier getID() {
         for (Map.Entry<Identifier, FuseHoldable> e : ALL.entrySet()) {
@@ -74,10 +75,10 @@ public abstract class FuseHoldable {
         }
 
         @Override
-        public void render(CompoundTag data, PoseStack pose, MultiBufferSource buffer, int light) {
+        public void render(CompoundTag data, PoseStack pose, SubmitNodeCollector queue, int light) {
             CachedBuffers.partial(CEEPartialModels.FUSE_HOLDER_COPPER_CONDUCTOR, Blocks.ANDESITE.defaultBlockState())
                     .light(light)
-                    .renderInto(pose, buffer.getBuffer(RenderType.cutout()));
+                    .submit(pose, queue);
         }
 
         @Override

@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.fuse.fuse_held;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEBlocks;
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.CEETags;
@@ -10,7 +12,6 @@ import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
@@ -70,11 +71,11 @@ public class FuseHeldSwitch extends FuseHoldable {
     }
 
     @Override
-    public void render(CompoundTag data, PoseStack pose, MultiBufferSource buffer, int light) {
+    public void render(CompoundTag data, PoseStack pose, SubmitNodeCollector queue, int light) {
         CachedBuffers.partial(data.getBooleanOr("Closed", false) ? CEEPartialModels.FUSE_HOLDER_SWITCH_CLOSED :
                         CEEPartialModels.FUSE_HOLDER_SWITCH, Blocks.ANDESITE.defaultBlockState())
                 .light(light)
-                .renderInto(pose, buffer.getBuffer(RenderType.solid()));
+                .submit(pose, queue);
     }
 
     @Override

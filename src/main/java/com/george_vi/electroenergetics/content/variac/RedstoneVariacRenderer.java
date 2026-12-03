@@ -1,11 +1,12 @@
 package com.george_vi.electroenergetics.content.variac;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.catnip.theme.Color;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
@@ -17,7 +18,7 @@ public class RedstoneVariacRenderer extends SafeBlockEntityRenderer<RedstoneVari
     }
 
     @Override
-    protected void renderSafe(RedstoneVariacBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+    protected void renderSafe(RedstoneVariacBlockEntity be, float partialTicks, PoseStack ms, SubmitNodeCollector queue, int light, int overlay) {
         int rot = 0;
 
         Direction facing = be.getBlockState().getValue(VariacBlock.HORIZONTAL_FACING);
@@ -37,7 +38,7 @@ public class RedstoneVariacRenderer extends SafeBlockEntityRenderer<RedstoneVari
                 .rotateYDegrees(progress * 270 + rot)
                 .uncenter()
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                .submit(ms, queue);
 
         if (progress < 0.01)
             return;
@@ -48,6 +49,6 @@ public class RedstoneVariacRenderer extends SafeBlockEntityRenderer<RedstoneVari
                 .uncenter()
                 .light(light)
                 .color(Color.mixColors(0x650101, 0xCD0000, progress))
-                .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                .submit(ms, queue);
     }
 }

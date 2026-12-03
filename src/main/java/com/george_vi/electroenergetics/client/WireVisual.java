@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.client;
 
+import net.minecraft.util.LightCoordsUtil;
+
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.foundation.QuadraticWireHelper;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
@@ -20,7 +22,6 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
@@ -180,9 +181,9 @@ public class WireVisual implements EffectVisual<WireEffect>, LightUpdatedVisual,
                 .rotateY((float) Mth.atan2(startNext.x() - start.x(), startNext.z() - start.z()))
                 .rotateX(-(float) Mth.atan2(startNext.y - start.y, Math.hypot(startNext.x - start.x, startNext.z - start.z)))
                 .rotateZ(0.001f)
-                .light(startBlockPos.equals(startNextBlockPos) ? LevelRenderer.getLightColor(level, startNextBlockPos) :
-                        WireRenderer.maxLightLevel(LevelRenderer.getLightColor(level, startNextBlockPos),
-                                LevelRenderer.getLightColor(level, startBlockPos)))
+                .light(startBlockPos.equals(startNextBlockPos) ? LightCoordsUtil.getLightCoords(level, startNextBlockPos) :
+                        WireRenderer.maxLightLevel(LightCoordsUtil.getLightCoords(level, startNextBlockPos),
+                                LightCoordsUtil.getLightCoords(level, startBlockPos)))
                 .setChanged();
 
         endInstance.setVisible(true);
@@ -191,9 +192,9 @@ public class WireVisual implements EffectVisual<WireEffect>, LightUpdatedVisual,
                 .rotateY((float) Mth.atan2(endNext.x() - end.x(), endNext.z() - end.z()))
                 .rotateX(-(float) Mth.atan2(endNext.y - end.y, Math.hypot(endNext.x - end.x, endNext.z - end.z)))
                 .rotateZ(0.001f)
-                .light(endBlockPos.equals(endNextBlockPos) ? LevelRenderer.getLightColor(level, endNextBlockPos) :
-                        WireRenderer.maxLightLevel(LevelRenderer.getLightColor(level, endNextBlockPos),
-                                LevelRenderer.getLightColor(level, endBlockPos)))
+                .light(endBlockPos.equals(endNextBlockPos) ? LightCoordsUtil.getLightCoords(level, endNextBlockPos) :
+                        WireRenderer.maxLightLevel(LightCoordsUtil.getLightCoords(level, endNextBlockPos),
+                                LightCoordsUtil.getLightCoords(level, endBlockPos)))
                 .setChanged();
 
     }
@@ -253,9 +254,9 @@ public class WireVisual implements EffectVisual<WireEffect>, LightUpdatedVisual,
                     .rotateX(-(float) Mth.atan2(nextPoint.y - point.y, Math.hypot(nextPoint.x - point.x, nextPoint.z - point.z)))
                     .rotateZ(0.001f)
                     .scaleZ((float) (point.distanceTo(nextPoint) * 2) + 0.02f)
-                    .light(pointBlockPos.equals(nextBlockPos) ? LevelRenderer.getLightColor(level, middleBlockPos) :
-                            WireRenderer.maxLightLevel(LevelRenderer.getLightColor(level, pointBlockPos),
-                                    LevelRenderer.getLightColor(level, nextBlockPos)))
+                    .light(pointBlockPos.equals(nextBlockPos) ? LightCoordsUtil.getLightCoords(level, middleBlockPos) :
+                            WireRenderer.maxLightLevel(LightCoordsUtil.getLightCoords(level, pointBlockPos),
+                                    LightCoordsUtil.getLightCoords(level, nextBlockPos)))
                     .setChanged();
         }
         for (int i = usedInstances; i < instances.size(); i++) {

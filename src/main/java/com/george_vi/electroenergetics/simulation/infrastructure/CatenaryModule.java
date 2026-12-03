@@ -95,9 +95,9 @@ public class CatenaryModule {
                             continue;
                         sd.wireSimulationState.getConnectionsInSection(
                                 SectionPos.asLong(
-                                        SectionPos.x(sectionPos) + direction.getNormal().getX(),
-                                        SectionPos.y(sectionPos) + direction.getNormal().getY(),
-                                        SectionPos.z(sectionPos) + direction.getNormal().getZ()), toCheck::add);
+                                        SectionPos.x(sectionPos) + direction.getUnitVec3i().getX(),
+                                        SectionPos.y(sectionPos) + direction.getUnitVec3i().getY(),
+                                        SectionPos.z(sectionPos) + direction.getUnitVec3i().getZ()), toCheck::add);
                     }
 
                     for (ConnectionEntry connectionEntry : toCheck) {

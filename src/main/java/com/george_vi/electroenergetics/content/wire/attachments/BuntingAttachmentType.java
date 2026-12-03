@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.wire.attachments;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import net.fabricmc.loader.api.FabricLoader;
 
 import com.george_vi.electroenergetics.content.wire.WireAttachment;
@@ -10,7 +12,6 @@ import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import net.mehvahdjukaar.supplementaries.client.renderers.tiles.BuntingBlockTileRenderer;
 import net.mehvahdjukaar.supplementaries.reg.ModRegistry;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,7 +35,7 @@ public class BuntingAttachmentType extends WireAttachmentType {
     }
 
     @Override
-    public void render(PoseStack pose, MultiBufferSource buffer, WireAttachment attachment, Vec3 pos, int light, float pitch) {
+    public void render(PoseStack pose, SubmitNodeCollector queue, WireAttachment attachment, Vec3 pos, int light, float pitch) {
         Minecraft mc = Minecraft.getInstance();
         if (!FabricLoader.getInstance().isModLoaded("supplementaries"))
             return;
@@ -44,7 +45,7 @@ public class BuntingAttachmentType extends WireAttachmentType {
         msr.translate(0.25, -0.19, 0);
 
         DyeColor color = DyeColor.byName(attachment.data.getStringOr("BaseColor", ""), DyeColor.WHITE);
-        BuntingBlockTileRenderer.renderBunting(color, Direction.WEST, 0, pose, null, buffer, light, OverlayTexture.NO_OVERLAY, BlockPos.containing(pos), mc.level.getGameTime());
+        BuntingBlockTileRenderer.renderBunting(color, Direction.WEST, 0, pose, null, queue, light, OverlayTexture.NO_OVERLAY, BlockPos.containing(pos), mc.level.getGameTime());
     }
 
     @Override

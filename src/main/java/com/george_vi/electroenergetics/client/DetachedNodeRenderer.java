@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.client;
 
+import net.minecraft.util.LightCoordsUtil;
+
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
@@ -7,8 +11,6 @@ import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
@@ -18,7 +20,7 @@ import net.fabricmc.api.Environment;
 
 public class DetachedNodeRenderer {
     @Environment(EnvType.CLIENT)
-    public static void render(ClientLevel level, PoseStack pose, MultiBufferSource buffer, Camera camera) {
+    public static void render(ClientLevel level, PoseStack pose, SubmitNodeCollector queue, Camera camera) {
         Minecraft mc = Minecraft.getInstance();
 
         pose.pushPose();
@@ -30,8 +32,8 @@ public class DetachedNodeRenderer {
                 continue;
             CachedBuffers.partial(CEEPartialModels.WIRE_TIE, Blocks.ANDESITE.defaultBlockState())
                     .translate(pos)
-                    .light(LevelRenderer.getLightColor(level, BlockPos.containing(pos)))
-                    .renderInto(pose, buffer.getBuffer(RenderType.cutout()));
+                    .light(LightCoordsUtil.getLightCoords(level, BlockPos.containing(pos)))
+                    .submit(pose, queue);
         }
 
         pose.popPose();

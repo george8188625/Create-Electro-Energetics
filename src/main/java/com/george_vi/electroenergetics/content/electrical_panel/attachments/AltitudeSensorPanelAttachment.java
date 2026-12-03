@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.electrical_panel.attachments;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import net.fabricmc.loader.api.FabricLoader;
 
 import com.george_vi.electroenergetics.CEEPartialModels;
@@ -14,7 +16,6 @@ import com.george_vi.electroenergetics.compat.sable.SableCompanion;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Position;
 import net.minecraft.network.chat.Component;
@@ -39,7 +40,7 @@ public class AltitudeSensorPanelAttachment extends PanelAttachment {
     }
 
     @Override
-    public void render(ElectricalPanelBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+    public void render(ElectricalPanelBlockEntity be, float partialTicks, PoseStack ms, SubmitNodeCollector queue, int light, int overlay) {
         double visualHeight = Mth.lerp(partialTicks, prevVisualHeight, this.visualHeight);
         transformPose(ms, be);
 
@@ -48,7 +49,7 @@ public class AltitudeSensorPanelAttachment extends PanelAttachment {
                                 CEEPartialModels.PANEL_ATTACHMENT_SIM_LINEAR_ALTITUDE_SENSOR,
                         be.getBlockState())
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.CUTOUT));
+                .submit(ms, queue);
 
         if (!FabricLoader.getInstance().isModLoaded("simulated"))
             return;
@@ -69,7 +70,7 @@ public class AltitudeSensorPanelAttachment extends PanelAttachment {
         dialBuffer
                 .translate(0, 0, 5/16f)
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+                .submit(ms, queue);
     }
 
     @Override

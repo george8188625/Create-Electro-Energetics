@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.clamp_meter;
 
+import net.minecraft.util.LightCoordsUtil;
+
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEItems;
 import com.george_vi.electroenergetics.CreateElectroEnergetics;
 import com.george_vi.electroenergetics.content.linemans_stick.LinemansStickClientHandler;
@@ -15,8 +19,6 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -32,7 +34,7 @@ public class ClampMeterRenderer extends CustomRenderedItemModelRenderer {
     protected static final PartialModel METER = PartialModel.of(CreateElectroEnergetics.rl("item/clamp_meter"));
 
     @Override
-    protected void render(ItemStack stack, CustomRenderedItemModel model, PartialItemModelRenderer renderer, ItemDisplayContext transformType, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+    protected void render(ItemStack stack, CustomRenderedItemModel model, PartialItemModelRenderer renderer, ItemDisplayContext transformType, PoseStack ms, SubmitNodeCollector queue, int light, int overlay) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null)
             return;
@@ -47,7 +49,7 @@ public class ClampMeterRenderer extends CustomRenderedItemModelRenderer {
 
 
     @Environment(EnvType.CLIENT)
-    public static void renderFirstPerson(ClientLevel level, PoseStack pose, MultiBufferSource buffer, Camera camera) {
+    public static void renderFirstPerson(ClientLevel level, PoseStack pose, SubmitNodeCollector queue, Camera camera) {
 
         Minecraft mc = Minecraft.getInstance();
         if (camera.isDetached() || mc.player == null)
@@ -79,7 +81,7 @@ public class ClampMeterRenderer extends CustomRenderedItemModelRenderer {
 
         Vec3 diff = hitPos.subtract(base);
 
-        int light = LevelRenderer.getLightColor(level, player.blockPosition());
+        int light = LightCoordsUtil.getLightCoords(level, player.blockPosition());
 
         double poleLength = diff.length();
         double hypot = Math.hypot(diff.x(), diff.z());
@@ -88,7 +90,7 @@ public class ClampMeterRenderer extends CustomRenderedItemModelRenderer {
                 .rotateX(-(float) Mth.atan2(diff.y(), hypot) + Mth.HALF_PI)
                 .light(light)
                 .translate(-0.5, poleLength - 0.75f, -0.5)
-                .renderInto(pose, buffer.getBuffer(RenderType.cutout()));
+                .submit(pose, queue);
 
         pose.popPose();
     }

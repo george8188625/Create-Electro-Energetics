@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.electrical_panel.attachments;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.CEESoundEvents;
 import com.george_vi.electroenergetics.content.cut_off_switch.SwitchingBehaviour;
@@ -15,7 +17,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -48,26 +49,26 @@ public class MomentarySwitchPanelAttachment extends PanelAttachment implements E
 
     @Override
     public void render(ElectricalPanelBlockEntity be, float partialTicks, PoseStack ms,
-                       MultiBufferSource buffer, int light, int overlay) {
+                       SubmitNodeCollector queue, int light, int overlay) {
         transformPose(ms, be);
-        renderLinkAntenna(be, ms, buffer, light);
+        renderLinkAntenna(be, ms, queue, light);
 
         CachedBuffers.partial(miniature() ? (slot.isSixth() ? CEEPartialModels.PANEL_ATTACHMENT_TINY_INDICATOR_BULB : CEEPartialModels.PANEL_ATTACHMENT_SMOL_MOMENTARY_SWITCH) : CEEPartialModels.PANEL_ATTACHMENT_MOMENTARY_SWITCH, be.getBlockState())
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                .submit(ms, queue);
 
         float offset = Mth.lerp(partialTicks, prevOffsetState, offsetState);
         if (color == null)
             CachedBuffers.partial(miniature() ? CEEPartialModels.PANEL_ATTACHMENT_SMOL_MOMENTARY_SWITCH_BUTTON : CEEPartialModels.PANEL_ATTACHMENT_MOMENTARY_SWITCH_BUTTON, be.getBlockState())
                     .translate(0, 0, offset)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                    .submit(ms, queue);
         else
             CachedBuffers.partial(miniature() ? CEEPartialModels.PANEL_ATTACHMENT_SMOL_MOMENTARY_SWITCH_BUTTON_DYEABLE : CEEPartialModels.PANEL_ATTACHMENT_MOMENTARY_SWITCH_BUTTON_DYEABLE, be.getBlockState())
                     .translate(0, 0, offset)
                     .color(color.getFireworkColor())
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                    .submit(ms, queue);
     }
 
     @Override

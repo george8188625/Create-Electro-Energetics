@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.ponder;
 
+import net.minecraft.util.LightCoordsUtil;
+
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.foundation.QuadraticWireHelper;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
@@ -8,8 +12,6 @@ import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.ponder.api.level.PonderLevel;
 import com.zurrtum.create.client.ponder.foundation.element.AnimatedSceneElementBase;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -33,7 +35,7 @@ public class CurrentVisualizationPonderElement extends AnimatedSceneElementBase 
     }
 
     @Override
-    protected void renderLast(PonderLevel world, MultiBufferSource buffer, GuiGraphics graphics, float fade, float pt) {
+    protected void renderLast(PonderLevel world, SubmitNodeCollector queue, GuiGraphics graphics, float fade, float pt) {
         Vec3 pos1 = node1.getPosition(world);
         Vec3 pos2 = node2.getPosition(world);
 
@@ -57,8 +59,8 @@ public class CurrentVisualizationPonderElement extends AnimatedSceneElementBase 
                     .scale(0.1875f + 0.0001f)
                     .uncenter()
                     .disableDiffuse()
-                    .light(LightTexture.FULL_BRIGHT)
-                    .renderInto(graphics.pose(), buffer.getBuffer(RenderType.solid()));
+                    .light(LightCoordsUtil.FULL_BRIGHT)
+                    .renderInto(graphics.pose(), queue.getBuffer(RenderType.solid()));
         }
     }
 }

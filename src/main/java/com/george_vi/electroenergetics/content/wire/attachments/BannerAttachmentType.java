@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.wire.attachments;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.content.wire.WireAttachment;
 import com.george_vi.electroenergetics.content.wire.WireAttachmentType;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -10,7 +12,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BannerRenderer;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -42,7 +43,7 @@ public class BannerAttachmentType extends WireAttachmentType {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void render(PoseStack pose, MultiBufferSource buffer, WireAttachment attachment, Vec3 pos, int light, float pitch) {
+    public void render(PoseStack pose, SubmitNodeCollector queue, WireAttachment attachment, Vec3 pos, int light, float pitch) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null)
             return;
@@ -63,26 +64,26 @@ public class BannerAttachmentType extends WireAttachmentType {
         msr.pushPose();
         msr.rotateXDegrees(180);
         msr.rotateYDegrees(90.1f);
-        renderChain(pose, buffer, light);
+        renderChain(pose, queue, light);
         msr.popPose();
         msr.scale(0.66f);
 
         msr.translate(0, 0.375, 0.07);
-        BannerRenderer.renderPatterns(pose, buffer, light, OverlayTexture.NO_OVERLAY, flag, ModelBakery.BANNER_BASE, true, color, pattern);
+        BannerRenderer.renderPatterns(pose, queue, light, OverlayTexture.NO_OVERLAY, flag, ModelBakery.BANNER_BASE, true, color, pattern);
         msr.translate(0, 0, -0.07);
         msr.rotateYDegrees(180);
         msr.translate(0, 0, 0.07);
-        BannerRenderer.renderPatterns(pose, buffer, light, OverlayTexture.NO_OVERLAY, flag, ModelBakery.BANNER_BASE, true, color, pattern);
+        BannerRenderer.renderPatterns(pose, queue, light, OverlayTexture.NO_OVERLAY, flag, ModelBakery.BANNER_BASE, true, color, pattern);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void render(PoseStack pose, MultiBufferSource buffer, LevelRenderer levelRenderer, WireAttachment attachment, Vec3 pos, int light, float pitch) {
+    public void render(PoseStack pose, SubmitNodeCollector queue, LevelRenderer levelRenderer, WireAttachment attachment, Vec3 pos, int light, float pitch) {
         Frustum frustum = levelRenderer.getFrustum();
         if (!frustum.isVisible(AABB.ofSize(pos, 1.2f, 4, 1.2f).setMaxY(pos.y())))
             return;
 
-        render(pose, buffer, attachment, pos, light, pitch);
+        render(pose, queue, attachment, pos, light, pitch);
     }
 
     @Override

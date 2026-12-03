@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.fuse.fuse_held;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEBlocks;
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.CEETags;
@@ -9,7 +11,6 @@ import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.foundation.render.RenderTypes;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
@@ -55,12 +56,12 @@ public class FuseHeldIndicatorBulb extends FuseHoldable {
     }
 
     @Override
-    public void render(CompoundTag data, PoseStack pose, MultiBufferSource buffer, int light) {
+    public void render(CompoundTag data, PoseStack pose, SubmitNodeCollector queue, int light) {
         float lightStrength = data.getFloatOr("Light", 0f);
         DyeColor color = DyeColor.byName(data.getStringOr("Color", ""), DyeColor.WHITE);
         CachedBuffers.partial(CEEPartialModels.FUSE_HOLDER_INDICATOR_BULB, Blocks.ANDESITE.defaultBlockState())
                 .light(light)
-                .renderInto(pose, buffer.getBuffer(RenderType.cutout()));
+                .submit(pose, queue);
 
         CachedBuffers.partial(CEEPartialModels.INDICATOR_BULB_TUBE, Blocks.ANDESITE.defaultBlockState())
                 .color(color.getTextColor())
@@ -68,7 +69,7 @@ public class FuseHeldIndicatorBulb extends FuseHoldable {
                 .light(light)
                 .disableDiffuse()
                 .scale(0.5f, 0.75f, 0.5f)
-                .renderInto(pose, buffer.getBuffer(lightStrength > 0.01f ? RenderTypes.additive() : RenderType.translucent()));
+                .submit(pose, queue);
 
 
         if (lightStrength > 0.01) {
@@ -84,7 +85,7 @@ public class FuseHeldIndicatorBulb extends FuseHoldable {
                     .translate(0/16f, 7/16f, 8/16f)
                     .scale(1.25f, 2.55f, 1.25f)
                     .translate(-4/16f, -5/16f, -8/16f)
-                    .renderInto(pose, buffer.getBuffer(RenderTypes.additive()));
+                    .submit(pose, queue);
 
             int cubeColor = ((int)(255 * factor) << 16)
                     | ((int)(255 * factor) << 8)
@@ -97,7 +98,7 @@ public class FuseHeldIndicatorBulb extends FuseHoldable {
                     .translate(0/16f, 7/16f, 8/16f)
                     .scale(1, 2.5f, 1)
                     .translate(-4/16f, -5/16f, -8/16f)
-                    .renderInto(pose, buffer.getBuffer(RenderTypes.additive()));
+                    .submit(pose, queue);
 
             int glowColor = ((int)(255 * factor * 3) << 16)
                     | ((int)(255 * factor * 3) << 8)
@@ -110,7 +111,7 @@ public class FuseHeldIndicatorBulb extends FuseHoldable {
                     .translate(0/16f, 7/16f, 8/16f)
                     .scale(0.75f, 2.15f, 0.75f)
                     .translate(-4/16f, -5/16f, -8/16f)
-                    .renderInto(pose, buffer.getBuffer(RenderTypes.additive()));
+                    .submit(pose, queue);
         }
     }
 

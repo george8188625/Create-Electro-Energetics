@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.gauge;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.zurrtum.create.client.AllPartialModels;
@@ -8,7 +10,6 @@ import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import com.zurrtum.create.catnip.data.Iterate;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
@@ -31,7 +32,7 @@ public class ElectricGaugeRenderer extends SafeBlockEntityRenderer<ElectricGauge
     }
 
     @Override
-    protected void renderSafe(ElectricGaugeBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+    protected void renderSafe(ElectricGaugeBlockEntity be, float partialTicks, PoseStack ms, SubmitNodeCollector queue, int light, int overlay) {
         BlockState gaugeState = be.getBlockState();
 
         PartialModel partialModel = (voltmeter ? AllPartialModels.GAUGE_HEAD_SPEED : AllPartialModels.GAUGE_HEAD_STRESS);
@@ -47,7 +48,7 @@ public class ElectricGaugeRenderer extends SafeBlockEntityRenderer<ElectricGauge
                     facing))
                 continue;
 
-            VertexConsumer vb = buffer.getBuffer(RenderType.solid());
+            VertexConsumer vb = queue.getBuffer(RenderType.solid());
             rotateBufferTowards(dialBuffer, facing).translate(0, dialPivot, dialPivot)
                     .rotate((float) (Math.PI / 2 * -progress), Direction.EAST)
                     .translate(0, -dialPivot, -dialPivot)
@@ -58,7 +59,7 @@ public class ElectricGaugeRenderer extends SafeBlockEntityRenderer<ElectricGauge
         }
     }
 
-    protected SuperByteBuffer rotateBufferTowards(SuperByteBuffer buffer, Direction target) {
-        return buffer.rotateCentered((float) ((-target.toYRot() - 90) / 180 * Math.PI), Direction.UP);
+    protected SuperByteBuffer rotateBufferTowards(SuperByteBuffer queue, Direction target) {
+        return queue.rotateCentered((float) ((-target.toYRot() - 90) / 180 * Math.PI), Direction.UP);
     }
 }

@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.fuse.fuse_held;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEBlocks;
 import com.george_vi.electroenergetics.CEEDataComponents;
 import com.george_vi.electroenergetics.CEEPartialModels;
@@ -14,7 +16,6 @@ import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
@@ -91,10 +92,10 @@ public class FuseHeldFuse extends FuseHoldable {
     }
 
     @Override
-    public void render(CompoundTag data, PoseStack pose, MultiBufferSource buffer, int light) {
+    public void render(CompoundTag data, PoseStack pose, SubmitNodeCollector queue, int light) {
         CachedBuffers.partial(data.getBooleanOr("Broken", false) ? CEEPartialModels.FUSE_HOLDER_BROKEN_FUSE : CEEPartialModels.FUSE_HOLDER_FUSE, Blocks.ANDESITE.defaultBlockState())
                 .light(light)
-                .renderInto(pose, buffer.getBuffer(RenderType.cutout()));
+                .submit(pose, queue);
     }
 
     @Override

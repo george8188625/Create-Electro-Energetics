@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.electrical_panel.attachments;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.CreateElectroEnergetics;
 import com.george_vi.electroenergetics.config.CEEConfigs;
@@ -25,7 +27,6 @@ import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -71,14 +72,14 @@ public class TransformerAttachment extends PanelAttachment {
 
     @Override
     public void render(ElectricalPanelBlockEntity be, float partialTicks, PoseStack ms,
-                       MultiBufferSource buffer, int light, int overlay) {
+                       SubmitNodeCollector queue, int light, int overlay) {
         transformPose(ms, be);
         CachedBuffers.partial(blown ?
                                 CEEPartialModels.PANEL_ATTACHMENT_SMOL_TRANSFORMER_BLOWN :
                                 CEEPartialModels.PANEL_ATTACHMENT_SMOL_TRANSFORMER,
                         be.getBlockState())
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+                .submit(ms, queue);
     }
 
     @Override

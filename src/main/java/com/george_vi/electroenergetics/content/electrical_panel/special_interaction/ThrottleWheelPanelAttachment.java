@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.electrical_panel.special_interaction;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlockEntity;
 import com.george_vi.electroenergetics.content.electrical_panel.attachments.PanelAttachment;
@@ -15,7 +17,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -51,33 +52,33 @@ public class ThrottleWheelPanelAttachment extends PanelAttachment implements Ele
 
     @Override
     public void render(ElectricalPanelBlockEntity be, float partialTicks, PoseStack ms,
-                       MultiBufferSource buffer, int light, int overlay) {
+                       SubmitNodeCollector queue, int light, int overlay) {
         transformPose(ms, be);
 
         CachedBuffers.partial(CEEPartialModels.PANEL_ATTACHMENT_STEERING_WHEEL, be.getBlockState())
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                .submit(ms, queue);
 
         float angle = Mth.lerp(partialTicks, prevLeverAngle, leverAngle);
         CachedBuffers.partial(CEEPartialModels.PANEL_ATTACHMENT_STEERING_WHEEL_WHEEL, be.getBlockState())
                 .rotateZCenteredDegrees(angle)
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                .submit(ms, queue);
 
         if (color == null)
             CachedBuffers.partial(CEEPartialModels.PANEL_ATTACHMENT_STEERING_WHEEL_WHEEL_HANDLE, be.getBlockState())
                     .rotateZCenteredDegrees(angle)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                    .submit(ms, queue);
         else
             CachedBuffers.partial(CEEPartialModels.PANEL_ATTACHMENT_STEERING_WHEEL_WHEEL_HANDLE_DYEABLE, be.getBlockState())
                     .rotateZCenteredDegrees(angle)
                     .color(color.getFireworkColor())
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                    .submit(ms, queue);
 
         ms.translate(4/16f, -2/16f, 0);
-        renderLinkAntenna(be, ms, buffer, light);
+        renderLinkAntenna(be, ms, queue, light);
     }
 
     @Override

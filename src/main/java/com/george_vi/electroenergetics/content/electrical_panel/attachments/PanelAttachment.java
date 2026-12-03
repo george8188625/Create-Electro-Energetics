@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.electrical_panel.attachments;
 
+import net.minecraft.util.LightCoordsUtil;
+
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.content.electrical_panel.*;
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
@@ -10,8 +14,6 @@ import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -57,7 +59,7 @@ public abstract class PanelAttachment {
 
     @Environment(EnvType.CLIENT)
     public abstract void render(ElectricalPanelBlockEntity be, float partialTicks, PoseStack ms,
-                                MultiBufferSource buffer, int light, int overlay);
+                                SubmitNodeCollector queue, int light, int overlay);
 
     @Environment(EnvType.CLIENT)
     public void transformPose(PoseStack ms, ElectricalPanelBlockEntity be) {
@@ -154,7 +156,7 @@ public abstract class PanelAttachment {
     @Environment(EnvType.CLIENT)
     @SuppressWarnings("unused")
     public void renderLabel(ElectricalPanelBlockEntity be, float partialTicks, PoseStack ms,
-                            MultiBufferSource buffer, int light, int overlay) {
+                            SubmitNodeCollector queue, int light, int overlay) {
         Direction facing = be.getBlockState().getValue(ElectricalPanelBlock.FACING);
         boolean isHorizontal = slot.isHorizontal;
         int fullWidth = slot.fullWidth;
@@ -178,8 +180,8 @@ public abstract class PanelAttachment {
                 )
                 .scale(-scale, -scale, -scale);
 
-        mc.font.drawInBatch(label, -fullWidth - width / 2f, 0, 0xffffff, true, ms.last().pose(), buffer,
-                Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+        mc.font.drawInBatch(label, -fullWidth - width / 2f, 0, 0xffffff, true, ms.last().pose(), queue,
+                Font.DisplayMode.NORMAL, 0, LightCoordsUtil.FULL_BRIGHT);
     }
 
     public @NotNull ItemStack defaultDroppedStack() {

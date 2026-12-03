@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.electrical_panel.attachments;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.CreateElectroEnergetics;
 import com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlockEntity;
@@ -15,7 +17,6 @@ import com.george_vi.electroenergetics.compat.sable.SubLevelAccess;
 import com.zurrtum.create.client.catnip.lang.Lang;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -71,30 +72,30 @@ public class VelocitySensorPanelAttachment extends PanelAttachment {
 
     @Override
     public void render(ElectricalPanelBlockEntity be, float partialTicks, PoseStack ms,
-                       MultiBufferSource buffer, int light, int overlay) {
+                       SubmitNodeCollector queue, int light, int overlay) {
         transformPose(ms, be);
         float progress = Mth.lerp(partialTicks, prevDialState, dialState);
 
         if (wide) {
             CachedBuffers.partial(CEEPartialModels.PANEL_ATTACHMENT_VELOCITY_SENSOR_WIDE, be.getBlockState())
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                    .submit(ms, queue);
 
             CachedBuffers.partial(CEEPartialModels.PANEL_ATTACHMENT_DIAL, be.getBlockState())
                     .translate(3.5 / 16f, 8 / 16f, 8.75 / 16f)
                     .rotateZ(Mth.PI * -progress + Mth.HALF_PI)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                    .submit(ms, queue);
         } else {
             CachedBuffers.partial(CEEPartialModels.PANEL_ATTACHMENT_VELOCITY_SENSOR, be.getBlockState())
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                    .submit(ms, queue);
 
             CachedBuffers.partial(CEEPartialModels.PANEL_ATTACHMENT_DIAL, be.getBlockState())
                     .translate(3.5 / 16f, 6.5 / 16f, 8.75 / 16f)
                     .rotateZ(Mth.PI / 2 * progress)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                    .submit(ms, queue);
         }
     }
 

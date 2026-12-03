@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.electrical_panel.special_interaction;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlockEntity;
 import com.george_vi.electroenergetics.content.electrical_panel.attachments.PanelAttachment;
@@ -17,7 +19,6 @@ import com.zurrtum.create.AllItems;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import com.zurrtum.create.client.catnip.lang.Lang;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -57,16 +58,16 @@ public class AnalogLeverPanelAttachment extends PanelAttachment implements Elect
 
     @Override
     public void render(ElectricalPanelBlockEntity be, float partialTicks, PoseStack ms,
-                       MultiBufferSource buffer, int light, int overlay) {
+                       SubmitNodeCollector queue, int light, int overlay) {
         transformPose(ms, be);
 
-        renderLinkAntenna(be, ms, buffer, light);
+        renderLinkAntenna(be, ms, queue, light);
 
         CachedBuffers.partial(miniature() || slot.isSixth() ?
                         CEEPartialModels.PANEL_ATTACHMENT_ANALOG_LEVER_SMOL :
                         CEEPartialModels.PANEL_ATTACHMENT_ANALOG_LEVER, be.getBlockState())
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                .submit(ms, queue);
 
         float angle = Mth.lerp(partialTicks, prevLeverAngle, leverAngle);
 
@@ -76,7 +77,7 @@ public class AnalogLeverPanelAttachment extends PanelAttachment implements Elect
                     .rotateXDegrees(angle)
                     .translate(miniature() ? -6 / 16f : -5 / 16f, -8 / 16f, -10 / 16f)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                    .submit(ms, queue);
         }
 
         if (color == null)
@@ -85,7 +86,7 @@ public class AnalogLeverPanelAttachment extends PanelAttachment implements Elect
                     .rotateXDegrees(angle)
                     .translate(miniature() ? -6 / 16f : -5 / 16f, -8 / 16f, -10 / 16f)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                    .submit(ms, queue);
         else
             CachedBuffers.partial(style.leverHeadDyeable, be.getBlockState())
                     .translate(5 / 16f, 8 / 16f, 10 / 16f)
@@ -93,7 +94,7 @@ public class AnalogLeverPanelAttachment extends PanelAttachment implements Elect
                     .translate(miniature() ? -6 / 16f : -5 / 16f, -8 / 16f, -10 / 16f)
                     .color(color.getFireworkColor())
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                    .submit(ms, queue);
     }
 
     @Override

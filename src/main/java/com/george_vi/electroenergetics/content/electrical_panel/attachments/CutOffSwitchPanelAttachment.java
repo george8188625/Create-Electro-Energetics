@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.electrical_panel.attachments;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.CEESoundEvents;
 import com.george_vi.electroenergetics.content.cut_off_switch.SwitchingBehaviour;
@@ -18,7 +20,6 @@ import com.zurrtum.create.Create;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import com.zurrtum.create.client.catnip.lang.Lang;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -53,14 +54,14 @@ public class CutOffSwitchPanelAttachment extends PanelAttachment implements Elec
 
     @Override
     public void render(ElectricalPanelBlockEntity be, float partialTicks, PoseStack ms,
-                       MultiBufferSource buffer, int light, int overlay) {
+                       SubmitNodeCollector queue, int light, int overlay) {
         transformPose(ms, be);
 
-        renderLinkAntenna(be, ms, buffer, light);
+        renderLinkAntenna(be, ms, queue, light);
 
         CachedBuffers.partial(miniature() ? (slot.isSixth() ? CEEPartialModels.PANEL_ATTACHMENT_TINY_SWITCH : style.miniatureBody) : style.body, be.getBlockState())
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                .submit(ms, queue);
 
         float angle = Mth.lerp(partialTicks, prevLeverAngle, leverAngle);
         switch (style) {
@@ -71,7 +72,7 @@ public class CutOffSwitchPanelAttachment extends PanelAttachment implements Elec
                             .rotateXDegrees(angle)
                             .translate(miniature() ? -6/16f : -5/16f, -8/16f, -10/16f)
                             .light(light)
-                            .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                            .submit(ms, queue);
                 else
                     CachedBuffers.partial(CEEPartialModels.PANEL_ATTACHMENT_CUT_OFF_SWITCH_LEVER_DYEABLE, be.getBlockState())
                             .translate(5/16f, 8/16f, 10/16f)
@@ -79,7 +80,7 @@ public class CutOffSwitchPanelAttachment extends PanelAttachment implements Elec
                             .translate(miniature() ? -6/16f : -5/16f, -8/16f, -10/16f)
                             .color(color.getFireworkColor())
                             .light(light)
-                            .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                            .submit(ms, queue);
             }
             case BUTTON -> {
                 if (color == null)
@@ -88,7 +89,7 @@ public class CutOffSwitchPanelAttachment extends PanelAttachment implements Elec
                                     CEEPartialModels.PANEL_ATTACHMENT_MOMENTARY_SWITCH_BUTTON, be.getBlockState())
                             .translate(0, 0, angle)
                             .light(light)
-                            .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                            .submit(ms, queue);
                 else
                     CachedBuffers.partial(miniature() ?
                                     CEEPartialModels.PANEL_ATTACHMENT_SMOL_MOMENTARY_SWITCH_BUTTON_DYEABLE :
@@ -96,7 +97,7 @@ public class CutOffSwitchPanelAttachment extends PanelAttachment implements Elec
                             .translate(0, 0, angle)
                             .color(color.getFireworkColor())
                             .light(light)
-                            .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                            .submit(ms, queue);
             }
             case DIAL -> {
                 if (color == null)
@@ -105,7 +106,7 @@ public class CutOffSwitchPanelAttachment extends PanelAttachment implements Elec
                             .rotateZDegrees(angle)
                             .translate(-5/16f, -8/16f, -10/16f)
                             .light(light)
-                            .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                            .submit(ms, queue);
                 else
                     CachedBuffers.partial(CEEPartialModels.PANEL_ATTACHMENT_CUT_OFF_SWITCH_DIAL_DYEABLE, be.getBlockState())
                             .translate(miniature() ? 4/16f : 5/16f, 8/16f, 10/16f)
@@ -113,7 +114,7 @@ public class CutOffSwitchPanelAttachment extends PanelAttachment implements Elec
                             .translate(-5/16f, -8/16f, -10/16f)
                             .color(color.getFireworkColor())
                             .light(light)
-                            .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                            .submit(ms, queue);
             }
         }
     }

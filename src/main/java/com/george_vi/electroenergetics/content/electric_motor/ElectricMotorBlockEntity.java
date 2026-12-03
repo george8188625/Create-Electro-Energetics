@@ -253,7 +253,7 @@ public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity {
 
             vec = VecHelper.rotateCentered(vec, AngleHelper.horizontalAngle(getSide()), Direction.Axis.Y);
             vec = VecHelper.rotateCentered(vec, AngleHelper.verticalAngle(getSide()), Direction.Axis.X);
-            vec = vec.subtract(Vec3.atLowerCornerOf(facing.getNormal())
+            vec = vec.subtract(Vec3.atLowerCornerOf(facing.getUnitVec3i())
                     .scale(2 / 16f));
 
             return vec;

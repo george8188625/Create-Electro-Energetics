@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.client;
 
+import net.minecraft.util.LightCoordsUtil;
+
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEBlocks;
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.CEERegistries;
@@ -34,8 +38,6 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -74,11 +76,11 @@ public class WireRenderer {
         if (!(levelRenderer instanceof LevelRendererAccessor acc))
             return;
 
-        MultiBufferSource buffer = acc.electroEnergetics$getRenderBuffers().bufferSource();
+        SubmitNodeCollector queue = acc.electroEnergetics$getRenderBuffers().bufferSource();
 
-        LinemansStickRenderer.renderFirstPerson(level, pose, buffer, camera);
-        ClampMeterRenderer.renderFirstPerson(level, pose, buffer, camera);
-        DetachedNodeRenderer.render(level, pose, buffer, camera);
+        LinemansStickRenderer.renderFirstPerson(level, pose, queue, camera);
+        ClampMeterRenderer.renderFirstPerson(level, pose, queue, camera);
+        DetachedNodeRenderer.render(level, pose, queue, camera);
 
         Map<InWorldNode, List<Vec3>> outerInsulatorJumpers = new HashMap<>();
 
@@ -127,10 +129,10 @@ public class WireRenderer {
                             .rotateY((float) Math.atan2(nextPoint.x() - point.x(), nextPoint.z() - point.z()))
                             .rotateX(-(float) Math.atan2(nextPoint.y - point.y, Math.hypot(nextPoint.x - point.x, nextPoint.z - point.z)))
                             .scale(catenaryThickness, catenaryThickness, (float) (point.distanceTo(nextPoint) * 2) + 0.02f)
-                            .light(BlockPos.containing(point).equals(BlockPos.containing(nextPoint)) ? LevelRenderer.getLightColor(level, BlockPos.containing(point.add(nextPoint).scale(0.5))) :
-                                    maxLightLevel(LevelRenderer.getLightColor(level, BlockPos.containing(point)),
-                                            LevelRenderer.getLightColor(level, BlockPos.containing(nextPoint))))
-                            .renderInto(pose, buffer.getBuffer(RenderType.solid()));
+                            .light(BlockPos.containing(point).equals(BlockPos.containing(nextPoint)) ? LightCoordsUtil.getLightCoords(level, BlockPos.containing(point.add(nextPoint).scale(0.5))) :
+                                    maxLightLevel(LightCoordsUtil.getLightCoords(level, BlockPos.containing(point)),
+                                            LightCoordsUtil.getLightCoords(level, BlockPos.containing(nextPoint))))
+                            .submit(pose, queue);
                 }
                 boolean isStartingLow = CEEBlocks.CATENARY_HOLDER.has(startingState) && startingState.getValue(CatenaryHolderBlock.STYLE).isLow();
                 boolean isEndingLow = CEEBlocks.CATENARY_HOLDER.has(endingState) && endingState.getValue(CatenaryHolderBlock.STYLE).isLow();
@@ -162,10 +164,10 @@ public class WireRenderer {
                             .rotateY((float) Math.atan2(nextPoint.x() - point.x(), nextPoint.z() - point.z()))
                             .rotateX(-(float) Math.atan2(nextPoint.y - point.y, Math.hypot(nextPoint.x - point.x, nextPoint.z - point.z)))
                             .scale(catenaryThickness, catenaryThickness, (float) (point.distanceTo(nextPoint) * 2) + 0.02f)
-                            .light(BlockPos.containing(point).equals(BlockPos.containing(nextPoint)) ? LevelRenderer.getLightColor(level, BlockPos.containing(point.add(nextPoint).scale(0.5))) :
-                                    maxLightLevel(LevelRenderer.getLightColor(level, BlockPos.containing(point)),
-                                            LevelRenderer.getLightColor(level, BlockPos.containing(nextPoint))))
-                            .renderInto(pose, buffer.getBuffer(RenderType.solid()));
+                            .light(BlockPos.containing(point).equals(BlockPos.containing(nextPoint)) ? LightCoordsUtil.getLightCoords(level, BlockPos.containing(point.add(nextPoint).scale(0.5))) :
+                                    maxLightLevel(LightCoordsUtil.getLightCoords(level, BlockPos.containing(point)),
+                                            LightCoordsUtil.getLightCoords(level, BlockPos.containing(nextPoint))))
+                            .submit(pose, queue);
                     if (i == 0)
                         continue;
                     if (i == upperWirePoints.size() - 1)
@@ -188,11 +190,11 @@ public class WireRenderer {
                             .rotateY((float) Math.atan2(closest.x() - point.x(), closest.z() - point.z()))
                             .rotateX(-(float) Math.atan2(closest.y - point.y, Math.hypot(closest.x - point.x, closest.z - point.z)))
                             .scale(catenaryThickness * 0.66f, catenaryThickness * 0.66f, (float) (point.distanceTo(closest) * 2) + 0.02f)
-                            .light(BlockPos.containing(point).equals(BlockPos.containing(closest)) ? LevelRenderer.getLightColor(level, BlockPos.containing(point.add(closest).scale(0.5))) :
-                                    maxLightLevel(LevelRenderer.getLightColor(level, BlockPos.containing(point)),
-                                            LevelRenderer.getLightColor(level, BlockPos.containing(closest))))
+                            .light(BlockPos.containing(point).equals(BlockPos.containing(closest)) ? LightCoordsUtil.getLightCoords(level, BlockPos.containing(point.add(closest).scale(0.5))) :
+                                    maxLightLevel(LightCoordsUtil.getLightCoords(level, BlockPos.containing(point)),
+                                            LightCoordsUtil.getLightCoords(level, BlockPos.containing(closest))))
                             .rotateZDegrees(45)
-                            .renderInto(pose, buffer.getBuffer(RenderType.solid()));
+                            .submit(pose, queue);
                 }
             }
 
@@ -232,7 +234,7 @@ public class WireRenderer {
                     if (birdPos >= wirePoints.size())
                         continue;
 
-                    renderBird(wirePoints.get(birdPos), pos1, pos2, pose, buffer);
+                    renderBird(wirePoints.get(birdPos), pos1, pos2, pose, queue);
                 }
             }
 
@@ -254,8 +256,8 @@ public class WireRenderer {
                 double angleY = Math.toDegrees(Math.atan2(pos2.x - pos1.x, pos2.z - pos1.z)) + 90;
                 msr.rotateYDegrees((float) angleY);
                 msr.rotateXDegrees(180);
-                int light = LevelRenderer.getLightColor(level, BlockPos.containing(offset));
-                attachmentType.type.render(pose, buffer, levelRenderer, attachmentType, offset, light, elevation);
+                int light = LightCoordsUtil.getLightCoords(level, BlockPos.containing(offset));
+                attachmentType.type.render(pose, queue, levelRenderer, attachmentType, offset, light, elevation);
                 pose.popPose();
                 mc.getProfiler().pop();
             }
@@ -274,7 +276,7 @@ public class WireRenderer {
                     renderedPoints = QuadraticWireHelper.cablePointsRaw(pos1, pos2, wireData.getSag(distance));
 
                 if (renderImmediately)
-                    renderWire(renderedPoints, pos1, pos2, pose, buffer, levelRenderer, wireData.wireType(), level);
+                    renderWire(renderedPoints, pos1, pos2, pose, queue, levelRenderer, wireData.wireType(), level);
 
                 if (points.size() >= 10) {
                     if (isBlock1Outer) {
@@ -286,9 +288,9 @@ public class WireRenderer {
                                 .rotateY((float) Math.atan2(nextPoint.x() - pos1.x(), nextPoint.z() - pos1.z()))
                                 .rotateX(-(float) Math.atan2(nextPoint.y - pos1.y, 
                                         Math.hypot(nextPoint.x - pos1.x, nextPoint.z - pos1.z)))
-                                .light(LevelRenderer.getLightColor(level, 
+                                .light(LightCoordsUtil.getLightCoords(level, 
                                         BlockPos.containing(pos1.add(nextPoint).scale(0.5))))
-                                .renderInto(pose, buffer.getBuffer(RenderType.solid()));
+                                .submit(pose, queue);
 
                         outerInsulatorJumpers.computeIfAbsent(node1, (k) -> new ArrayList<>())
                                 .add(nextPoint);
@@ -303,9 +305,9 @@ public class WireRenderer {
                                 .rotateY((float) Math.atan2(nextPoint.x() - pos2.x(), nextPoint.z() - pos2.z()))
                                 .rotateX(-(float) Math.atan2(nextPoint.y - pos2.y,
                                         Math.hypot(nextPoint.x - pos2.x, nextPoint.z - pos2.z)))
-                                .light(LevelRenderer.getLightColor(level,
+                                .light(LightCoordsUtil.getLightCoords(level,
                                         BlockPos.containing(pos2.add(nextPoint).scale(0.5))))
-                                .renderInto(pose, buffer.getBuffer(RenderType.solid()));
+                                .submit(pose, queue);
 
                         outerInsulatorJumpers.computeIfAbsent(node2, (k) -> new ArrayList<>())
                                 .add(nextPoint);
@@ -323,7 +325,7 @@ public class WireRenderer {
 
                 List<Vec3> points = QuadraticWireHelper.cablePoints(pos1, pos2, 3);
 
-                renderWire(points, pos1, pos2, pose, buffer, levelRenderer, CEEWireTypes.IRON.get(), level);
+                renderWire(points, pos1, pos2, pose, queue, levelRenderer, CEEWireTypes.IRON.get(), level);
             }
         }
 
@@ -332,7 +334,7 @@ public class WireRenderer {
         level.getProfiler().pop();
     }
 
-    public static void renderWire(List<Vec3> points, Vec3 pos1, Vec3 pos2, PoseStack pose, MultiBufferSource buffer,
+    public static void renderWire(List<Vec3> points, Vec3 pos1, Vec3 pos2, PoseStack pose, SubmitNodeCollector queue,
                                   LevelRenderer levelRenderer, WireType wireType, BlockAndTintGetter level) {
         Minecraft mc = Minecraft.getInstance();
         double miny = pos1.y;
@@ -342,7 +344,7 @@ public class WireRenderer {
         if (!levelRenderer.getFrustum().isVisible(new AABB(pos1.x, pos1.y, pos1.z, pos2.x, pos2.y, pos2.z).setMinY(miny)))
             return;
 
-        VertexConsumer vb = buffer.getBuffer(wireType.renderType());
+        VertexConsumer vb = queue.getBuffer(wireType.renderType());
 
         boolean renderEnds = wireType.shouldScaleLast();
 
@@ -361,9 +363,9 @@ public class WireRenderer {
                         .translate(point)
                         .rotateY((float) Mth.atan2(nextPoint.x() - point.x(), nextPoint.z() - point.z()))
                         .rotateX(-(float) Mth.atan2(nextPoint.y - point.y, hypot))
-                        .light(BlockPos.containing(point).equals(BlockPos.containing(nextPoint)) ? LevelRenderer.getLightColor(level, BlockPos.containing(point.add(nextPoint).scale(0.5))) :
-                                maxLightLevel(LevelRenderer.getLightColor(level, BlockPos.containing(point)),
-                                        LevelRenderer.getLightColor(level, BlockPos.containing(nextPoint))))
+                        .light(BlockPos.containing(point).equals(BlockPos.containing(nextPoint)) ? LightCoordsUtil.getLightCoords(level, BlockPos.containing(point.add(nextPoint).scale(0.5))) :
+                                maxLightLevel(LightCoordsUtil.getLightCoords(level, BlockPos.containing(point)),
+                                        LightCoordsUtil.getLightCoords(level, BlockPos.containing(nextPoint))))
                         .renderInto(pose, vb);
             } else if (endPointModel != null && i == points.size() - 1) {
                 point = nextPoint;
@@ -372,9 +374,9 @@ public class WireRenderer {
                         .translate(point)
                         .rotateY((float) Mth.atan2(nextPoint.x() - point.x(), nextPoint.z() - point.z()))
                         .rotateX(-(float) Mth.atan2(nextPoint.y - point.y, hypot))
-                        .light(BlockPos.containing(point).equals(BlockPos.containing(nextPoint)) ? LevelRenderer.getLightColor(level, BlockPos.containing(point.add(nextPoint).scale(0.5))) :
-                                maxLightLevel(LevelRenderer.getLightColor(level, BlockPos.containing(point)),
-                                        LevelRenderer.getLightColor(level, BlockPos.containing(nextPoint))))
+                        .light(BlockPos.containing(point).equals(BlockPos.containing(nextPoint)) ? LightCoordsUtil.getLightCoords(level, BlockPos.containing(point.add(nextPoint).scale(0.5))) :
+                                maxLightLevel(LightCoordsUtil.getLightCoords(level, BlockPos.containing(point)),
+                                        LightCoordsUtil.getLightCoords(level, BlockPos.containing(nextPoint))))
                         .renderInto(pose, vb);
             }
             if (!renderEnds && (i == 0 || i  == points.size() - 1))
@@ -385,21 +387,21 @@ public class WireRenderer {
                     .rotateY((float) Mth.atan2(nextPoint.x() - point.x(), nextPoint.z() - point.z()))
                     .rotateX(-(float) Mth.atan2(nextPoint.y - point.y, hypot))
                     .scaleZ((float) (point.distanceTo(nextPoint) * 2) + 0.02f)
-                    .light(BlockPos.containing(point).equals(BlockPos.containing(nextPoint)) ? LevelRenderer.getLightColor(level, BlockPos.containing(point.add(nextPoint).scale(0.5))) :
-                            maxLightLevel(LevelRenderer.getLightColor(level, BlockPos.containing(point)),
-                                    LevelRenderer.getLightColor(level, BlockPos.containing(nextPoint))))
+                    .light(BlockPos.containing(point).equals(BlockPos.containing(nextPoint)) ? LightCoordsUtil.getLightCoords(level, BlockPos.containing(point.add(nextPoint).scale(0.5))) :
+                            maxLightLevel(LightCoordsUtil.getLightCoords(level, BlockPos.containing(point)),
+                                    LightCoordsUtil.getLightCoords(level, BlockPos.containing(nextPoint))))
                     .renderInto(pose, vb);
         }
     }
 
-    public static void forceRenderWire(List<Vec3> points, Vec3 pos1, Vec3 pos2, PoseStack pose, MultiBufferSource buffer, WireType wireType, BlockAndTintGetter level) {
+    public static void forceRenderWire(List<Vec3> points, Vec3 pos1, Vec3 pos2, PoseStack pose, SubmitNodeCollector queue, WireType wireType, BlockAndTintGetter level) {
 
         double miny = pos1.y;
         for (Vec3 point : points)
             miny = Math.min(miny, point.y());
 
         boolean renderEnds = wireType.shouldScaleLast();
-        VertexConsumer vb = buffer.getBuffer(wireType.renderType());
+        VertexConsumer vb = queue.getBuffer(wireType.renderType());
 
         for (int i = 0; i < points.size(); i++) {
             Vec3 point = points.get(i);
@@ -413,9 +415,9 @@ public class WireRenderer {
                         .translate(point)
                         .rotateY((float) Mth.atan2(nextPoint.x() - point.x(), nextPoint.z() - point.z()))
                         .rotateX(-(float) Mth.atan2(nextPoint.y - point.y, hypot))
-                        .light(BlockPos.containing(point).equals(BlockPos.containing(nextPoint)) ? LevelRenderer.getLightColor(level, BlockPos.containing(point.add(nextPoint).scale(0.5))) :
-                                maxLightLevel(LevelRenderer.getLightColor(level, BlockPos.containing(point)),
-                                        LevelRenderer.getLightColor(level, BlockPos.containing(nextPoint))))
+                        .light(BlockPos.containing(point).equals(BlockPos.containing(nextPoint)) ? LightCoordsUtil.getLightCoords(level, BlockPos.containing(point.add(nextPoint).scale(0.5))) :
+                                maxLightLevel(LightCoordsUtil.getLightCoords(level, BlockPos.containing(point)),
+                                        LightCoordsUtil.getLightCoords(level, BlockPos.containing(nextPoint))))
                         .renderInto(pose, vb);
             } else if (endPointModel != null && i == points.size() - 1) {
                 point = nextPoint;
@@ -424,9 +426,9 @@ public class WireRenderer {
                         .translate(point)
                         .rotateY((float) Mth.atan2(nextPoint.x() - point.x(), nextPoint.z() - point.z()))
                         .rotateX(-(float) Mth.atan2(nextPoint.y - point.y, hypot))
-                        .light(BlockPos.containing(point).equals(BlockPos.containing(nextPoint)) ? LevelRenderer.getLightColor(level, BlockPos.containing(point.add(nextPoint).scale(0.5))) :
-                                maxLightLevel(LevelRenderer.getLightColor(level, BlockPos.containing(point)),
-                                        LevelRenderer.getLightColor(level, BlockPos.containing(nextPoint))))
+                        .light(BlockPos.containing(point).equals(BlockPos.containing(nextPoint)) ? LightCoordsUtil.getLightCoords(level, BlockPos.containing(point.add(nextPoint).scale(0.5))) :
+                                maxLightLevel(LightCoordsUtil.getLightCoords(level, BlockPos.containing(point)),
+                                        LightCoordsUtil.getLightCoords(level, BlockPos.containing(nextPoint))))
                         .renderInto(pose, vb);
             }
             if (!renderEnds && (i == 0 || i  == points.size() - 1))
@@ -440,16 +442,16 @@ public class WireRenderer {
                     .rotateX(-(float) Mth.atan2(nextPoint.y - point.y, Math.hypot(nextPoint.x - point.x, nextPoint.z - point.z)))
                     .scaleZ((float) (point.distanceTo(nextPoint) * 2) + 0.02f)
                     .light(pointBlockPos.equals(nextPointBlockPos) ?
-                            LevelRenderer.getLightColor(level,
+                            LightCoordsUtil.getLightCoords(level,
                                     BlockPos.containing(point.add(nextPoint).scale(0.5))) :
-                            maxLightLevel(LevelRenderer.getLightColor(level, pointBlockPos),
-                                    LevelRenderer.getLightColor(level, nextPointBlockPos)))
+                            maxLightLevel(LightCoordsUtil.getLightCoords(level, pointBlockPos),
+                                    LightCoordsUtil.getLightCoords(level, nextPointBlockPos)))
                     .renderInto(pose, vb);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static void renderBird(Vec3 pos, Vec3 wirePos1, Vec3 wirePos2, PoseStack pose, MultiBufferSource buffer) {
+    public static void renderBird(Vec3 pos, Vec3 wirePos1, Vec3 wirePos2, PoseStack pose, SubmitNodeCollector queue) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null)
             return;
@@ -457,8 +459,8 @@ public class WireRenderer {
         CachedBuffers.partial(CEEPartialModels.BIRB, Blocks.ANDESITE.defaultBlockState())
                 .translate(pos)
                 .rotateY((float) Mth.atan2(wirePos2.x() - wirePos1.x(), wirePos2.z() - wirePos1.z()))
-                .light(LevelRenderer.getLightColor(mc.level, BlockPos.containing(pos)))
-                .renderInto(pose, buffer.getBuffer(RenderType.cutout()));
+                .light(LightCoordsUtil.getLightCoords(mc.level, BlockPos.containing(pos)))
+                .submit(pose, queue);
     }
 
     public static void removeConnections(InWorldNodeConnection toRemove) {
@@ -602,6 +604,6 @@ public class WireRenderer {
     }
 
     public static int maxLightLevel(int lightColo1, int lightColor2) {
-        return LightTexture.pack(Math.max(LightTexture.block(lightColo1), LightTexture.block(lightColor2)), Math.max(LightTexture.sky(lightColo1), LightTexture.sky(lightColor2)));
+        return LightCoordsUtil.pack(Math.max(LightCoordsUtil.block(lightColo1), LightCoordsUtil.block(lightColor2)), Math.max(LightCoordsUtil.sky(lightColo1), LightCoordsUtil.sky(lightColor2)));
     }
 }

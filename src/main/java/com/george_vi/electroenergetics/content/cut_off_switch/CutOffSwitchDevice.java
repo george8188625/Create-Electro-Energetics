@@ -41,7 +41,7 @@ public class CutOffSwitchDevice extends SimpleElectricalDevice {
             pPos = Vec3.atCenterOf(pos);
             BlockState blockState = level.getBlockState(pos);
             if (CEEBlocks.FUSE.has(blockState))
-                pPos = pPos.subtract(Vec3.atLowerCornerOf(blockState.getValue(CutOffSwitchBlock.FACING).getNormal()).multiply(0.125, 0.125, 0.125));
+                pPos = pPos.subtract(Vec3.atLowerCornerOf(blockState.getValue(CutOffSwitchBlock.FACING).getUnitVec3i()).multiply(0.125, 0.125, 0.125));
         }
 
         for (int i = 0; i < lines; i++) {

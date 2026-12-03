@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.mixins;
 
+import net.minecraft.util.LightCoordsUtil;
+
 import com.george_vi.electroenergetics.CEEBlocks;
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.client.WireRenderer;
@@ -20,7 +22,6 @@ import com.zurrtum.create.catnip.data.Pair;
 import com.zurrtum.create.catnip.levelWrappers.SchematicLevel;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.createmod.catnip.render.SuperRenderTypeBuffer;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -217,7 +218,7 @@ public class SchematicRendererMixin {
 
     @Unique
     private int createElectroEnergetics$getLightColor(BlockPos pos) {
-        return LevelRenderer.getLightColor(schematic, pos);
+        return LightCoordsUtil.getLightCoords(schematic, pos);
     }
 
     @Unique

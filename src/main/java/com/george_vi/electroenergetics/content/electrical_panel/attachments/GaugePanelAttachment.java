@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.electrical_panel.attachments;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.CreateElectroEnergetics;
 import com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlockEntity;
@@ -14,7 +16,6 @@ import com.zurrtum.create.client.foundation.utility.CreateLang;
 import com.zurrtum.create.client.catnip.lang.Lang;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -56,7 +57,7 @@ public class GaugePanelAttachment extends PanelAttachment {
 
     @Override
     public void render(ElectricalPanelBlockEntity be, float partialTicks, PoseStack ms,
-                       MultiBufferSource buffer, int light, int overlay) {
+                       SubmitNodeCollector queue, int light, int overlay) {
         transformPose(ms, be);
         float progress = Mth.lerp(partialTicks, prevDialState, dialState);
 
@@ -66,25 +67,25 @@ public class GaugePanelAttachment extends PanelAttachment {
                                     CEEPartialModels.PANEL_ATTACHMENT_SMOL_AMMETER,
                             be.getBlockState())
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+                    .submit(ms, queue);
 
             CachedBuffers.partial(CEEPartialModels.PANEL_ATTACHMENT_SMOL_DIAL, be.getBlockState())
                     .translate(0, progress * 0.35f, 0)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+                    .submit(ms, queue);
         } else {
             CachedBuffers.partial(voltmeter ?
                                     CEEPartialModels.PANEL_ATTACHMENT_VOLTMETER :
                                     CEEPartialModels.PANEL_ATTACHMENT_AMMETER,
                             be.getBlockState())
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                    .submit(ms, queue);
 
             CachedBuffers.partial(CEEPartialModels.PANEL_ATTACHMENT_DIAL, be.getBlockState())
                     .translate(3.5 / 16f, 6.5 / 16f, 8.75 / 16f)
                     .rotateZ(Mth.PI / 2 * progress)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                    .submit(ms, queue);
         }
     }
 

@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.electrical_panel.attachments;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlockEntity;
 import com.george_vi.electroenergetics.content.wire_spool.EmptySpoolItem;
@@ -13,7 +15,6 @@ import com.simibubi.create.foundation.render.RenderTypes;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import com.zurrtum.create.catnip.animation.LerpedFloat;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -39,7 +40,7 @@ public class IndicatorBulbPanelAttachment extends PanelAttachment {
 
     @Override
     public void render(ElectricalPanelBlockEntity be, float partialTicks, PoseStack ms,
-                       MultiBufferSource buffer, int light, int overlay) {
+                       SubmitNodeCollector queue, int light, int overlay) {
         transformPose(ms, be);
 
         PartialModel partial = miniature() ? CEEPartialModels.PANEL_ATTACHMENT_SMOL_INDICATOR_BULB : CEEPartialModels.PANEL_ATTACHMENT_INDICATOR_BULB;
@@ -49,7 +50,7 @@ public class IndicatorBulbPanelAttachment extends PanelAttachment {
 
         CachedBuffers.partial(partial, be.getBlockState())
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                .submit(ms, queue);
         float lightStrength = smoothLight.getValue(partialTicks);
 
         RenderType renderType = lightStrength > 0.05f ? RenderTypes.additive() : RenderType.translucent();
@@ -61,7 +62,7 @@ public class IndicatorBulbPanelAttachment extends PanelAttachment {
                     .translate(4/16f, 16/16f, 8/16f)
                     .light(light)
                     .disableDiffuse()
-                    .renderInto(ms, buffer.getBuffer(renderType));
+                    .submit(ms, queue);
 
             if (lightStrength > 0.05f) {
                 int newColor = ((int)(((color.getMapColor().col >> 16) & 0xFF) * lightStrength) << 16)
@@ -75,7 +76,7 @@ public class IndicatorBulbPanelAttachment extends PanelAttachment {
                         .translate(4/16f, 5/16f + 3/16f, 8/16f + 1/16f)
                         .scale(1f, 1f, 1.5f)
                         .translate(-4/16f, -5/16f, -8/16f)
-                        .renderInto(ms, buffer.getBuffer(RenderTypes.additive()));
+                        .submit(ms, queue);
 
                 int cubeColor = ((int)(((0xffffff >> 16) & 0xFF) * lightStrength) << 16)
                         | ((int)(((0xffffff >> 8) & 0xFF) * lightStrength) << 8)
@@ -88,7 +89,7 @@ public class IndicatorBulbPanelAttachment extends PanelAttachment {
                         .translate(4/16f, 5/16f + 3/16f, 8/16f + 1/16f)
                         .scale(0.75f, 0.75f, 1f)
                         .translate(-4/16f, -5/16f, -8/16f)
-                        .renderInto(ms, buffer.getBuffer(RenderTypes.additive()));
+                        .submit(ms, queue);
                 }
         } else {
 
@@ -99,7 +100,7 @@ public class IndicatorBulbPanelAttachment extends PanelAttachment {
                     .translate(3.5/16f, 16/16f, 4/16f)
                     .light(light)
                     .disableDiffuse()
-                    .renderInto(ms, buffer.getBuffer(renderType));
+                    .submit(ms, queue);
 
 
             if (lightStrength > 0.05f) {
@@ -114,7 +115,7 @@ public class IndicatorBulbPanelAttachment extends PanelAttachment {
                         .translate(4/16f + 1/16f, 5/16f + 3/16f, 8/16f + 1/16f)
                         .scale(1.5f, 1.5f, 1.5f)
                         .translate(-4/16f, -5/16f, -8/16f)
-                        .renderInto(ms, buffer.getBuffer(RenderTypes.additive()));
+                        .submit(ms, queue);
 
                 int cubeColor = ((int)(((0xffffff >> 16) & 0xFF) * lightStrength) << 16)
                         | ((int)(((0xffffff >> 8) & 0xFF) * lightStrength) << 8)
@@ -127,7 +128,7 @@ public class IndicatorBulbPanelAttachment extends PanelAttachment {
                         .translate(4/16f + 1/16f, 5/16f + 3/16f, 8/16f + 1/16f)
                         .scale(1f, 1f, 1f)
                         .translate(-4/16f, -5/16f, -8/16f)
-                        .renderInto(ms, buffer.getBuffer(RenderTypes.additive()));
+                        .submit(ms, queue);
             }
         }
     }

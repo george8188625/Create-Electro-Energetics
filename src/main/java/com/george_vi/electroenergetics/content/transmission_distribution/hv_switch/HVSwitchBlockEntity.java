@@ -58,7 +58,7 @@ public class HVSwitchBlockEntity extends SmartBlockEntity {
     @Environment(EnvType.CLIENT)
     protected void tickAudio() {
         Vec3 connectorPos = Vec3.atCenterOf(getBlockPos()).add(0, 6/16f, 0)
-                .add(Vec3.atLowerCornerOf(getBlockState().getValue(HVSwitchBlock.FACING).getNormal()).multiply(2, 0, 2));
+                .add(Vec3.atLowerCornerOf(getBlockState().getValue(HVSwitchBlock.FACING).getUnitVec3i()).multiply(2, 0, 2));
 
 
         if (prevProgress != progress && (progress == 1 || progress == 0)) {
@@ -84,7 +84,7 @@ public class HVSwitchBlockEntity extends SmartBlockEntity {
 
         Vec3 headPos = Vec3.atCenterOf(getBlockPos())
                 .add(0, 5/16f + dY + dY2, 0)
-                .add(Vec3.atLowerCornerOf(getBlockState().getValue(HVSwitchBlock.FACING).getNormal()).multiply(dX+dX2, 0, dX+dX2));
+                .add(Vec3.atLowerCornerOf(getBlockState().getValue(HVSwitchBlock.FACING).getUnitVec3i()).multiply(dX+dX2, 0, dX+dX2));
 
 
         float distance = (float) headPos.distanceTo(connectorPos);
