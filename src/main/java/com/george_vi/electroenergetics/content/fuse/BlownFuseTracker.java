@@ -1,6 +1,6 @@
 package com.george_vi.electroenergetics.content.fuse;
 
-import com.george_vi.electroenergetics.events.datagen.CEEAdvancements;
+import com.george_vi.electroenergetics.events.advancement.CEEAdvancements;
 import it.unimi.dsi.fastutil.ints.IntIntMutablePair;
 import com.zurrtum.create.catnip.data.Pair;
 import net.minecraft.core.BlockPos;
