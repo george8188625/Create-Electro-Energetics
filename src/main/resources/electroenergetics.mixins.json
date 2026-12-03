@@ -29,7 +29,6 @@
     "SchematicLevelMixin",
     "SchematicPrinterMixin",
     "StructureTemplateMixin",
-    "TrainMixin",
-    "compat.ElectricFanBlockEntityMixin"
+    "TrainMixin"
   ]
 }

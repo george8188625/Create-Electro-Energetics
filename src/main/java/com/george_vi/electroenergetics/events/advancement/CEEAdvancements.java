@@ -39,11 +39,15 @@ public class CEEAdvancements {
 
         public void awardTo(Player player) {
             if (player instanceof ServerPlayer sp)
-                trigger.trigger(sp, instance -> true);
+                trigger.award(sp);
         }
     }
 
     public static class Trigger extends SimpleCriterionTrigger<Trigger.Instance> {
+        public void award(ServerPlayer player) {
+            trigger(player, instance -> true);
+        }
+
         @Override
         public Codec<Instance> codec() {
             return Instance.CODEC;

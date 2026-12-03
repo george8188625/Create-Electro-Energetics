@@ -8,12 +8,7 @@ import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
-import dev.ryanhcode.sable.Sable;
-import dev.ryanhcode.sable.companion.SableCompanion;
-import dev.ryanhcode.sable.companion.math.JOMLConversion;
-import dev.ryanhcode.sable.physics.config.dimension_physics.DimensionPhysicsData;
-import dev.simulated_team.simulated.data.SimLang;
-import dev.simulated_team.simulated.index.SimPartialModels;
+import com.george_vi.electroenergetics.compat.sable.SableCompanion;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import net.minecraft.ChatFormatting;
@@ -88,7 +83,7 @@ public class AltitudeSensorPanelAttachment extends PanelAttachment {
     @Override
     public void tickClient(ElectricalPanelBlockEntity be) {
         super.tickClient(be);
-        Vec3 center = SableCompanion.INSTANCE.projectOutOfSubLevel(level, (Position) Vec3.atCenterOf(pos));
+        Vec3 center = SableCompanion.INSTANCE.projectOutOfSubLevel(level, Vec3.atCenterOf(pos));
 
         worldHeight = center.y;
 
@@ -102,24 +97,8 @@ public class AltitudeSensorPanelAttachment extends PanelAttachment {
 
     @Override
     public boolean addToGoggleTooltip(ElectricalPanelBlockEntity be, List<Component> tooltip, boolean isPlayerSneaking) {
-        if (!ModList.get().isLoaded("simulated"))
-            return false;
-
-        float airPressure = (float) (100 * DimensionPhysicsData.getAirPressure(level, Sable.HELPER.projectOutOfSubLevel(level, JOMLConversion.atCenterOf(pos))));
-
-        CEELang.builder()
-                .add(label == null ? Component.translatable("block.simulated.altitude_sensor") : Component.literal(label))
-                .forGoggles(tooltip, 1);
-
-        SimLang.translate("altitude_sensor.height", SimLang.text(String.format("%.2f", worldHeight)).style(ChatFormatting.AQUA))
-                .style(ChatFormatting.GRAY)
-                .forGoggles(tooltip, 2);
-
-        SimLang.translate("altitude_sensor.air_pressure", SimLang.text(String.format("%.2f%%", airPressure)).style(ChatFormatting.AQUA))
-                .style(ChatFormatting.GRAY)
-                .forGoggles(tooltip, 2);
-
-        return true;
+        // TODO(после релиза): подсказка с давлением воздуха требует Simulated/Sable.
+        return false;
     }
 
     @Override

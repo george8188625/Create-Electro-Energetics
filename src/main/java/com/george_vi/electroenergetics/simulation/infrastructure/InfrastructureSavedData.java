@@ -21,7 +21,7 @@ import com.george_vi.electroenergetics.simulation.simulator.SimulationTicker;
 import com.george_vi.electroenergetics.simulation.util.DataPacker;
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import com.mojang.logging.LogUtils;
-import dev.ryanhcode.sable.companion.SableCompanion;
+import com.george_vi.electroenergetics.compat.sable.SableCompanion;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;

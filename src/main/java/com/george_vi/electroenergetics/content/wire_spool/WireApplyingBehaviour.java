@@ -22,7 +22,7 @@ import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
 import com.george_vi.electroenergetics.simulation.infrastructure.detached_nodes.DetachedNodeHelper;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.client.AllSpecialTextures;
-import dev.ryanhcode.sable.companion.SableCompanion;
+import com.george_vi.electroenergetics.compat.sable.SableCompanion;
 import com.zurrtum.create.catnip.data.Pair;
 import com.zurrtum.create.client.catnip.lang.FontHelper;
 import com.zurrtum.create.client.catnip.outliner.Outliner;

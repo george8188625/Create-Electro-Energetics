@@ -8,9 +8,9 @@ import com.george_vi.electroenergetics.simulation.infrastructure.InWorldNodeData
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
 import com.george_vi.electroenergetics.simulation.infrastructure.detached_nodes.DetachedNodeHelper;
 import com.mojang.serialization.Codec;
-import dev.ryanhcode.sable.companion.SableCompanion;
-import dev.ryanhcode.sable.companion.SubLevelAccess;
-import dev.ryanhcode.sable.companion.math.Pose3dc;
+import com.george_vi.electroenergetics.compat.sable.SableCompanion;
+import com.george_vi.electroenergetics.compat.sable.SubLevelAccess;
+import com.george_vi.electroenergetics.compat.sable.Pose3dc;
 import io.netty.buffer.ByteBuf;
 import com.zurrtum.create.catnip.data.Pair;
 import com.zurrtum.create.catnip.math.VecHelper;

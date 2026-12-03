@@ -2,7 +2,6 @@ package com.george_vi.electroenergetics.devices.device;
 
 import com.george_vi.electroenergetics.CEERegistries;
 import com.mojang.logging.LogUtils;
-import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import com.zurrtum.create.catnip.data.Pair;
@@ -219,17 +218,7 @@ public class DevicesSavedData extends SavedData {
         return new ArrayList<>(collection);
     }
 
-    public static void moveSubLevelDevices(SubLevelAssemblyHelper.AssemblyTransform transform,
-                                           Iterable<BlockPos> blocks, DevicesSavedData devicesSD) {
-        for (BlockPos originalPos : blocks) {
-            BlockPos destinationPos = transform.apply(originalPos);
-            SimulatedDevice device = devicesSD.getDevice(originalPos);
-
-            // It's deferred to make sure the device addition doesn't cause the wires to break.
-            if (device != null)
-                devicesSD.devicesToAddSable.add(Pair.of(destinationPos, device));
-        }
-    }
+    // TODO(после релиза): moveSubLevelDevices (Sable SubLevelAssemblyHelper) вернётся вместе с интеграцией Sable.
 
     // Backwards compatible with 1.20
     // Credit: Taken from Create
