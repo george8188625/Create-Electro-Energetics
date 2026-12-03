@@ -98,7 +98,7 @@ public class ConnectorScenes {
         scene.idle(60);
 
         scene.overlay().showControls(util.vector().of(1.65, 1.5, 3.5), Pointing.DOWN, 20)
-                .withItem(Items.LIGHT_BLUE_DYE.getDefaultInstance())
+                .withItem(Items.DYE.lightBlue().getDefaultInstance())
                 .rightClick();
         scene.idle(40);
 
@@ -246,7 +246,7 @@ public class ConnectorScenes {
 
         scene.overlay().showControls(bannerClickPos, Pointing.DOWN, 20)
                         .rightClick()
-                        .withItem(Items.WHITE_BANNER.getDefaultInstance());
+                        .withItem(Items.BANNER.white().getDefaultInstance());
 
         scene.idle(40);
 

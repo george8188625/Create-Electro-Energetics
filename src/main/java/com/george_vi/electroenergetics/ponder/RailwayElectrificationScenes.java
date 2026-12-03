@@ -171,7 +171,7 @@ public class RailwayElectrificationScenes {
         scene.idle(80);
 
         scene.overlay().showControls(util.vector().topOf(13, 3, 3), Pointing.DOWN, 20)
-                .withItem(Items.RED_DYE.getDefaultInstance())
+                .withItem(Items.DYE.red().getDefaultInstance())
                 .rightClick();
 
         scene.idle(40);

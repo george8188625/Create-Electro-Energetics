@@ -38,7 +38,7 @@ public class WirePonderElement extends AnimatedSceneElementBase {
     }
 
     @Override
-    protected void renderLast(PonderLevel world, SubmitNodeCollector queue, GuiGraphicsExtractor graphics, float fade, float pt) {
+    protected void renderLast(net.minecraft.client.renderer.entity.EntityRenderDispatcher entityRenderManager, net.minecraft.client.renderer.item.ItemModelResolver itemModelManager, PonderLevel world, SubmitNodeCollector queue, net.minecraft.client.renderer.state.level.CameraRenderState cameraRenderState, com.mojang.blaze3d.vertex.PoseStack ms, float fade, float pt) {
 
         if (catenary) {
             Vec3 pos1 = Vec3.atBottomCenterOf(node1.sourcePos());
@@ -58,7 +58,7 @@ public class WirePonderElement extends AnimatedSceneElementBase {
                         .light(BlockPos.containing(point).equals(BlockPos.containing(nextPoint)) ? LightCoordsUtil.getLightCoords(world, BlockPos.containing(point.add(nextPoint).multiply(0.5, 0.5, 0.5))) :
                                 Math.max(LightCoordsUtil.getLightCoords(world, BlockPos.containing(point)),
                                         LightCoordsUtil.getLightCoords(world, BlockPos.containing(nextPoint))))
-                        .renderInto(graphics.pose(), queue.getBuffer(RenderType.solid()));
+                        .submit(ms, queue);
             }
 
 
@@ -83,7 +83,7 @@ public class WirePonderElement extends AnimatedSceneElementBase {
                         .light(BlockPos.containing(point).equals(BlockPos.containing(nextPoint)) ? LightCoordsUtil.getLightCoords(world, BlockPos.containing(point.add(nextPoint).multiply(0.5, 0.5, 0.5))) :
                                 Math.max(LightCoordsUtil.getLightCoords(world, BlockPos.containing(point)),
                                         LightCoordsUtil.getLightCoords(world, BlockPos.containing(nextPoint))))
-                        .renderInto(graphics.pose(), queue.getBuffer(RenderType.solid()));
+                        .submit(ms, queue);
 
                 Vec3 closest;
                 Vec3 ab = pos2.subtract(pos1);
@@ -105,7 +105,7 @@ public class WirePonderElement extends AnimatedSceneElementBase {
                         .light(BlockPos.containing(point).equals(BlockPos.containing(closest)) ? LightCoordsUtil.getLightCoords(world, BlockPos.containing(point.add(closest).multiply(0.5, 0.5, 0.5))) :
                                 Math.max(LightCoordsUtil.getLightCoords(world, BlockPos.containing(point)),
                                         LightCoordsUtil.getLightCoords(world, BlockPos.containing(closest))))
-                        .renderInto(graphics.pose(), queue.getBuffer(RenderType.solid()));
+                        .submit(ms, queue);
             }
             return;
         }
@@ -129,7 +129,7 @@ public class WirePonderElement extends AnimatedSceneElementBase {
                     .rotateZ(0.01f)
                     .scaleZ((float) (point.distanceTo(nextPoint) * 2))
                     .light(LightCoordsUtil.getLightCoords(world, BlockPos.containing(point.add(nextPoint).multiply(0.5, 0.5, 0.5))))
-                    .renderInto(graphics.pose(), queue.getBuffer(RenderType.SOLID));
+                    .submit(ms, queue);
         }
 
         for (Pair<Float, WireAttachment> attachment : wireData.attachments()) {
@@ -139,15 +139,15 @@ public class WirePonderElement extends AnimatedSceneElementBase {
             Vec3 offset = QuadraticWireHelper.posAt(pos1, pos2, positionOnWire, wireData.getSag(distance));
             float elevation = QuadraticWireHelper.pointElevationInDegrees(pos1, pos2, positionOnWire, wireData.getSag(distance));
 
-            graphics.pose().pushPose();
-            PoseTransformStack msr = TransformStack.of(graphics.pose());
+            ms.pushPose();
+            PoseTransformStack msr = TransformStack.of(ms);
             msr.translate(offset);
             double angleY = Math.toDegrees(Math.atan2(pos2.x - pos1.x, pos2.z - pos1.z)) + 90;
             msr.rotateYDegrees((float) angleY);
             msr.rotateXDegrees(180);
             int light = LightCoordsUtil.getLightCoords(world, BlockPos.containing(offset));
-            attachmentType.type.render(graphics.pose(), queue, attachmentType, offset, light, elevation);
-            graphics.pose().popPose();
+            attachmentType.type.render(ms, queue, attachmentType, offset, light, elevation);
+            ms.popPose();
         }
     }
 }

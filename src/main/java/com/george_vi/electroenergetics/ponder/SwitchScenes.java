@@ -297,7 +297,7 @@ public class SwitchScenes {
 
         scene.overlay().showControls(Vec3.atCenterOf(relay), Pointing.DOWN, 20)
                 .rightClick()
-                .withItem(AllItems.WRENCH.asStack());
+                .withItem(AllItems.WRENCH.getDefaultInstance());
         scene.idle(20);
 
         scene.world().modifyBlock(relay, bs -> bs.setValue(RelayBlock.INVERTED, true), false);

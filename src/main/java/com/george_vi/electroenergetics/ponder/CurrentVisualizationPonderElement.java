@@ -35,7 +35,7 @@ public class CurrentVisualizationPonderElement extends AnimatedSceneElementBase 
     }
 
     @Override
-    protected void renderLast(PonderLevel world, SubmitNodeCollector queue, GuiGraphicsExtractor graphics, float fade, float pt) {
+    protected void renderLast(net.minecraft.client.renderer.entity.EntityRenderDispatcher entityRenderManager, net.minecraft.client.renderer.item.ItemModelResolver itemModelManager, PonderLevel world, SubmitNodeCollector queue, net.minecraft.client.renderer.state.level.CameraRenderState cameraRenderState, com.mojang.blaze3d.vertex.PoseStack ms, float fade, float pt) {
         Vec3 pos1 = node1.getPosition(world);
         Vec3 pos2 = node2.getPosition(world);
 
@@ -54,13 +54,13 @@ public class CurrentVisualizationPonderElement extends AnimatedSceneElementBase 
             Vec3 nextPoint = i == points.size() - 1 ? pos2 : points.get(i + 1);
             Vec3 position = VecHelper.lerp(progress, point, nextPoint);
 
-            CachedBuffers.block(valid ? Blocks.YELLOW_CONCRETE.defaultBlockState() : Blocks.RED_CONCRETE.defaultBlockState())
+            CachedBuffers.block(valid ? Blocks.CONCRETE.yellow().defaultBlockState() : Blocks.CONCRETE.red().defaultBlockState())
                     .translate(position)
                     .scale(0.1875f + 0.0001f)
                     .uncenter()
                     .disableDiffuse()
                     .light(LightCoordsUtil.FULL_BRIGHT)
-                    .renderInto(graphics.pose(), queue.getBuffer(RenderType.solid()));
+                    .submit(ms, queue);
         }
     }
 }
