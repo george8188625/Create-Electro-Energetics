@@ -2,7 +2,7 @@ package com.george_vi.electroenergetics.content.railway_electrification.gauges;
 
 import com.george_vi.electroenergetics.CEEPackets;
 import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.net.base.ClientboundPacketPayload;
+import com.george_vi.electroenergetics.foundation.net.ClientboundPacketPayload;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;

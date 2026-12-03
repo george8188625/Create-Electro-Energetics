@@ -11,7 +11,7 @@ import com.george_vi.electroenergetics.foundation.device.SimpleElectricalDevice;
 import com.george_vi.electroenergetics.foundation.electrical_properties.CapacitorProperties;
 import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
-import net.createmod.catnip.platform.CatnipServices;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -59,7 +59,7 @@ public class CapacitorDevice extends SimpleElectricalDevice {
 
         if (temp > 17000) {
             if (level.isLoaded(pos)) {
-                CatnipServices.NETWORK.sendToClientsAround((ServerLevel) level, Vec3.atCenterOf(pos), 40, new SendSparkPacket(Vec3.atCenterOf(pos), SendSparkPacket.SparkSize.SMALL));
+                CEENetwork.sendToClientsAround((ServerLevel) level, Vec3.atCenterOf(pos), 40, new SendSparkPacket(Vec3.atCenterOf(pos), SendSparkPacket.SparkSize.SMALL));
                 ((ServerLevel) level).sendParticles(ParticleTypes.EXPLOSION, pos.getX() + 0.5f, pos.getY() + 0.5f, pos.getZ() + 0.5f, 0, 0, 0,0, 0);
             }
             deviceSD.removeDevice(pos);

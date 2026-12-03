@@ -7,7 +7,7 @@ import com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelD
 import com.george_vi.electroenergetics.content.electrical_panel.attachments.PanelAttachment;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.net.base.ServerboundPacketPayload;
+import com.george_vi.electroenergetics.foundation.net.ServerboundPacketPayload;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;

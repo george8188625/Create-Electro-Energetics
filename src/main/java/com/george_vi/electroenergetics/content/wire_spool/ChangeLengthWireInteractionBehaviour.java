@@ -13,7 +13,7 @@ import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureS
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
 import com.zurrtum.create.client.AllKeys;
 import com.zurrtum.create.catnip.math.VecHelper;
-import net.createmod.catnip.platform.CatnipServices;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
@@ -149,7 +149,7 @@ public class ChangeLengthWireInteractionBehaviour extends WireInteractionBehavio
                 return false;
         }
 
-        CatnipServices.NETWORK.sendToServer(new ChangeLengthWirePacket(point, (byte) delta));
+        CEENetwork.sendToServer(new ChangeLengthWirePacket(point, (byte) delta));
 
         return true;
     }

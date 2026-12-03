@@ -10,7 +10,7 @@ import com.george_vi.electroenergetics.foundation.device.ElectricalDevice;
 import com.george_vi.electroenergetics.foundation.device.SimpleElectricalDevice;
 import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
-import net.createmod.catnip.platform.CatnipServices;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -56,7 +56,7 @@ public class FuseDevice extends SimpleElectricalDevice {
                 BlockState state = level.getBlockState(pos);
                 if (state.getBlock() instanceof FuseBlock fb && !fb.broken) {
                     Vec3 pPos = Vec3.atCenterOf(pos);
-                    CatnipServices.NETWORK.sendToClientsAround((ServerLevel) level, pPos, 40, new SendSparkPacket(pPos, SendSparkPacket.SparkSize.SMALL));
+                    CEENetwork.sendToClientsAround((ServerLevel) level, pPos, 40, new SendSparkPacket(pPos, SendSparkPacket.SparkSize.SMALL));
                 }
             }
         }

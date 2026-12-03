@@ -26,7 +26,7 @@ import dev.ryanhcode.sable.companion.SableCompanion;
 import com.zurrtum.create.catnip.data.Pair;
 import com.zurrtum.create.client.catnip.lang.FontHelper;
 import com.zurrtum.create.client.catnip.outliner.Outliner;
-import net.createmod.catnip.platform.CatnipServices;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import com.zurrtum.create.catnip.theme.Color;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -192,7 +192,7 @@ public class WireApplyingBehaviour {
         }
 
         // display node overlay
-        CatnipServices.NETWORK.sendToServer(new RequestVoltageDataPacket(hoveredNode));
+        CEENetwork.sendToServer(new RequestVoltageDataPacket(hoveredNode));
         NodeVoltageHolder.VoltageEntry ve = NodeVoltageHolder.getVoltageEntryOrNull(hoveredNode);
         if (ve != null)
             ElectricPropertiesOverlay.INSTANCE.setHoveredNode(ve, hoveredNode);

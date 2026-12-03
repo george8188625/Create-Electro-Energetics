@@ -1,7 +1,7 @@
 package com.george_vi.electroenergetics.content.railway_electrification.sound_effects.sound_types;
 
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import net.createmod.catnip.platform.CatnipServices;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.fabricmc.api.EnvType;

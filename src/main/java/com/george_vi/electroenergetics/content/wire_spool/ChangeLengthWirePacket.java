@@ -9,7 +9,7 @@ import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureS
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
 import io.netty.buffer.ByteBuf;
 import com.zurrtum.create.catnip.math.VecHelper;
-import net.createmod.catnip.net.base.ServerboundPacketPayload;
+import com.george_vi.electroenergetics.foundation.net.ServerboundPacketPayload;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;

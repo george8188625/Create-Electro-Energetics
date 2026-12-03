@@ -14,7 +14,7 @@ import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.george_vi.electroenergetics.simulation.electrical_properties.ElectricalProperties;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.AllItems;
-import net.createmod.catnip.platform.CatnipServices;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -77,12 +77,12 @@ public class MCBPanelAttachment extends PanelAttachment {
 
             if (level.isLoaded(pos)) {
                 sendData();
-                CatnipServices.NETWORK.sendToClientsAround((ServerLevel) level, sparkPos, 40, new SendSparkPacket(sparkPos, SendSparkPacket.SparkSize.MEDIUM));
+                CEENetwork.sendToClientsAround((ServerLevel) level, sparkPos, 40, new SendSparkPacket(sparkPos, SendSparkPacket.SparkSize.MEDIUM));
             }
         }
 
         if (current > 30 && !isClosed) {
-            CatnipServices.NETWORK.sendToClientsAround((ServerLevel) level, sparkPos, 40, new SendSparkPacket(sparkPos, SendSparkPacket.SparkSize.SMALL));
+            CEENetwork.sendToClientsAround((ServerLevel) level, sparkPos, 40, new SendSparkPacket(sparkPos, SendSparkPacket.SparkSize.SMALL));
         }
 
         this.behaviour.isClosed = isClosed;

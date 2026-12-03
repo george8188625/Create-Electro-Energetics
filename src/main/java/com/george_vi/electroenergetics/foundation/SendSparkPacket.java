@@ -5,7 +5,7 @@ import com.george_vi.electroenergetics.client.WireEffects;
 import io.netty.buffer.ByteBuf;
 import com.zurrtum.create.catnip.codecs.stream.CatnipStreamCodecBuilders;
 import com.zurrtum.create.catnip.codecs.stream.CatnipStreamCodecs;
-import net.createmod.catnip.net.base.ClientboundPacketPayload;
+import com.george_vi.electroenergetics.foundation.net.ClientboundPacketPayload;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.phys.Vec3;

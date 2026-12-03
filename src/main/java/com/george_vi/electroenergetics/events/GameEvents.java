@@ -33,7 +33,7 @@ import com.george_vi.electroenergetics.simulation.infrastructure.InWorldNodeData
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
 import com.zurrtum.create.AllSoundEvents;
 import dev.engine_room.flywheel.api.event.ReloadLevelRendererEvent;
-import net.createmod.catnip.platform.CatnipServices;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -213,7 +213,7 @@ public class GameEvents {
 
         // Detached Node Interactions:
         if (WireApplyingBehaviour.targetingDetachedNode != null) {
-            CatnipServices.NETWORK.sendToServer(new InteractDetachedNodePacket(WireApplyingBehaviour.targetingDetachedNode));
+            CEENetwork.sendToServer(new InteractDetachedNodePacket(WireApplyingBehaviour.targetingDetachedNode));
 
             event.setCancellationResult(InteractionResult.SUCCESS);
             event.setCanceled(true);
@@ -291,7 +291,7 @@ public class GameEvents {
 
         // Detached Node Interactions:
         if (WireApplyingBehaviour.targetingDetachedNode != null) {
-            CatnipServices.NETWORK.sendToServer(new InteractDetachedNodePacket(WireApplyingBehaviour.targetingDetachedNode));
+            CEENetwork.sendToServer(new InteractDetachedNodePacket(WireApplyingBehaviour.targetingDetachedNode));
 
             event.setCancellationResult(InteractionResult.SUCCESS);
             event.setCanceled(true);

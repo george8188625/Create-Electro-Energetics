@@ -11,7 +11,7 @@ import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
 import com.george_vi.electroenergetics.foundation.nodes.NodeConnectionPoint;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
 import com.zurrtum.create.catnip.data.Pair;
-import net.createmod.catnip.platform.CatnipServices;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
@@ -35,7 +35,7 @@ public class ClampMeterItem extends Item {
             NodeConnectionPoint point = WireInteractionHandler.targetedPoint;
             if (point == null || usedHand != InteractionHand.MAIN_HAND)
                 return InteractionResultHolder.pass(player.getItemInHand(usedHand));
-            CatnipServices.NETWORK.sendToServer(new InteractWirePacket(point));
+            CEENetwork.sendToServer(new InteractWirePacket(point));
             player.startUsingItem(usedHand);
         }
         return super.use(level, player, usedHand);
@@ -58,7 +58,7 @@ public class ClampMeterItem extends Item {
             }
 
             if (!point.connection().equals(stack.getOrDefault(CEEDataComponents.NODE_CONNECTION, point.connection()))) {
-                CatnipServices.NETWORK.sendToServer(new InteractWirePacket(point));
+                CEENetwork.sendToServer(new InteractWirePacket(point));
                 return;
             }
 

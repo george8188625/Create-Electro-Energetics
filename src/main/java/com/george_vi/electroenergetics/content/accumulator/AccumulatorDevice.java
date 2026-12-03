@@ -68,7 +68,7 @@ public class AccumulatorDevice extends SimpleElectricalDevice {
 //
 //        if (this.temp > 150000) {
 //            if (level.isLoaded(pos)) {
-//                CatnipServices.NETWORK.sendToClientsAround((ServerLevel) level, pos.getCenter(), 40, new SendSparkPacket(pos.getCenter(), SendSparkPacket.SparkSize.SMALL));
+//                CEENetwork.sendToClientsAround((ServerLevel) level, pos.getCenter(), 40, new SendSparkPacket(pos.getCenter(), SendSparkPacket.SparkSize.SMALL));
 //                ((ServerLevel) level).sendParticles(ParticleTypes.EXPLOSION, pos.getX() + 0.5f, pos.getY() + 0.5f, pos.getZ() + 0.5f, 0, 0, 0,0, 0);
 //            }
 //            deviceSD.removeDevice(pos);

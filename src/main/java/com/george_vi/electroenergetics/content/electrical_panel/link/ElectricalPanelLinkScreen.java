@@ -5,7 +5,7 @@ import com.george_vi.electroenergetics.content.electrical_panel.special_interact
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.zurrtum.create.client.foundation.gui.AllIcons;
 import com.zurrtum.create.client.foundation.gui.widget.IconButton;
-import net.createmod.catnip.platform.CatnipServices;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -41,7 +41,7 @@ public class ElectricalPanelLinkScreen extends AbstractLinkScreen<ElectricalPane
         shouldReturn = new IconButton(x + 7, y + background.getHeight() - 24, CEEGuiTextures.LINK_RETURN_TO_ORIGINAL);
         shouldReturn.withCallback(() -> {
             shouldReturn.green ^= true;
-            CatnipServices.NETWORK.sendToServer(
+            CEENetwork.sendToServer(
                     new SetMenuPanelAttachmentOptionsPacket(SetMenuPanelAttachmentOptionsPacket.RETURN_TO_ORIGINAL, shouldReturn.green));
 
         });

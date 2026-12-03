@@ -8,7 +8,7 @@ import com.zurrtum.create.client.foundation.gui.widget.IconButton;
 import com.zurrtum.create.client.catnip.gui.AbstractSimiScreen;
 import com.zurrtum.create.client.catnip.gui.element.GuiGameElement;
 import com.zurrtum.create.client.catnip.lang.Lang;
-import net.createmod.catnip.platform.CatnipServices;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -150,14 +150,14 @@ public class EnergyMeterScreen extends AbstractSimiScreen {
         if ((be.owner == null || (Minecraft.getInstance().player != null && Minecraft.getInstance().player.getUUID().equals(be.owner))) &&
                 lmb && mouseX > disconnectX && mouseX <= disconnectX + 15 &&
                 mouseY > disconnectY && mouseY <= disconnectY + 15) {
-            CatnipServices.NETWORK.sendToServer(new ChangeEnergyMeterStatePacket(false, !be.disconnected, be.getBlockPos()));
+            CEENetwork.sendToServer(new ChangeEnergyMeterStatePacket(false, !be.disconnected, be.getBlockPos()));
         }
 
         // Reset
         if ((be.owner == null || (Minecraft.getInstance().player != null && Minecraft.getInstance().player.getUUID().equals(be.owner))) &&
                 lmb && mouseX > resetX && mouseX <= resetX + 15 &&
                 mouseY > resetY && mouseY <= resetY + 15) {
-            CatnipServices.NETWORK.sendToServer(new ChangeEnergyMeterStatePacket(true, be.disconnected, be.getBlockPos()));
+            CEENetwork.sendToServer(new ChangeEnergyMeterStatePacket(true, be.disconnected, be.getBlockPos()));
         }
 
 

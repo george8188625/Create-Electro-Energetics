@@ -5,7 +5,7 @@ import com.george_vi.electroenergetics.client.NodeVoltageHolder;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import io.netty.buffer.ByteBuf;
 import io.netty.handler.codec.DecoderException;
-import net.createmod.catnip.net.base.ClientboundPacketPayload;
+import com.george_vi.electroenergetics.foundation.net.ClientboundPacketPayload;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.codec.StreamCodec;
 

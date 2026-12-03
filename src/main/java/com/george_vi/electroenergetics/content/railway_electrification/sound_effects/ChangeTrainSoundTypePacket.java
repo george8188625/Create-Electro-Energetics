@@ -6,7 +6,7 @@ import com.george_vi.electroenergetics.mixin_interfaces.ICEETrainExtension;
 import com.zurrtum.create.Create;
 import com.zurrtum.create.content.trains.entity.Train;
 import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.net.base.ServerboundPacketPayload;
+import com.george_vi.electroenergetics.foundation.net.ServerboundPacketPayload;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;

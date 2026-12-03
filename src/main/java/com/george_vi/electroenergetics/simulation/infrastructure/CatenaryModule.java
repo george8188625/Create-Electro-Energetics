@@ -18,7 +18,7 @@ import com.zurrtum.create.content.trains.entity.Carriage;
 import com.zurrtum.create.content.trains.entity.CarriageContraptionEntity;
 import com.zurrtum.create.content.trains.entity.Train;
 import com.zurrtum.create.catnip.math.VecHelper;
-import net.createmod.catnip.platform.CatnipServices;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -265,7 +265,7 @@ public class CatenaryModule {
 
                 Vec3 sparkPos = pantographSparkPosition(level, train, pantograph, current);
                 if (sparkPos != null)
-                    CatnipServices.NETWORK.sendToClientsAround(level, sparkPos,
+                    CEENetwork.sendToClientsAround(level, sparkPos,
                             40, new SendSparkPacket(sparkPos, SendSparkPacket.SparkSize.MEDIUM));
                 pantograph.lastCurrent = current;
             }
@@ -286,7 +286,7 @@ public class CatenaryModule {
                     CarriageContraptionEntity entity = firstCarriage.entity.get();
                     if (entity != null) {
                         Vec3 trainPos = entity.position();
-                        CatnipServices.NETWORK.sendToClientsAround(
+                        CEENetwork.sendToClientsAround(
                             level,
                             trainPos,
                             100,
@@ -332,7 +332,7 @@ public class CatenaryModule {
                 if (pos == null)
                     continue;
 
-                CatnipServices.NETWORK.sendToClientsAround(level, pos,
+                CEENetwork.sendToClientsAround(level, pos,
                         100, new UpdateElectricTrainSoundPacket(train.id, carriageID, (float) trainSpeed, acceleration, active, CEERegistries.ELECTRIC_TRAIN_SOUND_TYPE.getId(trainExtension.getSoundType())));
             }
             if (active)

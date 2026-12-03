@@ -4,7 +4,7 @@ import com.george_vi.electroenergetics.CEEPackets;
 import com.george_vi.electroenergetics.CEERegistries;
 import io.netty.buffer.ByteBuf;
 import com.zurrtum.create.catnip.data.Pair;
-import net.createmod.catnip.net.base.ClientboundPacketPayload;
+import com.george_vi.electroenergetics.foundation.net.ClientboundPacketPayload;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.StreamCodec;

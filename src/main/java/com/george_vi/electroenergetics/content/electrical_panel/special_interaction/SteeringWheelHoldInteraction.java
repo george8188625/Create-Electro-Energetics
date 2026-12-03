@@ -6,7 +6,7 @@ import com.george_vi.electroenergetics.client.ElectricPropertiesOverlay;
 import com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlockEntity;
 import com.george_vi.electroenergetics.foundation.HoldInteractionBehavior;
 import com.zurrtum.create.AllSoundEvents;
-import net.createmod.catnip.platform.CatnipServices;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
@@ -31,7 +31,7 @@ public class SteeringWheelHoldInteraction implements HoldInteractionBehavior {
     @Override
     public void release() {
         ElectricPropertiesOverlay.INSTANCE.removeAnalogLever();
-        CatnipServices.NETWORK.sendToServer(new SetPanelAttachmentOptionsPacket(pos, panelSlot, SetPanelAttachmentOptionsPacket.HOLD_STATUS, false));
+        CEENetwork.sendToServer(new SetPanelAttachmentOptionsPacket(pos, panelSlot, SetPanelAttachmentOptionsPacket.HOLD_STATUS, false));
     }
 
     boolean ticked = false;
@@ -43,7 +43,7 @@ public class SteeringWheelHoldInteraction implements HoldInteractionBehavior {
             return;
 
         if (!ticked) {
-            CatnipServices.NETWORK.sendToServer(new SetPanelAttachmentOptionsPacket(pos, panelSlot, SetPanelAttachmentOptionsPacket.HOLD_STATUS, true));
+            CEENetwork.sendToServer(new SetPanelAttachmentOptionsPacket(pos, panelSlot, SetPanelAttachmentOptionsPacket.HOLD_STATUS, true));
             ticked = true;
         }
 
@@ -54,7 +54,7 @@ public class SteeringWheelHoldInteraction implements HoldInteractionBehavior {
             mc.level.playLocalSound(mc.player.getX(), mc.player.getY(), mc.player.getZ(),
                     AllSoundEvents.SCROLL_VALUE.getMainEvent(), SoundSource.PLAYERS,
                     0.25f, 1f, false);
-            CatnipServices.NETWORK.sendToServer(new AnalogPanelAttachmentChangeStatePacket(pos, panelSlot, (byte) redstoneSignal));
+            CEENetwork.sendToServer(new AnalogPanelAttachmentChangeStatePacket(pos, panelSlot, (byte) redstoneSignal));
         }
 
         ElectricPropertiesOverlay.INSTANCE.setAnalogLever(redstoneSignal);

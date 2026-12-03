@@ -19,8 +19,8 @@ import com.george_vi.electroenergetics.foundation.SendSparkPacket;
 import com.george_vi.electroenergetics.simulation.RequestVoltageDataPacket;
 import com.george_vi.electroenergetics.simulation.SendVoltageDataPacket;
 import com.george_vi.electroenergetics.simulation.infrastructure.SendNodeDataPacket;
-import net.createmod.catnip.net.base.BasePacketPayload;
-import net.createmod.catnip.net.base.CatnipPacketRegistry;
+import com.george_vi.electroenergetics.foundation.net.BasePacketPayload;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -53,27 +53,32 @@ public enum CEEPackets implements BasePacketPayload.PacketTypeProvider {
     SET_PANEL_ATTACHMENT_OPTIONS(SetPanelAttachmentOptionsPacket.class, SetPanelAttachmentOptionsPacket.STREAM_CODEC),
     ;
 
-    private final CatnipPacketRegistry.PacketType<?> type;
+    private final Class<? extends BasePacketPayload> clazz;
+    private final CustomPacketPayload.Type<? extends BasePacketPayload> type;
+    private final StreamCodec<? super RegistryFriendlyByteBuf, ? extends BasePacketPayload> codec;
 
     <T extends BasePacketPayload> CEEPackets(Class<T> clazz, StreamCodec<? super RegistryFriendlyByteBuf, T> codec) {
-        String name = this.name().toLowerCase(Locale.ROOT);
-        this.type = new CatnipPacketRegistry.PacketType<>(
-                new CustomPacketPayload.Type<>(CreateElectroEnergetics.rl(name)),
-                clazz, codec
-        );
+        this.clazz = clazz;
+        this.codec = codec;
+        this.type = new CustomPacketPayload.Type<>(CreateElectroEnergetics.rl(this.name().toLowerCase(Locale.ROOT)));
     }
 
     @Override
     @SuppressWarnings("unchecked")
     public <T extends CustomPacketPayload> CustomPacketPayload.Type<T> getType() {
-        return (CustomPacketPayload.Type<T>) this.type.type();
+        return (CustomPacketPayload.Type<T>) this.type;
     }
 
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public static void register() {
-        CatnipPacketRegistry packetRegistry = new CatnipPacketRegistry(CreateElectroEnergetics.ID, 1);
-        for (CEEPackets packet : CEEPackets.values()) {
-            packetRegistry.registerPacket(packet.type);
-        }
-        packetRegistry.registerAllPackets();
+        for (CEEPackets packet : CEEPackets.values())
+            CEENetwork.registerCommon((Class) packet.clazz, (CustomPacketPayload.Type) packet.type, (StreamCodec) packet.codec);
+    }
+
+    /** Клиентские обработчики: вызывается из CEEClient. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void registerClient() {
+        for (CEEPackets packet : CEEPackets.values())
+            CEENetwork.registerClient((Class) packet.clazz, (CustomPacketPayload.Type) packet.type);
     }
 }

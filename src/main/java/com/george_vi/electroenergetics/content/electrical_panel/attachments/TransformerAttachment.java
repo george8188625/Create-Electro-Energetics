@@ -21,7 +21,7 @@ import com.zurrtum.create.client.foundation.utility.CreateLang;
 import com.zurrtum.create.client.catnip.gui.ScreenOpener;
 import com.zurrtum.create.client.catnip.lang.Lang;
 import com.zurrtum.create.client.catnip.lang.LangNumberFormat;
-import net.createmod.catnip.platform.CatnipServices;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.player.LocalPlayer;
@@ -158,7 +158,7 @@ public class TransformerAttachment extends PanelAttachment {
         if (this.temp > 30_000) {
             if (level.isLoaded(pos)) {
                 Vec3 center = getCenter();
-                CatnipServices.NETWORK.sendToClientsAround((ServerLevel) level, center, 40, new SendSparkPacket(center, SendSparkPacket.SparkSize.SMALL));
+                CEENetwork.sendToClientsAround((ServerLevel) level, center, 40, new SendSparkPacket(center, SendSparkPacket.SparkSize.SMALL));
                 ((ServerLevel) level).sendParticles(ParticleTypes.EXPLOSION, center.x, center.y, center.z, 0, 0, 0,0, 0);
             }
             temp = 0;

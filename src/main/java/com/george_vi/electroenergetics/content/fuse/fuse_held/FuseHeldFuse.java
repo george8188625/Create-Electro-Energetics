@@ -12,7 +12,7 @@ import com.george_vi.electroenergetics.foundation.device.ElectricalDevice;
 import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.createmod.catnip.platform.CatnipServices;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -68,7 +68,7 @@ public class FuseHeldFuse extends FuseHoldable {
                     if (state.getBlock() instanceof FuseHolderBlock block) {
                         Vec3 sparkPos = block.getNodePosition(level, pos, state, id1).add(block.getNodePosition(level, pos, state, id2)).scale(0.5).add(Vec3.atLowerCornerOf(pos));
                         sparkPos = sparkPos.relative(state.getValue(DirectionalRolledDeviceBlock.FACING), 0.25);
-                        CatnipServices.NETWORK.sendToClientsAround((ServerLevel) level, sparkPos, 20, new SendSparkPacket(sparkPos, SendSparkPacket.SparkSize.SMALL));
+                        CEENetwork.sendToClientsAround((ServerLevel) level, sparkPos, 20, new SendSparkPacket(sparkPos, SendSparkPacket.SparkSize.SMALL));
                     }
                 }
 

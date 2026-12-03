@@ -5,7 +5,7 @@ import com.george_vi.electroenergetics.content.electrical_panel.attachments.Tran
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.zurrtum.create.AllSoundEvents;
 import com.zurrtum.create.client.catnip.gui.AbstractSimiScreen;
-import net.createmod.catnip.platform.CatnipServices;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -200,7 +200,7 @@ public class TransformerScreen extends AbstractSimiScreen {
     }
 
     private void sendUpdate() {
-        CatnipServices.NETWORK.sendToServer(new ConfigureTransformerAttachmentPacket(primaryTurns, secondaryTurns, attachment.pos, attachment.slot.ordinal(), inverted));
+        CEENetwork.sendToServer(new ConfigureTransformerAttachmentPacket(primaryTurns, secondaryTurns, attachment.pos, attachment.slot.ordinal(), inverted));
         attachment.primaryTurns = primaryTurns;
         attachment.secondaryTurns = secondaryTurns;
         attachment.inverted = inverted;

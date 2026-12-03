@@ -4,7 +4,7 @@ import com.george_vi.electroenergetics.CEEPackets;
 import com.george_vi.electroenergetics.CEERegistries;
 import com.george_vi.electroenergetics.foundation.nodes.NodeConnectionPoint;
 import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.net.base.ServerboundPacketPayload;
+import com.george_vi.electroenergetics.foundation.net.ServerboundPacketPayload;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;

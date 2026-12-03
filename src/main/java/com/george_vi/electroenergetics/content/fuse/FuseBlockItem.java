@@ -7,7 +7,7 @@ import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.zurrtum.create.client.AllKeys;
 import com.zurrtum.create.AllSoundEvents;
-import net.createmod.catnip.platform.CatnipServices;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -79,7 +79,7 @@ public class FuseBlockItem extends BlockItem {
         target = Mth.clamp(target, 1, CEEConfigs.server().maxFuseAmperage.get());
 
         if (target != currentAmperage) {
-            CatnipServices.NETWORK.sendToServer(new ConfigureFusePacket(target));
+            CEENetwork.sendToServer(new ConfigureFusePacket(target));
             playScroll = true;
         }
         return true;

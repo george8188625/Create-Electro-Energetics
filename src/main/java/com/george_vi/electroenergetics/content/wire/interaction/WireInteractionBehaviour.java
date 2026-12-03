@@ -9,7 +9,7 @@ import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureS
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
 import com.zurrtum.create.AllSoundEvents;
 import com.zurrtum.create.catnip.data.Pair;
-import net.createmod.catnip.platform.CatnipServices;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -49,7 +49,7 @@ public abstract class WireInteractionBehaviour {
             NodeConnectionPoint point = WireInteractionHandler.targetedPoint;
             if (point == null || usedHand != InteractionHand.MAIN_HAND)
                 return false;
-            CatnipServices.NETWORK.sendToServer(new InteractWirePacket(point));
+            CEENetwork.sendToServer(new InteractWirePacket(point));
             return true;
         }
         return true;

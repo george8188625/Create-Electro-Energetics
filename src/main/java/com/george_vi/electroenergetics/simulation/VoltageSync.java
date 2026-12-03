@@ -5,7 +5,7 @@ import com.george_vi.electroenergetics.CEEItems;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
-import net.createmod.catnip.platform.CatnipServices;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -47,7 +47,7 @@ public class VoltageSync {
                 System.arraycopy(results.voltages, id1, packet.voltages, 0, microTicks);
                 System.arraycopy(results.voltages, id2, packet.voltages, microTicks, microTicks);
 
-                CatnipServices.NETWORK.sendToClient(player, packet);
+                CEENetwork.sendToClient(player, packet);
             }
         }
     }

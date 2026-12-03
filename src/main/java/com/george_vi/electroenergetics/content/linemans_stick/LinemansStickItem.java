@@ -17,7 +17,7 @@ import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import com.zurrtum.create.catnip.data.Pair;
-import net.createmod.catnip.platform.CatnipServices;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
@@ -84,7 +84,7 @@ public class LinemansStickItem extends Item {
             NodeConnectionPoint point = WireInteractionHandler.targetedPoint;
             if (point == null || usedHand != InteractionHand.MAIN_HAND)
                 return InteractionResultHolder.pass(player.getItemInHand(usedHand));
-            CatnipServices.NETWORK.sendToServer(new InteractWirePacket(point));
+            CEENetwork.sendToServer(new InteractWirePacket(point));
             player.startUsingItem(usedHand);
         }
 
@@ -114,7 +114,7 @@ public class LinemansStickItem extends Item {
             }
 
             if (!point.connection().equals(stack.getOrDefault(CEEDataComponents.NODE_CONNECTION, point.connection()))) {
-                CatnipServices.NETWORK.sendToServer(new InteractWirePacket(point));
+                CEENetwork.sendToServer(new InteractWirePacket(point));
                 return;
             }
 
