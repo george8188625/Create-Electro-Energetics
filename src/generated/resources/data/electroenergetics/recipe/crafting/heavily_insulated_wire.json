@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "k": {
-      "item": "minecraft:dried_kelp"
-    },
-    "p": {
-      "item": "minecraft:paper"
-    },
-    "w": {
-      "item": "electroenergetics:insulated_wire"
-    }
+    "k": "minecraft:dried_kelp",
+    "p": "minecraft:paper",
+    "w": "electroenergetics:insulated_wire"
   },
   "pattern": [
     "pwp",

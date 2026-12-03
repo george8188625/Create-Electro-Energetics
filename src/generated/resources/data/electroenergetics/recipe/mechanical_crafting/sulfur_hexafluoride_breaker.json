@@ -3,21 +3,11 @@
   "accept_mirrored": false,
   "category": "misc",
   "key": {
-    "C": {
-      "item": "electroenergetics:connector"
-    },
-    "I": {
-      "item": "electroenergetics:insulator"
-    },
-    "P": {
-      "item": "create:precision_mechanism"
-    },
-    "S": {
-      "item": "electroenergetics:transformer_oil_bucket"
-    },
-    "s": {
-      "tag": "c:plates/iron"
-    }
+    "C": "electroenergetics:connector",
+    "I": "electroenergetics:insulator",
+    "P": "create:precision_mechanism",
+    "S": "electroenergetics:transformer_oil_bucket",
+    "s": "#c:plates/iron"
   },
   "pattern": [
     "sCs",

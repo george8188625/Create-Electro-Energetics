@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "S": {
-      "item": "electroenergetics:glass_insulator_segment"
-    }
+    "S": "electroenergetics:glass_insulator_segment"
   },
   "pattern": [
     "SS",

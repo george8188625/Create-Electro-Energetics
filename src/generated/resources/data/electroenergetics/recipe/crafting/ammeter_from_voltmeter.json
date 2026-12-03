@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "G": {
-      "item": "electroenergetics:voltmeter"
-    }
+    "G": "electroenergetics:voltmeter"
   },
   "pattern": [
     "G"

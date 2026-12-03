@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "n": {
-      "tag": "c:nuggets/iron"
-    }
+    "n": "#c:nuggets/iron"
   },
   "pattern": [
     "n",

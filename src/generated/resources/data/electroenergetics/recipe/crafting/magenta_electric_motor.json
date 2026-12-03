@@ -2,21 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
-      "item": "electroenergetics:connector"
-    },
-    "D": {
-      "item": "minecraft:magenta_dye"
-    },
-    "M": {
-      "item": "create:andesite_alloy_block"
-    },
-    "R": {
-      "item": "electroenergetics:commutator"
-    },
-    "c": {
-      "item": "electroenergetics:copper_wire_spool"
-    }
+    "C": "electroenergetics:connector",
+    "D": "minecraft:magenta_dye",
+    "M": "create:andesite_alloy_block",
+    "R": "electroenergetics:commutator",
+    "c": "electroenergetics:copper_wire_spool"
   },
   "pattern": [
     "Cc ",

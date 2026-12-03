@@ -2,21 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
-      "item": "electroenergetics:double_connector"
-    },
-    "P": {
-      "item": "create:precision_mechanism"
-    },
-    "a": {
-      "item": "electroenergetics:ammeter"
-    },
-    "s": {
-      "tag": "c:plates/iron"
-    },
-    "v": {
-      "item": "electroenergetics:voltmeter"
-    }
+    "C": "electroenergetics:double_connector",
+    "P": "create:precision_mechanism",
+    "a": "electroenergetics:ammeter",
+    "s": "#c:plates/iron",
+    "v": "electroenergetics:voltmeter"
   },
   "pattern": [
     "C C",

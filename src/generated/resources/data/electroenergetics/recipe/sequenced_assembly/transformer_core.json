@@ -1,109 +1,59 @@
 {
   "type": "create:sequenced_assembly",
-  "ingredient": {
-    "item": "electroenergetics:transformer_core_lamination"
-  },
-  "results": [
-    {
-      "id": "electroenergetics:transformer_core"
-    }
-  ],
+  "ingredient": "electroenergetics:transformer_core_lamination",
   "sequence": [
     {
       "type": "create:deploying",
-      "ingredients": [
-        {
-          "item": "electroenergetics:incomplete_transformer_core"
-        },
-        {
-          "item": "electroenergetics:transformer_core_lamination"
-        }
-      ],
       "results": [
-        {
-          "id": "electroenergetics:incomplete_transformer_core"
-        }
-      ]
+        "$result"
+      ],
+      "ingredient": "electroenergetics:transformer_core_lamination",
+      "target": "$ingredient"
     },
     {
       "type": "create:deploying",
-      "ingredients": [
-        {
-          "item": "electroenergetics:incomplete_transformer_core"
-        },
-        {
-          "item": "electroenergetics:transformer_core_lamination"
-        }
-      ],
       "results": [
-        {
-          "id": "electroenergetics:incomplete_transformer_core"
-        }
-      ]
+        "$result"
+      ],
+      "ingredient": "electroenergetics:transformer_core_lamination",
+      "target": "$ingredient"
     },
     {
       "type": "create:deploying",
-      "ingredients": [
-        {
-          "item": "electroenergetics:incomplete_transformer_core"
-        },
-        {
-          "item": "electroenergetics:transformer_core_lamination"
-        }
-      ],
       "results": [
-        {
-          "id": "electroenergetics:incomplete_transformer_core"
-        }
-      ]
+        "$result"
+      ],
+      "ingredient": "electroenergetics:transformer_core_lamination",
+      "target": "$ingredient"
     },
     {
       "type": "create:pressing",
-      "ingredients": [
-        {
-          "item": "electroenergetics:incomplete_transformer_core"
-        }
-      ],
       "results": [
-        {
-          "id": "electroenergetics:incomplete_transformer_core"
-        }
-      ]
+        "$result"
+      ],
+      "ingredient": "$ingredient"
     },
     {
       "type": "create:deploying",
-      "ingredients": [
-        {
-          "item": "electroenergetics:incomplete_transformer_core"
-        },
-        {
-          "item": "electroenergetics:copper_wire_spool"
-        }
-      ],
       "results": [
-        {
-          "id": "electroenergetics:incomplete_transformer_core"
-        }
-      ]
+        "$result"
+      ],
+      "ingredient": "electroenergetics:copper_wire_spool",
+      "target": "$ingredient"
     },
     {
       "type": "create:deploying",
-      "ingredients": [
-        {
-          "item": "electroenergetics:incomplete_transformer_core"
-        },
-        {
-          "item": "electroenergetics:copper_wire_spool"
-        }
-      ],
       "results": [
-        {
-          "id": "electroenergetics:incomplete_transformer_core"
-        }
-      ]
+        "$result"
+      ],
+      "ingredient": "electroenergetics:copper_wire_spool",
+      "target": "$ingredient"
     }
   ],
   "transitional_item": {
     "id": "electroenergetics:incomplete_transformer_core"
+  },
+  "result": {
+    "id": "electroenergetics:transformer_core"
   }
 }

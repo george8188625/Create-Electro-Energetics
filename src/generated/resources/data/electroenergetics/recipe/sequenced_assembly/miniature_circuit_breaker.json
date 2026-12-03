@@ -1,93 +1,51 @@
 {
   "type": "create:sequenced_assembly",
-  "ingredient": {
-    "tag": "minecraft:terracotta"
-  },
-  "results": [
-    {
-      "id": "electroenergetics:miniature_circuit_breaker"
-    }
-  ],
+  "ingredient": "#minecraft:terracotta",
   "sequence": [
     {
       "type": "create:deploying",
-      "ingredients": [
-        {
-          "item": "electroenergetics:incomplete_miniature_circuit_breaker"
-        },
-        {
-          "item": "create:precision_mechanism"
-        }
-      ],
       "results": [
-        {
-          "id": "electroenergetics:incomplete_miniature_circuit_breaker"
-        }
-      ]
+        "$result"
+      ],
+      "ingredient": "create:precision_mechanism",
+      "target": "$ingredient"
     },
     {
       "type": "create:deploying",
-      "ingredients": [
-        {
-          "item": "electroenergetics:incomplete_miniature_circuit_breaker"
-        },
-        {
-          "tag": "c:nuggets/copper"
-        }
-      ],
       "results": [
-        {
-          "id": "electroenergetics:incomplete_miniature_circuit_breaker"
-        }
-      ]
+        "$result"
+      ],
+      "ingredient": "#c:nuggets/copper",
+      "target": "$ingredient"
     },
     {
       "type": "create:deploying",
-      "ingredients": [
-        {
-          "item": "electroenergetics:incomplete_miniature_circuit_breaker"
-        },
-        {
-          "tag": "c:wires/copper"
-        }
-      ],
       "results": [
-        {
-          "id": "electroenergetics:incomplete_miniature_circuit_breaker"
-        }
-      ]
+        "$result"
+      ],
+      "ingredient": "#c:wires/copper",
+      "target": "$ingredient"
     },
     {
       "type": "create:deploying",
-      "ingredients": [
-        {
-          "item": "electroenergetics:incomplete_miniature_circuit_breaker"
-        },
-        {
-          "item": "electroenergetics:copper_wire_spool"
-        }
-      ],
       "results": [
-        {
-          "id": "electroenergetics:incomplete_miniature_circuit_breaker"
-        }
-      ]
+        "$result"
+      ],
+      "ingredient": "electroenergetics:copper_wire_spool",
+      "target": "$ingredient"
     },
     {
       "type": "create:pressing",
-      "ingredients": [
-        {
-          "item": "electroenergetics:incomplete_miniature_circuit_breaker"
-        }
-      ],
       "results": [
-        {
-          "id": "electroenergetics:incomplete_miniature_circuit_breaker"
-        }
-      ]
+        "$result"
+      ],
+      "ingredient": "$ingredient"
     }
   ],
   "transitional_item": {
     "id": "electroenergetics:incomplete_miniature_circuit_breaker"
+  },
+  "result": {
+    "id": "electroenergetics:miniature_circuit_breaker"
   }
 }

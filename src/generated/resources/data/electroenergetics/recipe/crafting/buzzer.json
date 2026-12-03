@@ -2,18 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "create:andesite_alloy"
-    },
-    "C": {
-      "item": "electroenergetics:connector"
-    },
-    "S": {
-      "tag": "c:plates/iron"
-    },
-    "W": {
-      "item": "electroenergetics:wire_spool"
-    }
+    "A": "create:andesite_alloy",
+    "C": "electroenergetics:connector",
+    "S": "#c:plates/iron",
+    "W": "electroenergetics:wire_spool"
   },
   "pattern": [
     " S ",

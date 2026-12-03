@@ -3,21 +3,11 @@
   "accept_mirrored": false,
   "category": "misc",
   "key": {
-    "D": {
-      "item": "minecraft:red_dye"
-    },
-    "H": {
-      "item": "create:brass_hand"
-    },
-    "N": {
-      "tag": "c:nuggets/iron"
-    },
-    "R": {
-      "item": "create:precision_mechanism"
-    },
-    "S": {
-      "tag": "c:rods/wooden"
-    }
+    "D": "minecraft:red_dye",
+    "H": "create:brass_hand",
+    "N": "#c:nuggets/iron",
+    "R": "create:precision_mechanism",
+    "S": "#c:rods/wooden"
   },
   "pattern": [
     "NRH",

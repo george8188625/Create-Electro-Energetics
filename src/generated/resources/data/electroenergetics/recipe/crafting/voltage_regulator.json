@@ -2,18 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "O": {
-      "item": "electroenergetics:transformer_oil_bucket"
-    },
-    "P": {
-      "item": "create:precision_mechanism"
-    },
-    "T": {
-      "item": "electroenergetics:transformer_core"
-    },
-    "W": {
-      "item": "electroenergetics:copper_wire_spool"
-    }
+    "O": "electroenergetics:transformer_oil_bucket",
+    "P": "create:precision_mechanism",
+    "T": "electroenergetics:transformer_core",
+    "W": "electroenergetics:copper_wire_spool"
   },
   "pattern": [
     " P ",

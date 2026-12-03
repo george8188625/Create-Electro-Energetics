@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "tag": "electroenergetics:electric_motors"
-    },
-    {
-      "item": "minecraft:blue_dye"
-    }
+    "#electroenergetics:electric_motors",
+    "minecraft:blue_dye"
   ],
   "result": {
     "count": 1,

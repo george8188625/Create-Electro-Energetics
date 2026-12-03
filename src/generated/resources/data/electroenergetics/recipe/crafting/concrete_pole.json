@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
-      "item": "minecraft:light_gray_concrete"
-    },
-    "W": {
-      "item": "electroenergetics:wire_spool"
-    }
+    "C": "minecraft:light_gray_concrete",
+    "W": "electroenergetics:wire_spool"
   },
   "pattern": [
     "CCC",

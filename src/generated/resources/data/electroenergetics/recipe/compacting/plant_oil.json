@@ -1,14 +1,12 @@
 {
   "type": "create:compacting",
   "ingredients": [
-    {
-      "tag": "c:seeds"
-    }
+    "#c:seeds"
   ],
-  "results": [
+  "fluid_results": [
     {
-      "amount": 100,
-      "id": "electroenergetics:plant_oil"
+      "id": "electroenergetics:plant_oil",
+      "amount": 8100
     }
   ]
 }

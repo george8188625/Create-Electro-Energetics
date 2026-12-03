@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "s": {
-      "item": "electroenergetics:empty_spool"
-    },
-    "w": {
-      "tag": "c:wires/copper"
-    }
+    "s": "electroenergetics:empty_spool",
+    "w": "#c:wires/copper"
   },
   "pattern": [
     " w ",

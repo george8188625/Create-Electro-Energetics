@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "electroenergetics:electrical_panel"
-    },
-    {
-      "item": "minecraft:green_dye"
-    }
+    "electroenergetics:electrical_panel",
+    "minecraft:green_dye"
   ],
   "result": {
     "count": 1,
