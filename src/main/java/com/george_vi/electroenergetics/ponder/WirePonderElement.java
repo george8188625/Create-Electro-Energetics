@@ -17,7 +17,7 @@ import com.zurrtum.create.catnip.data.Pair;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.ponder.api.level.PonderLevel;
 import com.zurrtum.create.client.ponder.foundation.element.AnimatedSceneElementBase;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
@@ -38,7 +38,7 @@ public class WirePonderElement extends AnimatedSceneElementBase {
     }
 
     @Override
-    protected void renderLast(PonderLevel world, SubmitNodeCollector queue, GuiGraphics graphics, float fade, float pt) {
+    protected void renderLast(PonderLevel world, SubmitNodeCollector queue, GuiGraphicsExtractor graphics, float fade, float pt) {
 
         if (catenary) {
             Vec3 pos1 = Vec3.atBottomCenterOf(node1.sourcePos());

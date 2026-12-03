@@ -6,7 +6,7 @@ import com.george_vi.electroenergetics.foundation.CEELang;
 import com.zurrtum.create.client.foundation.gui.AllIcons;
 import com.zurrtum.create.client.foundation.gui.widget.IconButton;
 import com.george_vi.electroenergetics.foundation.net.CEENetwork;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
@@ -52,7 +52,8 @@ public class BiDirectionalLinkScreen extends AbstractLinkScreen<BiDirectionalLin
     }
 
     @Override
-    protected void renderBg(@NotNull GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+    public void extractBackground(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTick);
         int invX = getLeftOfCentered(PLAYER_INVENTORY.getWidth());
         int invY = topPos + background.getHeight() + 4;
         renderPlayerInventory(graphics, invX, invY);
@@ -61,7 +62,7 @@ public class BiDirectionalLinkScreen extends AbstractLinkScreen<BiDirectionalLin
         int y = topPos;
 
         background.render(graphics, x, y);
-        graphics.drawString(font, title, x + 15, y + 4, 0x592424, false);
+        graphics.text(font, title, x + 15, y + 4, 0x592424, false);
     }
 
     @Override

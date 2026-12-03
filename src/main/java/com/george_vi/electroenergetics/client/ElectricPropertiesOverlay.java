@@ -12,7 +12,7 @@ import com.zurrtum.create.catnip.theme.Color;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -93,7 +93,7 @@ public class ElectricPropertiesOverlay implements LayeredDraw.Layer {
     }
 
     @Override
-    public void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
+    public void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.level == null)
             return;
@@ -123,7 +123,7 @@ public class ElectricPropertiesOverlay implements LayeredDraw.Layer {
                     Component.literal(customNodeLabel).withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.BOLD);
             if (CEEConfigs.client().debugNodeID.get())
                 nodeLabel.append(" [" + node.id() + "]");
-            graphics.drawString(mc.font, nodeLabel, x - mc.font.width(nodeLabel) / 2, y, titleColor.getRGB());
+            graphics.text(mc.font, nodeLabel, x - mc.font.width(nodeLabel) / 2, y, titleColor.getRGB());
 
             y += 12;
             LangBuilder langBuilder = CEELang.formatVoltage(voltage.rmsPeakClamped);
@@ -136,24 +136,24 @@ public class ElectricPropertiesOverlay implements LayeredDraw.Layer {
 
             MutableComponent formattedVoltage = langBuilder.component();
 
-            graphics.drawString(mc.font, formattedVoltage, x - mc.font.width(formattedVoltage) / 2, y, color.getRGB());
+            graphics.text(mc.font, formattedVoltage, x - mc.font.width(formattedVoltage) / 2, y, color.getRGB());
 
             if (invalidConnection || connectionTooLong) {
                 MutableComponent component = CEELang.builder()
                         .translate(connectionTooLong ? "wire_spool.too_far_away" : "wire_spool.invalid_connection")
                         .style(ChatFormatting.RED)
                         .component();
-                graphics.drawString(mc.font, component, x - mc.font.width(component) / 2, y + 12, 0);
+                graphics.text(mc.font, component, x - mc.font.width(component) / 2, y + 12, 0);
             }
 
         } else if (mode == OverlayMode.AMMETER) {
             MutableComponent label = CEELang.builder()
                     .translate("clamp_meter.current")
                     .component().withStyle(ChatFormatting.BOLD);
-            graphics.drawString(mc.font, label, x - mc.font.width(label) / 2, y, titleColor.getRGB());
+            graphics.text(mc.font, label, x - mc.font.width(label) / 2, y, titleColor.getRGB());
             y += 12;
             MutableComponent formattedAmperage = CEELang.formatAmperage(amperage).component();
-            graphics.drawString(mc.font, formattedAmperage, x - mc.font.width(formattedAmperage) / 2, y, color.getRGB());
+            graphics.text(mc.font, formattedAmperage, x - mc.font.width(formattedAmperage) / 2, y, color.getRGB());
         } else if (mode == OverlayMode.AMPERAGE_CONFIGURATION) {
 
             Window window = mc.getWindow();
@@ -163,7 +163,7 @@ public class ElectricPropertiesOverlay implements LayeredDraw.Layer {
                     .space()
                     .add(CEELang.formatAmperage(amperage).color(0xFFFFFF))
                     .component();
-            graphics.drawString(mc.font, title, x - mc.font.width(title) / 2, y, titleColor.getRGB());
+            graphics.text(mc.font, title, x - mc.font.width(title) / 2, y, titleColor.getRGB());
 
             if (AllKeys.altDown()) {
                 ticks = 0;
@@ -174,15 +174,15 @@ public class ElectricPropertiesOverlay implements LayeredDraw.Layer {
 
             MutableComponent text = CEELang.translateDirect("fuse.hold_to_configure");
 
-            graphics.drawString(mc.font, text, x - mc.font.width(text) / 2, y, color.setAlpha(Mth.clamp(ticks - 10, 1, 10) / 10f).getRGB(), false);
+            graphics.text(mc.font, text, x - mc.font.width(text) / 2, y, color.setAlpha(Mth.clamp(ticks - 10, 1, 10) / 10f).getRGB(), false);
         } else if (mode == OverlayMode.ANALOG_LEVER) {
             MutableComponent label = CEELang.builder()
                     .translate("analog_lever.strength")
                     .component().withStyle(ChatFormatting.BOLD);
-            graphics.drawString(mc.font, label, x - mc.font.width(label) / 2, y, titleColor.getRGB());
+            graphics.text(mc.font, label, x - mc.font.width(label) / 2, y, titleColor.getRGB());
             y += 12;
             MutableComponent formattedStrength = Component.literal(String.valueOf(analogLeverSignal));
-            graphics.drawString(mc.font, formattedStrength, x - mc.font.width(formattedStrength) / 2, y, color.getRGB());
+            graphics.text(mc.font, formattedStrength, x - mc.font.width(formattedStrength) / 2, y, color.getRGB());
         }
     }
 

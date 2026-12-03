@@ -1,10 +1,12 @@
 package com.george_vi.electroenergetics;
 
+import net.minecraft.client.renderer.RenderPipelines;
+
 import com.zurrtum.create.client.catnip.gui.TextureSheetSegment;
 import com.zurrtum.create.client.catnip.gui.UIRenderHelper;
 import com.zurrtum.create.client.catnip.gui.element.ScreenElement;
 import com.zurrtum.create.catnip.theme.Color;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -62,12 +64,12 @@ public enum CEEGuiTextures implements ScreenElement, TextureSheetSegment {
 
     @Override
     @Environment(EnvType.CLIENT)
-    public void render(GuiGraphics graphics, int x, int y) {
-        graphics.blit(location, x, y, startX, startY, width, height);
+    public void render(GuiGraphicsExtractor graphics, int x, int y) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, location, x, y, (float) startX, (float) startY, width, height, 256, 256);
     }
 
     @Environment(EnvType.CLIENT)
-    public void render(GuiGraphics graphics, int x, int y, Color c) {
+    public void render(GuiGraphicsExtractor graphics, int x, int y, Color c) {
         bind();
         UIRenderHelper.drawColoredTexture(graphics, c, x, y, startX, startY, width, height);
     }
