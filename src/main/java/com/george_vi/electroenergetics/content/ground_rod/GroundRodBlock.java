@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.ground_rod;
 
+import org.jetbrains.annotations.Nullable;
+
+import net.minecraft.world.level.redstone.Orientation;
+
 import net.minecraft.util.RandomSource;
 
 import net.minecraft.world.level.ScheduledTickAccess;
@@ -73,7 +77,7 @@ public class GroundRodBlock extends SimpleElectricalDeviceBlock<GroundRodDevice>
     }
 
     @Override
-    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos,
+    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, @Nullable Orientation orientation,
                                 boolean isMoving) {
         if (worldIn.isClientSide())
             return;

@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.pole;
 
+import net.minecraft.world.level.redstone.Orientation;
+
 import net.minecraft.util.RandomSource;
 
 import net.minecraft.world.level.ScheduledTickAccess;
@@ -71,7 +73,7 @@ public class PoleMountBlock extends Block implements IWrenchable, ProperWaterlog
     }
 
     @Override
-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos neighborPos,
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, @Nullable Orientation orientation,
                                 boolean moved) {
         if (level.isClientSide())
             return;

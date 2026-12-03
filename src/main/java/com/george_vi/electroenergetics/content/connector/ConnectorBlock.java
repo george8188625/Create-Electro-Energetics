@@ -146,7 +146,7 @@ public class ConnectorBlock extends SimpleElectricalDeviceBlock<ConnectorDevice>
     }
 
     @Override
-    protected @NotNull VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
+    protected @NotNull VoxelShape getOcclusionShape(BlockState state) {
         return Shapes.empty();
     }
 

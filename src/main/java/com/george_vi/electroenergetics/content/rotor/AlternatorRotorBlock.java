@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.rotor;
 
+import org.jetbrains.annotations.Nullable;
+
+import net.minecraft.world.level.redstone.Orientation;
+
 import com.george_vi.electroenergetics.CEEBlockEntityTypes;
 import com.george_vi.electroenergetics.CEEBlocks;
 import com.zurrtum.create.AllShapes;
@@ -62,7 +66,7 @@ public class AlternatorRotorBlock extends RotatedPillarKineticBlock implements I
 
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock,
-                                   BlockPos neighborPos, boolean movedByPiston) {
+                                   @Nullable Orientation orientation, boolean movedByPiston) {
 
         Direction.Axis axis = state.getValue(AlternatorRotorBlock.AXIS);
 
@@ -70,9 +74,9 @@ public class AlternatorRotorBlock extends RotatedPillarKineticBlock implements I
         for (Direction direction : Iterate.directions) {
             if (direction.getAxis() == axis)
                 continue;
-            level.neighborChanged(pos.relative(direction), state.getBlock(), pos);
+            level.neighborChanged(pos.relative(direction), state.getBlock(), null);
         }
-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+        super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
     }
 
     @Override

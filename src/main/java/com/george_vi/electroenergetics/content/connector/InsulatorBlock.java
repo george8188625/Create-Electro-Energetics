@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.connector;
 
+import net.minecraft.world.level.redstone.Orientation;
+
 import net.minecraft.util.RandomSource;
 
 import net.minecraft.world.level.ScheduledTickAccess;
@@ -83,7 +85,7 @@ public class InsulatorBlock extends SimpleElectricalDeviceBlock<InsulatorDevice>
     }
 
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, @Nullable Orientation orientation, boolean movedByPiston) {
         if (level instanceof ServerLevel sl) {
             InsulatorDevice device = DevicesSavedData.load(sl).getDevice(pos, InsulatorDevice.class);
 
@@ -96,11 +98,11 @@ public class InsulatorBlock extends SimpleElectricalDeviceBlock<InsulatorDevice>
                 }
             }
         }
-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+        super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
     }
 
     @Override
-    protected @NotNull VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
+    protected @NotNull VoxelShape getOcclusionShape(BlockState state) {
         return Shapes.empty();
     }
 

@@ -157,7 +157,7 @@ public class ElectricMotorBlock extends DirectionalKineticElectricBlock<Electric
     }
 
     @Override
-    protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
+    protected VoxelShape getOcclusionShape(BlockState state) {
         return Shapes.empty();
     }
 

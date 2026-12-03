@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.rotor;
 
+import net.minecraft.world.level.redstone.Orientation;
+
 import net.minecraft.util.RandomSource;
 
 import net.minecraft.world.level.ScheduledTickAccess;
@@ -86,7 +88,7 @@ public class StatorBlock extends Block implements IWrenchable, ProperWaterlogged
 
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock,
-                                   BlockPos neighborPos, boolean movedByPiston) {
+                                   @Nullable Orientation orientation, boolean movedByPiston) {
         Direction facing = state.getValue(FACING);
         BlockPos rotorPos = pos.relative(facing);
         BlockState rotorState = level.getBlockState(rotorPos);
@@ -96,7 +98,7 @@ public class StatorBlock extends Block implements IWrenchable, ProperWaterlogged
             level.setBlockAndUpdate(pos, state.setValue(FULL, shouldBeFull));
             level.updateNeighborsAtExceptFromFacing(rotorPos, rotorState.getBlock(), facing.getOpposite());
         }
-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+        super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
     }
 
     private static boolean shouldBeFull(BlockState state, BlockGetter level, BlockPos pos) {
@@ -141,7 +143,7 @@ public class StatorBlock extends Block implements IWrenchable, ProperWaterlogged
     }
 
     @Override
-    protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
+    protected VoxelShape getOcclusionShape(BlockState state) {
         return Shapes.empty();
     }
 

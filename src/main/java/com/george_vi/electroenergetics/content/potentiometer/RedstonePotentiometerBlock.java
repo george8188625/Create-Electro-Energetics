@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.potentiometer;
 
+import org.jetbrains.annotations.Nullable;
+
+import net.minecraft.world.level.redstone.Orientation;
+
 import net.minecraft.world.level.ScheduledTickAccess;
 
 import net.minecraft.world.level.LevelReader;
@@ -101,10 +105,10 @@ public class RedstonePotentiometerBlock extends SimpleElectricalDeviceBlock<Pote
 
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock,
-                                   BlockPos neighborPos, boolean movedByPiston) {
+                                   @Nullable Orientation orientation, boolean movedByPiston) {
         if (level.getBlockEntity(pos) instanceof RedstonePotentiometerBlockEntity be)
             be.targetProgress = Mth.clamp(level.getBestNeighborSignal(pos) / 15f, 0, 1);
-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+        super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
     }
 
 

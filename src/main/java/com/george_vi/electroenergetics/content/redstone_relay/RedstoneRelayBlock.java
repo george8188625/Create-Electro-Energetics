@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.redstone_relay;
 
+import net.minecraft.world.level.redstone.Orientation;
+
 import com.george_vi.electroenergetics.CEENodeConfigurations;
 import com.george_vi.electroenergetics.CEEShapes;
 import com.george_vi.electroenergetics.CEESimulatedDevices;
@@ -50,8 +52,8 @@ public class RedstoneRelayBlock extends DirectionalRolledDeviceBlock<RedstoneRel
     }
 
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, @Nullable Orientation orientation, boolean movedByPiston) {
+        super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
 
         if (level.hasNeighborSignal(pos) != state.getValue(POWERED))
             level.setBlockAndUpdate(pos, state.cycle(POWERED));

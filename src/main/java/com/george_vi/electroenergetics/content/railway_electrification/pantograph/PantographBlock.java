@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.railway_electrification.pantograph;
 
+import net.minecraft.world.level.redstone.Orientation;
+
 import net.minecraft.util.RandomSource;
 
 import net.minecraft.world.level.ScheduledTickAccess;
@@ -78,8 +80,8 @@ public class PantographBlock extends SimpleElectricalDeviceBlock<PantographDevic
     }
 
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, @Nullable Orientation orientation, boolean movedByPiston) {
+        super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
         BlockState facingState = level.getBlockState(pos.relative(state.getValue(FACING)));
         if (CEEBlocks.PANTOGRAPH.has(facingState) && facingState.getValue(FACING).equals(state.getValue(FACING).getOpposite())) {
             if (!state.getValue(DOUBLE)) {

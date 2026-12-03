@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.electric_fan;
 
+import net.minecraft.world.level.redstone.Orientation;
+
 import com.george_vi.electroenergetics.CEEBlockEntityTypes;
 import com.george_vi.electroenergetics.CEENodeConfigurations;
 import com.george_vi.electroenergetics.CEEShapes;
@@ -94,7 +96,7 @@ public class ElectricFanBlock extends DirectionalRolledDeviceBlock<ElectricFanDe
     }
 
     @Override
-    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos,
+    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, @Nullable Orientation orientation,
                                 boolean isMoving) {
         blockUpdate(worldIn, pos);
     }
@@ -122,7 +124,7 @@ public class ElectricFanBlock extends DirectionalRolledDeviceBlock<ElectricFanDe
     }
 
     @Override
-    protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
+    protected VoxelShape getOcclusionShape(BlockState state) {
         return Shapes.empty();
     }
 

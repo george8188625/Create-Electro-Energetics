@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.transmission_distribution.hv_switch;
 
+import net.minecraft.world.level.redstone.Orientation;
+
 import com.george_vi.electroenergetics.*;
 import com.george_vi.electroenergetics.content.connector.ConnectorBlock;
 import com.george_vi.electroenergetics.content.wire_spool.WireSpoolItem;
@@ -125,8 +127,8 @@ public class HVSwitchBlock extends SimpleElectricalDeviceBlock<HVSwitchDevice> i
     }
 
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, @Nullable Orientation orientation, boolean movedByPiston) {
+        super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
         boolean powered = level.hasNeighborSignal(pos);
 
         if (state.getValue(POWERED) != powered) {
