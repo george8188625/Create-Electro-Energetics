@@ -8,7 +8,7 @@ import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.foundation.render.RenderTypes;
-import net.createmod.catnip.render.CachedBuffers;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;

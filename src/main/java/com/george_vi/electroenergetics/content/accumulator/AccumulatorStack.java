@@ -2,7 +2,7 @@ package com.george_vi.electroenergetics.content.accumulator;
 
 import com.george_vi.electroenergetics.CEENodeConfigurations;
 import com.george_vi.electroenergetics.foundation.nodes.NodeConfigurator;
-import net.createmod.catnip.lang.Lang;
+import com.zurrtum.create.client.catnip.lang.Lang;
 import net.minecraft.util.StringRepresentable;
 
 public enum AccumulatorStack implements StringRepresentable {

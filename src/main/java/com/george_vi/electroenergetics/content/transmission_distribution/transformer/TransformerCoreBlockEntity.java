@@ -8,17 +8,17 @@ import com.george_vi.electroenergetics.content.ElectricHumSoundInstance;
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.google.common.collect.ImmutableList;
-import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsFormatter;
-import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
-import net.createmod.catnip.data.Iterate;
-import net.createmod.catnip.lang.Lang;
-import net.createmod.catnip.lang.LangNumberFormat;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
+import com.zurrtum.create.catnip.data.Iterate;
+import com.zurrtum.create.client.catnip.lang.Lang;
+import com.zurrtum.create.client.catnip.lang.LangNumberFormat;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -37,8 +37,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.HashSet;
 import java.util.List;
@@ -57,7 +57,7 @@ public class TransformerCoreBlockEntity extends SmartBlockEntity implements IHav
     protected double primaryVoltage;
     protected double secondaryVoltage;
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected ElectricHumSoundInstance soundInstance;
 
     @Override
@@ -78,13 +78,13 @@ public class TransformerCoreBlockEntity extends SmartBlockEntity implements IHav
     @Override
     public void tick() {
         super.tick();
-        if (!level.isClientSide)
+        if (!level.isClientSide())
             if (Math.abs(lastSentPower - power) > 100) {
                 lastSentPower = power;
                 sendData();
             }
 
-        if (!level.isClientSide)
+        if (!level.isClientSide())
             return;
         CatnipServices.PLATFORM.executeOnClientOnly(() -> this::tickAudio);
     }
@@ -92,7 +92,7 @@ public class TransformerCoreBlockEntity extends SmartBlockEntity implements IHav
     @Override
     public void lazyTick() {
         Direction facing = getBlockState().getValue(TransformerCoreBlock.FACING);
-        if (level.isClientSide || facing.getAxisDirection() == Direction.AxisDirection.NEGATIVE)
+        if (level.isClientSide() || facing.getAxisDirection() == Direction.AxisDirection.NEGATIVE)
             return;
         lastSentPower = power;
 
@@ -139,7 +139,7 @@ public class TransformerCoreBlockEntity extends SmartBlockEntity implements IHav
         }
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected void tickAudio() {
         Direction facing = getBlockState().getValue(TransformerCoreBlock.FACING);
         BlockPos otherPos = worldPosition.relative(facing);

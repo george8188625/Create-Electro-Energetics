@@ -7,7 +7,7 @@ import com.george_vi.electroenergetics.content.electrical_panel.attachments.Base
 import com.george_vi.electroenergetics.content.electrical_panel.attachments.PanelAttachment;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.devices.device.SimulatedDevice;
-import com.simibubi.create.AllSoundEvents;
+import com.zurrtum.create.AllSoundEvents;
 import io.netty.buffer.ByteBuf;
 import net.createmod.catnip.net.base.ServerboundPacketPayload;
 import net.minecraft.core.BlockPos;

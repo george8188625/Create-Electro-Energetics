@@ -1,9 +1,9 @@
 package com.george_vi.electroenergetics.content.pole;
 
 import com.george_vi.electroenergetics.CEEShapes;
-import com.simibubi.create.content.decoration.girder.GirderBlock;
-import com.simibubi.create.content.equipment.wrench.IWrenchable;
-import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
+import com.zurrtum.create.content.decoration.girder.GirderBlock;
+import com.zurrtum.create.content.equipment.wrench.IWrenchable;
+import com.zurrtum.create.foundation.block.ProperWaterloggedBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -69,7 +69,7 @@ public class PoleMountBlock extends Block implements IWrenchable, ProperWaterlog
     @Override
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos neighborPos,
                                 boolean moved) {
-        if (level.isClientSide)
+        if (level.isClientSide())
             return;
 
         if (!canSurvive(state, level, pos))

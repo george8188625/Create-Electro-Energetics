@@ -12,9 +12,9 @@ import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.george_vi.electroenergetics.simulation.electrical_properties.ElectricalProperties;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.AllBlocks;
-import com.simibubi.create.AllItems;
-import net.createmod.catnip.render.CachedBuffers;
+import com.zurrtum.create.AllBlocks;
+import com.zurrtum.create.AllItems;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
@@ -104,7 +104,7 @@ public class MomentarySwitchPanelAttachment extends PanelAttachment implements E
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 
         if (AllBlocks.REDSTONE_LINK.isIn(stack)) {
-            if (!level.isClientSide && player instanceof ServerPlayer && player.mayBuild())
+            if (!level.isClientSide() && player instanceof ServerPlayer && player.mayBuild())
                 player.openMenu(this, this::writeForConfiguration);
             return ItemInteractionResult.SUCCESS;
         }
@@ -140,7 +140,7 @@ public class MomentarySwitchPanelAttachment extends PanelAttachment implements E
     @Override
     public void onRemoved(Player player) {
         super.onRemoved(player);
-        if (!level.isClientSide)
+        if (!level.isClientSide())
             removeLinkState(-1);
     }
 

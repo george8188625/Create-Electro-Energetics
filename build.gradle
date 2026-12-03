@@ -32,6 +32,11 @@ dependencies {
 
     // Create Fly: Create + Catnip + Ponder + Flywheel в одном jar, пакет com.zurrtum.create
     implementation "maven.modrinth:dKvj0eNn:${create_fly_version}"
+
+    // Team Reborn Energy: общая шина энергии на сервере (её же использует Create Addition, jar-in-jar).
+    // Заменяет Forge Energy из NeoForge-версии. include - чтобы мод работал и без Create Addition.
+    implementation "teamreborn:energy:${team_reborn_energy_version}"
+    include "teamreborn:energy:${team_reborn_energy_version}"
 }
 
 processResources {
@@ -54,6 +59,7 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 25
+    options.compilerArgs += ['-Xmaxerrs', '100000', '-Xmaxwarns', '0']
 }
 
 publishing {

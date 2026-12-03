@@ -7,15 +7,15 @@ import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
 import com.george_vi.electroenergetics.mixin_interfaces.IPantographList;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
-import com.simibubi.create.content.contraptions.behaviour.MovementContext;
+import com.zurrtum.create.api.behaviour.movement.MovementBehaviour;
+import com.zurrtum.create.content.contraptions.behaviour.MovementContext;
 import com.simibubi.create.content.contraptions.render.ContraptionMatrices;
-import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
-import com.simibubi.create.foundation.virtualWorld.VirtualRenderWorld;
-import net.createmod.catnip.animation.AnimationTickHolder;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.render.CachedBuffers;
+import com.zurrtum.create.content.trains.entity.CarriageContraptionEntity;
+import com.zurrtum.create.client.foundation.virtualWorld.VirtualRenderWorld;
+import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
+import com.zurrtum.create.catnip.data.Pair;
+import com.zurrtum.create.catnip.math.VecHelper;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -47,7 +47,7 @@ public class RailContactShoeMovementBehaviour implements MovementBehaviour {
             }
         }
 
-        if (context.world.isClientSide && !context.disabled) {
+        if (context.world.isClientSide() && !context.disabled) {
             Vec3 distance = null;
 
             float halfPantoReach = 0.5f;
@@ -72,7 +72,7 @@ public class RailContactShoeMovementBehaviour implements MovementBehaviour {
             }
             context.data.putDouble("PrevDistanceY", context.data.getDouble("DistanceY"));
             context.data.putDouble("DistanceY", distance == null ? (Math.min(0.05, context.data.getDouble("DistanceY") + 0.05)) : distance.y);
-        } else if (context.world.isClientSide) {
+        } else if (context.world.isClientSide()) {
             context.data.putDouble("PrevDistanceY", context.data.getDouble("DistanceY"));
             context.data.putDouble("DistanceY", (Math.min(0.05, context.data.getDouble("DistanceY") + 0.05)));
         }

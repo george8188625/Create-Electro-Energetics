@@ -1,9 +1,9 @@
 package com.george_vi.electroenergetics.content.electrical_panel.link;
 
-import com.simibubi.create.Create;
-import com.simibubi.create.content.redstone.link.IRedstoneLinkable;
-import com.simibubi.create.content.redstone.link.RedstoneLinkNetworkHandler;
-import net.createmod.catnip.data.Couple;
+import com.zurrtum.create.Create;
+import com.zurrtum.create.content.redstone.link.IRedstoneLinkable;
+import com.zurrtum.create.content.redstone.link.RedstoneLinkNetworkHandler;
+import com.zurrtum.create.catnip.data.Couple;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 
@@ -20,18 +20,18 @@ public class ElectricalPanelLinkable implements IRedstoneLinkable {
     }
 
     public void updateLinkState() {
-        if (isAlive() && link.getLevel() != null && !link.getLevel().isClientSide)
+        if (isAlive() && link.getLevel() != null && !link.getLevel().isClientSide())
             Create.REDSTONE_LINK_NETWORK_HANDLER.addToNetwork(link.getLevel(), this);
     }
 
     public void updateLinkState(int strength) {
         this.strength = strength;
-        if (isAlive() && link.getLevel() != null && !link.getLevel().isClientSide)
+        if (isAlive() && link.getLevel() != null && !link.getLevel().isClientSide())
             Create.REDSTONE_LINK_NETWORK_HANDLER.addToNetwork(link.getLevel(), this);
     }
 
     public void removeLinkState() {
-        if (link.getLevel() != null && !link.getLevel().isClientSide) {
+        if (link.getLevel() != null && !link.getLevel().isClientSide()) {
             Create.REDSTONE_LINK_NETWORK_HANDLER.removeFromNetwork(link.getLevel(), this);
         }
     }

@@ -3,7 +3,7 @@ package com.george_vi.electroenergetics.client;
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
-import net.createmod.catnip.animation.AnimationTickHolder;
+import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
 import net.minecraft.core.BlockPos;
 
 import java.util.HashMap;

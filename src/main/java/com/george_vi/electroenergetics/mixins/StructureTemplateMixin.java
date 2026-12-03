@@ -17,14 +17,14 @@ import com.george_vi.electroenergetics.simulation.infrastructure.InWorldNodeData
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.levelWrappers.SchematicLevel;
-import net.createmod.catnip.nbt.NBTHelper;
+import com.zurrtum.create.catnip.data.Pair;
+import com.zurrtum.create.catnip.levelWrappers.SchematicLevel;
+import com.zurrtum.create.catnip.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
@@ -40,7 +40,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -228,7 +228,7 @@ public class StructureTemplateMixin {
             WireType wireType;
 
             try {
-                wireType = CEERegistries.WIRE_TYPE.get(ResourceLocation.parse(connectionTag.getString("WireType")));
+                wireType = CEERegistries.WIRE_TYPE.get(Identifier.parse(connectionTag.getString("WireType")));
                 if (wireType == null) {
                     InfrastructureSavedData.LOGGER.warn("Could not load wire type between nodes: {}, {} with id: {} in a schematic, changing to standard...", node1, node2, connectionTag.getString("WireType"));
                     wireType = CEEWireTypes.STANDARD.get();

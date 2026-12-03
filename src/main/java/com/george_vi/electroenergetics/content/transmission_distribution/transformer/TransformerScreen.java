@@ -3,8 +3,8 @@ package com.george_vi.electroenergetics.content.transmission_distribution.transf
 import com.george_vi.electroenergetics.CEEGuiTextures;
 import com.george_vi.electroenergetics.content.electrical_panel.attachments.TransformerAttachment;
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.simibubi.create.AllSoundEvents;
-import net.createmod.catnip.gui.AbstractSimiScreen;
+import com.zurrtum.create.AllSoundEvents;
+import com.zurrtum.create.client.catnip.gui.AbstractSimiScreen;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;

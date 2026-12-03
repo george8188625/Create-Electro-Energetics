@@ -5,8 +5,8 @@ import com.george_vi.electroenergetics.CEETags;
 import com.george_vi.electroenergetics.client.ElectricPropertiesOverlay;
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.simibubi.create.AllKeys;
-import com.simibubi.create.AllSoundEvents;
+import com.zurrtum.create.client.AllKeys;
+import com.zurrtum.create.AllSoundEvents;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -17,8 +17,8 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.List;
 
@@ -50,7 +50,7 @@ public class FuseBlockItem extends BlockItem {
 
     private static boolean playScroll = false;
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static boolean mouseScrolled(double delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null)
@@ -85,7 +85,7 @@ public class FuseBlockItem extends BlockItem {
         return true;
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static void tickClient() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null)

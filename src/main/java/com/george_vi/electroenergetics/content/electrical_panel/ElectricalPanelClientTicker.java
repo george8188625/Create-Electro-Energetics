@@ -4,10 +4,10 @@ import com.george_vi.electroenergetics.CEETags;
 import com.george_vi.electroenergetics.content.electrical_panel.attachments.PanelAttachmentType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.simibubi.create.content.trains.track.TrackBlockOutline;
-import net.createmod.catnip.animation.LerpedFloat;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.outliner.Outliner;
+import com.zurrtum.create.client.content.trains.track.TrackBlockOutline;
+import com.zurrtum.create.catnip.animation.LerpedFloat;
+import com.zurrtum.create.catnip.math.VecHelper;
+import com.zurrtum.create.client.catnip.outliner.Outliner;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
@@ -19,8 +19,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 
 public class ElectricalPanelClientTicker {
@@ -28,7 +28,7 @@ public class ElectricalPanelClientTicker {
     public static float prevCoverAlpha;
     public static float coverAlpha;
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null || !(mc.hitResult instanceof BlockHitResult result))
@@ -85,7 +85,7 @@ public class ElectricalPanelClientTicker {
 
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static void renderHighlightBlock(RenderHighlightEvent.Block event, BlockState state) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null)

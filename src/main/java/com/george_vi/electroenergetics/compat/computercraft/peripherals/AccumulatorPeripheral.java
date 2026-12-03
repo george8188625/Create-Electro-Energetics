@@ -2,7 +2,7 @@ package com.george_vi.electroenergetics.compat.computercraft.peripherals;
 
 import com.george_vi.electroenergetics.content.accumulator.AccumulatorBlockEntity;
 import com.george_vi.electroenergetics.foundation.electrical_properties.AccumulatorProperties;
-import com.simibubi.create.compat.computercraft.implementation.peripherals.SyncedPeripheral;
+import com.zurrtum.create.compat.computercraft.implementation.peripherals.SyncedPeripheral;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public class AccumulatorPeripheral extends SyncedPeripheral<AccumulatorBlockEntity> {

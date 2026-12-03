@@ -1,7 +1,7 @@
 package com.george_vi.electroenergetics;
 
 import net.createmod.catnip.config.ui.BaseConfigScreen;
-import net.neoforged.api.distmarker.Dist;
+import net.fabricmc.api.EnvType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
@@ -11,7 +11,7 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
 import java.util.function.Supplier;
 
-@Mod(value = CreateElectroEnergetics.ID, dist = Dist.CLIENT)
+@Mod(value = CreateElectroEnergetics.ID, dist = EnvType.CLIENT)
 public class CEEClient {
     public CEEClient(IEventBus modEventBus) {
         modEventBus.addListener(CEEClient::onLoadComplete);

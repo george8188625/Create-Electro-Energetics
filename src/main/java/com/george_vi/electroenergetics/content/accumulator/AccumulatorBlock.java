@@ -8,9 +8,9 @@ import com.george_vi.electroenergetics.foundation.CEELang;
 import com.george_vi.electroenergetics.foundation.base.DirectionalRolledDeviceBlock;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.simibubi.create.AllShapes;
-import com.simibubi.create.content.trains.track.TrackBlockOutline;
-import com.simibubi.create.foundation.block.IBE;
+import com.zurrtum.create.AllShapes;
+import com.zurrtum.create.client.content.trains.track.TrackBlockOutline;
+import com.zurrtum.create.foundation.block.IBE;
 import it.unimi.dsi.fastutil.booleans.BooleanBooleanPair;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
@@ -36,8 +36,8 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import org.jetbrains.annotations.Nullable;
 
@@ -129,7 +129,7 @@ public class AccumulatorBlock extends DirectionalRolledDeviceBlock<AccumulatorDe
                 CEELang.nodeLabel("negative");
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static void renderHighlightBlock(RenderHighlightEvent.Block event, BlockState state) {
         BlockPos pos = event.getTarget().getBlockPos();
         Minecraft mc = Minecraft.getInstance();

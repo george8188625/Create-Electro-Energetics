@@ -3,7 +3,7 @@ package com.george_vi.electroenergetics.content.railway_electrification.sound_ef
 import com.george_vi.electroenergetics.CEEPackets;
 import com.george_vi.electroenergetics.CEERegistries;
 import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.data.Pair;
+import com.zurrtum.create.catnip.data.Pair;
 import net.createmod.catnip.net.base.ClientboundPacketPayload;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.UUIDUtil;

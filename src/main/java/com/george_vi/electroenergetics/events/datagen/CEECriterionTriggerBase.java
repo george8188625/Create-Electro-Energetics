@@ -4,16 +4,14 @@ import com.george_vi.electroenergetics.CreateElectroEnergetics;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.*;
 import java.util.function.Supplier;
 
-@ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public abstract class CEECriterionTriggerBase<T extends CEECriterionTriggerBase.Instance> implements CriterionTrigger<T> {
 
@@ -21,7 +19,7 @@ public abstract class CEECriterionTriggerBase<T extends CEECriterionTriggerBase.
         this.id = CreateElectroEnergetics.rl(id);
     }
 
-    private final ResourceLocation id;
+    private final Identifier id;
     protected final Map<PlayerAdvancements, Set<CriterionTrigger.Listener<T>>> listeners = new HashMap<>();
 
     @Override
@@ -47,7 +45,7 @@ public abstract class CEECriterionTriggerBase<T extends CEECriterionTriggerBase.
         this.listeners.remove(playerAdvancementsIn);
     }
 
-    public ResourceLocation getId() {
+    public Identifier getId() {
         return id;
     }
 

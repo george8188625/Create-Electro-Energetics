@@ -3,15 +3,15 @@ package com.george_vi.electroenergetics.content.electrical_panel.link;
 import com.george_vi.electroenergetics.CEEGuiTextures;
 import com.george_vi.electroenergetics.content.electrical_panel.special_interaction.SetMenuPanelAttachmentOptionsPacket;
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.simibubi.create.foundation.gui.AllIcons;
-import com.simibubi.create.foundation.gui.widget.IconButton;
+import com.zurrtum.create.client.foundation.gui.AllIcons;
+import com.zurrtum.create.client.foundation.gui.widget.IconButton;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
 
-import static com.simibubi.create.foundation.gui.AllGuiTextures.PLAYER_INVENTORY;
+import static com.zurrtum.create.client.foundation.gui.AllGuiTextures.PLAYER_INVENTORY;
 
 public class ElectricalPanelLinkScreen extends AbstractLinkScreen<ElectricalPanelLinkMenu> {
     private final CEEGuiTextures background = CEEGuiTextures.ELECTRICAL_PANEL_LINK;

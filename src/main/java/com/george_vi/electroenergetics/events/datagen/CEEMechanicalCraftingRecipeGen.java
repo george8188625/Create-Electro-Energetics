@@ -1,7 +1,7 @@
 package com.george_vi.electroenergetics.events.datagen;
 
 import com.george_vi.electroenergetics.*;
-import com.simibubi.create.AllItems;
+import com.zurrtum.create.AllItems;
 import com.simibubi.create.api.data.recipe.MechanicalCraftingRecipeGen;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;

@@ -1,6 +1,6 @@
 package com.george_vi.electroenergetics;
 
-import com.tterrag.registrate.util.entry.FluidEntry;
+import com.zurrtum.create.infrastructure.fluids.FluidEntry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;

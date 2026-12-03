@@ -2,7 +2,7 @@ package com.george_vi.electroenergetics.content.voxel_wire;
 
 import com.george_vi.electroenergetics.CEEDataComponents;
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.simibubi.create.AllSoundEvents;
+import com.zurrtum.create.AllSoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -27,7 +27,7 @@ public class VoxelWireItem extends Item {
         if (player.isShiftKeyDown()) {
             if (itemInHand.has(CEEDataComponents.SELECTED_VOXEL_NODE_PLACEMENT)) {
                 itemInHand.remove(CEEDataComponents.SELECTED_VOXEL_NODE_PLACEMENT);
-                if (level.isClientSide)
+                if (level.isClientSide())
                     player.displayClientMessage(CEELang.translateDirect("wire_spool.cancelled_connection"), true);
             }
             return InteractionResultHolder.success(itemInHand);
@@ -50,7 +50,7 @@ public class VoxelWireItem extends Item {
         if (player.isShiftKeyDown()) {
             if (itemInHand.has(CEEDataComponents.SELECTED_VOXEL_NODE_PLACEMENT)) {
                 itemInHand.remove(CEEDataComponents.SELECTED_VOXEL_NODE_PLACEMENT);
-                if (level.isClientSide)
+                if (level.isClientSide())
                     player.displayClientMessage(CEELang.translateDirect("wire_spool.cancelled_connection"), true);
             }
             return InteractionResult.SUCCESS;

@@ -4,7 +4,7 @@ import com.george_vi.electroenergetics.content.electrical_panel.attachments.Pane
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;

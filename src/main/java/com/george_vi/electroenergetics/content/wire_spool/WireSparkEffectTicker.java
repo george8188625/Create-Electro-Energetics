@@ -4,7 +4,7 @@ import com.george_vi.electroenergetics.events.datagen.CEEAdvancements;
 import com.george_vi.electroenergetics.foundation.SendSparkPacket;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
-import net.createmod.catnip.data.Pair;
+import com.zurrtum.create.catnip.data.Pair;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;

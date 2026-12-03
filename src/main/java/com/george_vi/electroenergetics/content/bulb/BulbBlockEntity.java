@@ -1,8 +1,8 @@
 package com.george_vi.electroenergetics.content.bulb;
 
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import net.createmod.catnip.animation.LerpedFloat;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.catnip.animation.LerpedFloat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -25,14 +25,14 @@ public class BulbBlockEntity extends SmartBlockEntity {
 
     @Override
     public void tick() {
-        if (level.isClientSide)
+        if (level.isClientSide())
             smoothLight.tickChaser();
     }
 
     public void setLight(float light) {
         this.light = light;
         smoothLight.chase(light, 0.5f, LerpedFloat.Chaser.LINEAR);
-        if (!level.isClientSide)
+        if (!level.isClientSide())
             sendData();
     }
 

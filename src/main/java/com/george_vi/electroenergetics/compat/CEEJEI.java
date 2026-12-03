@@ -3,23 +3,23 @@ package com.george_vi.electroenergetics.compat;
 import com.george_vi.electroenergetics.CEEBlocks;
 import com.george_vi.electroenergetics.CreateElectroEnergetics;
 import com.george_vi.electroenergetics.content.electrical_panel.link.ElectricalPanelLinkScreen;
-import com.simibubi.create.compat.jei.GhostIngredientHandler;
+import com.zurrtum.create.client.compat.jei.GhostIngredientHandler;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IIngredientAliasRegistration;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 @JeiPlugin
 @SuppressWarnings("unused")
 public class CEEJEI implements IModPlugin {
 
-    public static final ResourceLocation ID = CreateElectroEnergetics.rl("jei_plugin");
+    public static final Identifier ID = CreateElectroEnergetics.rl("jei_plugin");
 
     @Override
-    public @NotNull ResourceLocation getPluginUid() {
+    public @NotNull Identifier getPluginUid() {
         return ID;
     }
 

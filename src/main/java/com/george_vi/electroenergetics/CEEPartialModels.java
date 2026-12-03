@@ -1,6 +1,6 @@
 package com.george_vi.electroenergetics;
 
-import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import net.minecraft.world.item.DyeColor;
 
 public class CEEPartialModels {

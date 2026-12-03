@@ -8,7 +8,7 @@ import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
 import com.george_vi.electroenergetics.foundation.nodes.Node;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.george_vi.electroenergetics.simulation.WireType;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -111,7 +111,7 @@ public class WireLifetimeModule {
 
         }
 
-        if (longestWireToBreak != null && sd.level.random.nextFloat() > 0.96f) {
+        if (longestWireToBreak != null && sd.level.getRandom().nextFloat() > 0.96f) {
             if (isCatenary) {
                 sd.removeCatenary(longestWireToBreak.node1().sourcePos(), longestWireToBreak.node2().sourcePos());
                 return;

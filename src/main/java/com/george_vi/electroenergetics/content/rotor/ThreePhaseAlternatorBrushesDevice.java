@@ -9,7 +9,7 @@ import com.george_vi.electroenergetics.simulation.electrical_properties.MicroTic
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
 import com.google.common.util.concurrent.AtomicDouble;
-import net.createmod.catnip.nbt.NBTHelper;
+import com.zurrtum.create.catnip.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;

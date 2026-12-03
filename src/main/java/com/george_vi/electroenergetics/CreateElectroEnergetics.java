@@ -8,11 +8,11 @@ import com.george_vi.electroenergetics.content.electrical_panel.attachments.CEEP
 import com.george_vi.electroenergetics.content.fuse.FuseHoldables;
 import com.mojang.logging.LogUtils;
 import com.simibubi.create.foundation.data.CreateRegistrate;
-import com.simibubi.create.foundation.item.ItemDescription;
-import com.simibubi.create.foundation.item.KineticStats;
-import com.simibubi.create.foundation.item.TooltipModifier;
-import net.createmod.catnip.lang.FontHelper;
-import net.minecraft.resources.ResourceLocation;
+import com.zurrtum.create.client.foundation.item.ItemDescription;
+import com.zurrtum.create.client.foundation.item.KineticStats;
+import com.zurrtum.create.client.foundation.item.TooltipModifier;
+import com.zurrtum.create.client.catnip.lang.FontHelper;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
@@ -69,7 +69,7 @@ public class CreateElectroEnergetics
         CCProxy.register();
     }
 
-    public static ResourceLocation rl(String path) {
-        return ResourceLocation.tryBuild(ID, path);
+    public static Identifier rl(String path) {
+        return Identifier.tryBuild(ID, path);
     }
 }

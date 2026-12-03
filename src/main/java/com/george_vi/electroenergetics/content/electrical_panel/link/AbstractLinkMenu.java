@@ -1,11 +1,11 @@
 package com.george_vi.electroenergetics.content.electrical_panel.link;
 
 import com.george_vi.electroenergetics.content.electrical_panel.attachments.PanelAttachment;
-import com.simibubi.create.foundation.gui.menu.GhostItemMenu;
+import com.zurrtum.create.foundation.gui.menu.GhostItemMenu;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.zurrtum.create.infrastructure.items.ItemStackHandler;
 
 public abstract class AbstractLinkMenu extends GhostItemMenu<ElectricalPanelLink> implements IPanelAttachmentMenu {
     protected AbstractLinkMenu(MenuType<?> type, int id, Inventory inv, RegistryFriendlyByteBuf extraData) {

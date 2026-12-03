@@ -2,9 +2,9 @@ package com.george_vi.electroenergetics.content.transmission_distribution.hv_swi
 
 import com.george_vi.electroenergetics.CEESoundEvents;
 import com.george_vi.electroenergetics.content.ElectricHumSoundInstance;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -18,8 +18,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.List;
 
@@ -30,7 +30,7 @@ public class HVSwitchBlockEntity extends SmartBlockEntity {
     public boolean connected = false;
     int arcTimer = 0;
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected ElectricHumSoundInstance soundInstance;
 
     public HVSwitchBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -45,13 +45,13 @@ public class HVSwitchBlockEntity extends SmartBlockEntity {
             arcTimer = 0;
         else
             arcTimer++;
-        if (!level.isClientSide)
+        if (!level.isClientSide())
             return;
 
         CatnipServices.PLATFORM.executeOnClientOnly(() -> this::tickAudio);
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected void tickAudio() {
         Vec3 connectorPos = Vec3.atCenterOf(getBlockPos()).add(0, 6/16f, 0)
                 .add(Vec3.atLowerCornerOf(getBlockState().getValue(HVSwitchBlock.FACING).getNormal()).multiply(2, 0, 2));
@@ -84,14 +84,14 @@ public class HVSwitchBlockEntity extends SmartBlockEntity {
 
 
         float distance = (float) headPos.distanceTo(connectorPos);
-        float instability = level.random.nextFloat() / 5 + 0.3f;
+        float instability = level.getRandom().nextFloat() / 5 + 0.3f;
 
         for (int i = 0; i < distance * 20; i++) {
             float point = i / ((distance * 20) + 0.1f);
             Vec3 pPos = VecHelper.lerp(point, headPos, connectorPos)
                     .add(0, (1 - Math.pow((point * 2) - 1, 2)) * distance * instability, 0)
-                    .offsetRandom(level.random, 0.3f);
-            if (level.random.nextFloat() > 0.8)
+                    .offsetRandom(level.getRandom(), 0.3f);
+            if (level.getRandom().nextFloat() > 0.8)
                 level.addParticle(ParticleTypes.ELECTRIC_SPARK, pPos.x, pPos.y, pPos.z, 0, 0, 0);
             level.addParticle(ParticleTypes.BUBBLE_POP, pPos.x, pPos.y, pPos.z, 0, 0, 0);
 

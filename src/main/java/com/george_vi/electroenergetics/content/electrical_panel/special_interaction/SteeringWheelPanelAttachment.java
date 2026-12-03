@@ -8,8 +8,8 @@ import com.george_vi.electroenergetics.content.wire_spool.EmptySpoolItem;
 import com.george_vi.electroenergetics.content.wire_spool.WireSpoolItem;
 import com.george_vi.electroenergetics.foundation.CEEHoldInteractionHandler;
 import com.george_vi.electroenergetics.simulation.BridgeCollector;
-import com.simibubi.create.AllBlocks;
-import com.simibubi.create.AllItems;
+import com.zurrtum.create.AllBlocks;
+import com.zurrtum.create.AllItems;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -67,7 +67,7 @@ public class SteeringWheelPanelAttachment extends ThrottleWheelPanelAttachment {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 
         if (AllBlocks.REDSTONE_LINK.isIn(stack)) {
-            if (!level.isClientSide && player instanceof ServerPlayer && player.mayBuild())
+            if (!level.isClientSide() && player instanceof ServerPlayer && player.mayBuild())
                 player.openMenu(this, this::writeForConfiguration);
             return ItemInteractionResult.SUCCESS;
         }

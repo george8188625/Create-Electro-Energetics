@@ -2,8 +2,8 @@ package com.george_vi.electroenergetics.content.sign;
 
 import com.george_vi.electroenergetics.CEEShapes;
 import com.george_vi.electroenergetics.content.pole.ConcretePoleBlock;
-import com.simibubi.create.content.decoration.girder.GirderBlock;
-import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
+import com.zurrtum.create.content.decoration.girder.GirderBlock;
+import com.zurrtum.create.foundation.block.ProperWaterloggedBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;

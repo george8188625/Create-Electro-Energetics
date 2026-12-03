@@ -4,9 +4,9 @@ import com.george_vi.electroenergetics.content.railway_electrification.catenary.
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
 import com.george_vi.electroenergetics.simulation.WireType;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
-import dev.engine_room.flywheel.api.visual.Effect;
-import dev.engine_room.flywheel.api.visual.EffectVisual;
-import dev.engine_room.flywheel.api.visualization.VisualizationContext;
+import com.zurrtum.create.client.flywheel.api.visual.Effect;
+import com.zurrtum.create.client.flywheel.api.visual.EffectVisual;
+import com.zurrtum.create.client.flywheel.api.visualization.VisualizationContext;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.LevelAccessor;
 

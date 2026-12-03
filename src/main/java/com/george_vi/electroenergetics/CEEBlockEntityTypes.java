@@ -55,9 +55,9 @@ import com.george_vi.electroenergetics.content.variac.RedstoneVariacBlockEntity;
 import com.george_vi.electroenergetics.content.variac.RedstoneVariacRenderer;
 import com.george_vi.electroenergetics.content.variac.VariacBlockEntity;
 import com.george_vi.electroenergetics.content.variac.VariacRenderer;
-import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
-import com.simibubi.create.content.kinetics.base.OrientedRotatingVisual;
-import com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual;
+import com.zurrtum.create.client.content.kinetics.base.KineticBlockEntityRenderer;
+import com.zurrtum.create.client.content.kinetics.base.OrientedRotatingVisual;
+import com.zurrtum.create.client.content.kinetics.base.SingleAxisRotatingVisual;
 import com.tterrag.registrate.util.entry.BlockEntityEntry;
 
 import static com.george_vi.electroenergetics.CreateElectroEnergetics.REGISTRATE;

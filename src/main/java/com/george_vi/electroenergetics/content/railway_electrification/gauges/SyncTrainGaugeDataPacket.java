@@ -6,8 +6,8 @@ import net.createmod.catnip.net.base.ClientboundPacketPayload;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.UUID;
 
@@ -29,7 +29,7 @@ public record SyncTrainGaugeDataPacket(UUID trainId, double voltage, double curr
     );
 
     @Override
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public void handle(LocalPlayer player) {
         ClientTrainGaugeData.update(trainId, voltage, current);
     }

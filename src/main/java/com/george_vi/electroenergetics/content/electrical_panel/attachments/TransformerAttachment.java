@@ -16,13 +16,13 @@ import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.george_vi.electroenergetics.simulation.electrical_properties.ElectricalProperties;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.AllItems;
-import com.simibubi.create.foundation.utility.CreateLang;
-import net.createmod.catnip.gui.ScreenOpener;
-import net.createmod.catnip.lang.Lang;
-import net.createmod.catnip.lang.LangNumberFormat;
+import com.zurrtum.create.AllItems;
+import com.zurrtum.create.client.foundation.utility.CreateLang;
+import com.zurrtum.create.client.catnip.gui.ScreenOpener;
+import com.zurrtum.create.client.catnip.lang.Lang;
+import com.zurrtum.create.client.catnip.lang.LangNumberFormat;
 import net.createmod.catnip.platform.CatnipServices;
-import net.createmod.catnip.render.CachedBuffers;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -43,8 +43,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -165,7 +165,7 @@ public class TransformerAttachment extends PanelAttachment {
             blown = true;
         } else if (this.temp > 29_000) {
             Vec3 center = getCenter();
-            if (level.random.nextFloat() > 0.8f)
+            if (level.getRandom().nextFloat() > 0.8f)
                 ((ServerLevel)level).sendParticles(ParticleTypes.SMOKE, center.x, center.y, center.z, 5, 0.1, 0.1, 0.1, 0);
 
         }
@@ -179,7 +179,7 @@ public class TransformerAttachment extends PanelAttachment {
         return ItemInteractionResult.SUCCESS;
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected void displayScreen(Player player) {
         if (player instanceof LocalPlayer)
             ScreenOpener.open(new TransformerScreen(this));

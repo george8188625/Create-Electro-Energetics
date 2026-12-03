@@ -30,13 +30,13 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongList;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.nbt.NBTHelper;
+import com.zurrtum.create.catnip.data.Pair;
+import com.zurrtum.create.catnip.math.VecHelper;
+import com.zurrtum.create.catnip.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
@@ -173,7 +173,7 @@ public class InfrastructureSavedData extends SavedData {
                 }
                 subNodeTag.put("Attachments", attachmentList);
 
-                ResourceLocation key = CEERegistries.WIRE_TYPE.getKey(connectionData.wireType());
+                Identifier key = CEERegistries.WIRE_TYPE.getKey(connectionData.wireType());
                 if (key != null) // This would never happen
                     subNodeTag.putString("WireType", key.toString());
                 subNodeTag.putFloat("Temperature", connectionData.temperature());
@@ -288,7 +288,7 @@ public class InfrastructureSavedData extends SavedData {
 
                 // Parse wire type
                 String wireTypeID = connectionTag.getString("WireType");
-                WireType wireType = CEERegistries.WIRE_TYPE.get(ResourceLocation.tryParse(wireTypeID));
+                WireType wireType = CEERegistries.WIRE_TYPE.get(Identifier.tryParse(wireTypeID));
 
                 if (wireType == null) {
                     LOGGER.warn("Could not load wire type between: {}, {} with id: {} in: {}, changing to standard...",
@@ -409,7 +409,7 @@ public class InfrastructureSavedData extends SavedData {
         for (Tag rawTag : legacyDevices) {
             CompoundTag tag = (CompoundTag) rawTag;
             BlockPos pos = NBTHelper.readBlockPos(tag, "Pos");
-            ResourceLocation id = ResourceLocation.parse(tag.getString("ID"));
+            Identifier id = Identifier.parse(tag.getString("ID"));
             CompoundTag extraData = tag.getCompound("ExtraData");
 
             SimulatedDeviceType<?> type = CEERegistries.SIMULATED_DEVICE_TYPE.get(id);

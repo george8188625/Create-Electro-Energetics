@@ -4,7 +4,7 @@ import com.george_vi.electroenergetics.*;
 import com.george_vi.electroenergetics.content.connector.DoubleConnectorDevice;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
 import com.george_vi.electroenergetics.foundation.base.SimpleElectricalDeviceBlock;
-import com.simibubi.create.foundation.block.IBE;
+import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -115,7 +115,7 @@ public class PantographBlock extends SimpleElectricalDeviceBlock<PantographDevic
         if (level.getBlockEntity(pos) instanceof PantographBlockEntity be) {
             be.color = di.getDyeColor();
 
-            if (!level.isClientSide)
+            if (!level.isClientSide())
                 be.sendData();
         }
 
@@ -123,7 +123,7 @@ public class PantographBlock extends SimpleElectricalDeviceBlock<PantographDevic
             if (level.getBlockEntity(pos.relative(state.getValue(FACING).getOpposite())) instanceof PantographBlockEntity be) {
                 be.color = di.getDyeColor();
 
-                if (!level.isClientSide)
+                if (!level.isClientSide())
                     be.sendData();
             }
         }

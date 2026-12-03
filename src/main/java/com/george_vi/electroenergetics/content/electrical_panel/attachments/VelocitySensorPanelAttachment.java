@@ -7,13 +7,13 @@ import com.george_vi.electroenergetics.foundation.CEELang;
 import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.AllItems;
-import com.simibubi.create.foundation.item.TooltipHelper;
-import com.simibubi.create.foundation.utility.CreateLang;
+import com.zurrtum.create.AllItems;
+import com.zurrtum.create.client.foundation.item.TooltipHelper;
+import com.zurrtum.create.client.foundation.utility.CreateLang;
 import dev.ryanhcode.sable.companion.SableCompanion;
 import dev.ryanhcode.sable.companion.SubLevelAccess;
-import net.createmod.catnip.lang.Lang;
-import net.createmod.catnip.render.CachedBuffers;
+import com.zurrtum.create.client.catnip.lang.Lang;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -65,8 +65,8 @@ public class VelocitySensorPanelAttachment extends PanelAttachment {
 
         prevDialState = dialState;
         dialState += (dialTarget - dialState) * .125f;
-        if (dialState > 1 && level.random.nextFloat() < 1 / 2f)
-            dialState -= (dialState - 1) * level.random.nextFloat();
+        if (dialState > 1 && level.getRandom().nextFloat() < 1 / 2f)
+            dialState -= (dialState - 1) * level.getRandom().nextFloat();
     }
 
     @Override

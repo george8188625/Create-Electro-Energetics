@@ -11,7 +11,7 @@ import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureS
 import com.george_vi.electroenergetics.simulation.infrastructure.SendNodeDataPacket;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
 import it.unimi.dsi.fastutil.longs.*;
-import net.createmod.catnip.data.Pair;
+import com.zurrtum.create.catnip.data.Pair;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;

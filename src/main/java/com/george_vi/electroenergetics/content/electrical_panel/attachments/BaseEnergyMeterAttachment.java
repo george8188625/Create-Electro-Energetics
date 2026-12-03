@@ -5,9 +5,9 @@ import com.george_vi.electroenergetics.CEEItems;
 import com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlockEntity;
 import com.george_vi.electroenergetics.content.energy_meter.PanelEnergyMeterScreen;
 import com.george_vi.electroenergetics.content.wire_spool.WireSpoolItem;
-import com.simibubi.create.AllItems;
-import net.createmod.catnip.animation.LerpedFloat;
-import net.createmod.catnip.gui.ScreenOpener;
+import com.zurrtum.create.AllItems;
+import com.zurrtum.create.catnip.animation.LerpedFloat;
+import com.zurrtum.create.client.catnip.gui.ScreenOpener;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.HolderLookup;
@@ -17,8 +17,8 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.neoforge.common.UsernameCache;
 
 import java.util.List;
@@ -50,7 +50,7 @@ public abstract class BaseEnergyMeterAttachment extends PanelAttachment {
         return ItemInteractionResult.SUCCESS;
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected void displayScreen(Player player) {
         if (player instanceof LocalPlayer)
             ScreenOpener.open(new PanelEnergyMeterScreen(this));

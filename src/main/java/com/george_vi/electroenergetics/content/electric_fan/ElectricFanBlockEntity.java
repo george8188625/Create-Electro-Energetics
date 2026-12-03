@@ -2,13 +2,13 @@ package com.george_vi.electroenergetics.content.electric_fan;
 
 import com.george_vi.electroenergetics.CEESoundEvents;
 import com.george_vi.electroenergetics.content.ElectricHumSoundInstance;
-import com.simibubi.create.content.kinetics.fan.AirCurrent;
-import com.simibubi.create.content.kinetics.fan.IAirCurrentSource;
-import com.simibubi.create.content.logistics.chute.ChuteBlockEntity;
-import com.simibubi.create.foundation.advancement.AllAdvancements;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.infrastructure.config.AllConfigs;
+import com.zurrtum.create.content.kinetics.fan.AirCurrent;
+import com.zurrtum.create.content.kinetics.fan.IAirCurrentSource;
+import com.zurrtum.create.content.logistics.chute.ChuteBlockEntity;
+import com.zurrtum.create.AllAdvancements;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.infrastructure.config.AllConfigs;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -20,8 +20,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -37,7 +37,7 @@ public class ElectricFanBlockEntity extends SmartBlockEntity implements IAirCurr
     protected int entitySearchCooldown;
     protected boolean updateAirFlow;
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected ElectricHumSoundInstance windSoundInstance;
 
     public ElectricFanBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -71,12 +71,12 @@ public class ElectricFanBlockEntity extends SmartBlockEntity implements IAirCurr
             updateChute();
         }
 
-        if (level.isClientSide)
+        if (level.isClientSide())
             CatnipServices.PLATFORM.executeOnClientOnly(() -> this::tickAudio);
 
         // From EncasedFanBlockEntity#tick
 
-        boolean server = !level.isClientSide || isVirtual();
+        boolean server = !level.isClientSide() || isVirtual();
 
         if (server && airCurrentUpdateCooldown-- <= 0) {
             airCurrentUpdateCooldown = AllConfigs.server().kinetics.fanBlockCheckRate.get();
@@ -102,7 +102,7 @@ public class ElectricFanBlockEntity extends SmartBlockEntity implements IAirCurr
         airCurrent.tick();
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public void tickAudio() {
         float speedNormalized = Math.abs(actualSpeed) / 10f;
         if (Math.abs(speedNormalized) < 0.1f)
@@ -125,7 +125,7 @@ public class ElectricFanBlockEntity extends SmartBlockEntity implements IAirCurr
         if (Math.abs(this.targetSpeed - speed) > (Math.abs(targetSpeed) > 1 ? 0.1 : 0.01) ||
                 (targetSpeed == 0) != (speed == 0)) {
             this.targetSpeed = speed;
-            if (!level.isClientSide)
+            if (!level.isClientSide())
                 sendData();
         }
     }

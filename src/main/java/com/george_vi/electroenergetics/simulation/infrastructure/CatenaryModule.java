@@ -13,11 +13,11 @@ import com.george_vi.electroenergetics.mixin_interfaces.IPantographList;
 import com.george_vi.electroenergetics.simulation.CircuitBuilder;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.george_vi.electroenergetics.simulation.electrical_properties.ElectricalProperties;
-import com.simibubi.create.Create;
-import com.simibubi.create.content.trains.entity.Carriage;
-import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
-import com.simibubi.create.content.trains.entity.Train;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.Create;
+import com.zurrtum.create.content.trains.entity.Carriage;
+import com.zurrtum.create.content.trains.entity.CarriageContraptionEntity;
+import com.zurrtum.create.content.trains.entity.Train;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -351,16 +351,16 @@ public class CatenaryModule {
         } else if (pantograph.pos != null && current > 7) {
             if (CEEConfigs.server().trainValues.highSpeedPantographSparks.get() != 0 &&
                     Math.abs(train.speed) > CEEConfigs.server().trainValues.highSpeedPantographSparks.get() &&
-                    level.random.nextFloat() < CEEConfigs.server().trainValues.highSpeedPantographSparkChance.get()) {
+                    level.getRandom().nextFloat() < CEEConfigs.server().trainValues.highSpeedPantographSparkChance.get()) {
                 return pantograph.pos;
             } else if (Math.abs(train.speed) > 0.1) {
                 BlockPos pos = BlockPos.containing(pantograph.pos);
                 if (CEEConfigs.server().trainValues.winterPantographSparks.get() &&
-                        level.random.nextFloat() < CEEConfigs.server().trainValues.winterPantographSparkChance.get() &&
+                        level.getRandom().nextFloat() < CEEConfigs.server().trainValues.winterPantographSparkChance.get() &&
                         level.isLoaded(pos) && level.getBiome(pos).value().getBaseTemperature() < 0.15f) {
                     return pantograph.pos;
                 } else if (CEEConfigs.server().trainValues.rainPantographSparks.get() &&
-                        level.random.nextFloat() < CEEConfigs.server().trainValues.rainPantographSparkChance.get() &&
+                        level.getRandom().nextFloat() < CEEConfigs.server().trainValues.rainPantographSparkChance.get() &&
                         level.isLoaded(pos) && level.isRainingAt(pos)) {
                     return pantograph.pos;
                 }

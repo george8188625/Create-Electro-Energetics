@@ -4,11 +4,11 @@ import com.george_vi.electroenergetics.*;
 import com.george_vi.electroenergetics.content.wire_spool.WireSpoolItem;
 import com.george_vi.electroenergetics.foundation.base.SimpleElectricalDeviceBlock;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
-import com.simibubi.create.AllItems;
-import com.simibubi.create.content.equipment.wrench.IWrenchable;
-import com.simibubi.create.foundation.block.IBE;
-import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
-import net.createmod.catnip.gui.ScreenOpener;
+import com.zurrtum.create.AllItems;
+import com.zurrtum.create.content.equipment.wrench.IWrenchable;
+import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.foundation.block.ProperWaterloggedBlock;
+import com.zurrtum.create.client.catnip.gui.ScreenOpener;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -42,8 +42,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.neoforge.common.UsernameCache;
 import org.jetbrains.annotations.Nullable;
 
@@ -91,7 +91,7 @@ public class EnergyMeterBlock extends SimpleElectricalDeviceBlock<EnergyMeterDev
         return ItemInteractionResult.SUCCESS;
     }
 
-    @OnlyIn(value = Dist.CLIENT)
+    @OnlyIn(value = EnvType.CLIENT)
     protected void displayScreen(EnergyMeterBlockEntity be, Player player) {
         if (player instanceof LocalPlayer)
             ScreenOpener.open(new EnergyMeterScreen(be));

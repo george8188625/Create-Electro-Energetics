@@ -21,7 +21,7 @@ public interface ElectricalDevice {
             return;
         Vec3 pPos = pos.getCenter();
 
-        if (level.random.nextFloat() > 0.5f)
+        if (level.getRandom().nextFloat() > 0.5f)
             ((ServerLevel)level).sendParticles(ParticleTypes.SMOKE, pPos.x, pPos.y, pPos.z, 5, 0.2, 0.2, 0.2, 0);
     }
 

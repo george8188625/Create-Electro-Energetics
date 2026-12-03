@@ -5,7 +5,7 @@ import com.mojang.logging.LogUtils;
 import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import net.createmod.catnip.data.Pair;
+import com.zurrtum.create.catnip.data.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -13,7 +13,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 import org.jetbrains.annotations.NotNull;
@@ -65,9 +65,9 @@ public class DevicesSavedData extends SavedData {
         tag.getList("Devices", Tag.TAG_COMPOUND).forEach(tg -> {
             CompoundTag deviceTag = (CompoundTag) tg;
             BlockPos pos = readBlockPos(deviceTag, "Pos");
-            ResourceLocation id = null;
+            Identifier id = null;
             try {
-                id = ResourceLocation.parse(deviceTag.getString("ID"));
+                id = Identifier.parse(deviceTag.getString("ID"));
 
                 SimulatedDeviceType<?> deviceType = CEERegistries.SIMULATED_DEVICE_TYPE.get(id);
                 if (deviceType == null)

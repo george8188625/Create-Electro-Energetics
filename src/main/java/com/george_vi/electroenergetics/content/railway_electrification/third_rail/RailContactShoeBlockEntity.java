@@ -8,12 +8,12 @@ import com.george_vi.electroenergetics.simulation.infrastructure.ConnectionEntry
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireSimulationState;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import dev.ryanhcode.sable.companion.SableCompanion;
 import dev.ryanhcode.sable.companion.SubLevelAccess;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.catnip.data.Pair;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -59,12 +59,12 @@ public class RailContactShoeBlockEntity extends SmartBlockEntity {
         SubLevelAccess subLevelAccess = SableCompanion.INSTANCE.getContaining(level, worldPosition);
 
         if (subLevelAccess == null) {
-            if (level.isClientSide)
+            if (level.isClientSide())
                 handleOnClient(p -> p, p -> p);
             else
                 handleOnServer(p -> p, p -> p);
         } else {
-            if (level.isClientSide)
+            if (level.isClientSide())
                 handleOnClient(subLevelAccess.logicalPose()::transformPosition, subLevelAccess.logicalPose()::transformPositionInverse);
             else
                 handleOnServer(subLevelAccess.logicalPose()::transformPosition, subLevelAccess.logicalPose()::transformPositionInverse);

@@ -10,7 +10,7 @@ import com.george_vi.electroenergetics.content.wire.interaction.WireInteractionH
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
 import com.george_vi.electroenergetics.foundation.nodes.NodeConnectionPoint;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
-import net.createmod.catnip.data.Pair;
+import com.zurrtum.create.catnip.data.Pair;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -19,8 +19,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 public class ClampMeterItem extends Item {
 
@@ -50,7 +50,7 @@ public class ClampMeterItem extends Item {
     public void onUseTick(Level level, LivingEntity livingEntity, ItemStack stack, int remainingUseDuration) {
         if (!(livingEntity instanceof Player player))
             return;
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             NodeConnectionPoint point = WireInteractionHandler.targetedPoint;
             if (point == null) {
                 player.stopUsingItem();
@@ -90,12 +90,12 @@ public class ClampMeterItem extends Item {
         onStopUsing(stack, livingEntity, timeCharged);
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected void stopMetering() {
         ElectricPropertiesOverlay.INSTANCE.removeMeter();
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected void setMetering(float amperage) {
         OutlinesOnWireRenderer.renderCurrent(amperage);
     }

@@ -6,7 +6,7 @@ import com.cake.struts.content.block.StrutBlockEntity;
 import com.cake.struts.content.block.StrutBlockEntityRenderer;
 import com.cake.struts.content.block.StrutBlockItem;
 import com.george_vi.electroenergetics.CreateElectroEnergetics;
-import com.simibubi.create.foundation.item.ItemDescription;
+import com.zurrtum.create.client.foundation.item.ItemDescription;
 import com.tterrag.registrate.util.entry.BlockEntityEntry;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import net.minecraft.client.renderer.RenderType;

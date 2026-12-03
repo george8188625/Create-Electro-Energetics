@@ -2,7 +2,7 @@ package com.george_vi.electroenergetics.devices.device;
 
 import net.minecraft.core.Direction;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public interface VirtualRedstoneDevice {
     default void updateRedstoneInput(int power, Direction direction) {

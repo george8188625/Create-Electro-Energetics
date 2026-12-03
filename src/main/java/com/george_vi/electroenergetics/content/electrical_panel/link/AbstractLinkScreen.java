@@ -1,8 +1,8 @@
 package com.george_vi.electroenergetics.content.electrical_panel.link;
 
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
-import com.simibubi.create.foundation.gui.menu.GhostItemMenu;
+import com.zurrtum.create.client.foundation.gui.menu.AbstractSimiContainerScreen;
+import com.zurrtum.create.foundation.gui.menu.GhostItemMenu;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;

@@ -5,8 +5,8 @@ import com.george_vi.electroenergetics.foundation.base.DirectionalRolledDeviceBl
 import com.george_vi.electroenergetics.foundation.nodes.NodeConfigurator;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
-import com.simibubi.create.content.equipment.wrench.IWrenchable;
-import com.simibubi.create.foundation.block.IBE;
+import com.zurrtum.create.content.equipment.wrench.IWrenchable;
+import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -127,7 +127,7 @@ public class IndicatorBulbBlock extends DirectionalRolledDeviceBlock<IndicatorBu
             else
                 be.secondColor = di.getDyeColor();
 
-            if (!level.isClientSide)
+            if (!level.isClientSide())
                 be.sendData();
         }
 

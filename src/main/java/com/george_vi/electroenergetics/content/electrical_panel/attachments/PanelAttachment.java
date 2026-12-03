@@ -6,8 +6,8 @@ import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.mojang.blaze3d.vertex.PoseStack;
-import dev.engine_room.flywheel.lib.transform.TransformStack;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
@@ -27,8 +27,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,16 +50,16 @@ public abstract class PanelAttachment {
     /**
      * Called on the logical client only when the position is loaded. Ticked by the BE.
      */
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public void tickClient(ElectricalPanelBlockEntity be) {
 
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public abstract void render(ElectricalPanelBlockEntity be, float partialTicks, PoseStack ms,
                                 MultiBufferSource buffer, int light, int overlay);
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public void transformPose(PoseStack ms, ElectricalPanelBlockEntity be) {
         Direction facing = be.getBlockState().getValue(ElectricalPanelBlock.FACING);
         TransformStack.of(ms)
@@ -90,13 +90,13 @@ public abstract class PanelAttachment {
 
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     @SuppressWarnings("unused")
     public boolean addToTooltip(ElectricalPanelBlockEntity be, List<Component> tooltip, boolean isPlayerSneaking) {
         return false;
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public boolean addToGoggleTooltip(ElectricalPanelBlockEntity be, List<Component> tooltip, boolean isPlayerSneaking) {
         if (label != null) {
             CEELang.builder()
@@ -151,7 +151,7 @@ public abstract class PanelAttachment {
         return List.of(defaultDroppedStack());
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     @SuppressWarnings("unused")
     public void renderLabel(ElectricalPanelBlockEntity be, float partialTicks, PoseStack ms,
                             MultiBufferSource buffer, int light, int overlay) {

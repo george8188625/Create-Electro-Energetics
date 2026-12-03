@@ -16,7 +16,7 @@ import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
-import net.createmod.catnip.data.Pair;
+import com.zurrtum.create.catnip.data.Pair;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
@@ -31,8 +31,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Supplier;
@@ -106,7 +106,7 @@ public class LinemansStickItem extends Item {
             return;
         }
 
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             NodeConnectionPoint point = WireInteractionHandler.targetedPoint;
             if (point == null) {
                 player.stopUsingItem();
@@ -146,12 +146,12 @@ public class LinemansStickItem extends Item {
         onStopUsing(stack, livingEntity, timeCharged);
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected void stopMetering() {
         ElectricPropertiesOverlay.INSTANCE.removeMeter();
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected void setMetering(float amperage) {
         OutlinesOnWireRenderer.renderCurrent(amperage);
     }

@@ -6,13 +6,13 @@ import com.george_vi.electroenergetics.content.electrical_panel.attachments.Pane
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.foundation.device.ElectricalDeviceBlock;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
-import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.api.equipment.goggles.IHaveHoveringInformation;
-import com.simibubi.create.api.schematic.requirement.SpecialBlockEntityItemRequirement;
-import com.simibubi.create.content.schematics.requirement.ItemRequirement;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
+import com.zurrtum.create.client.api.goggles.IHaveHoveringInformation;
+import com.zurrtum.create.api.schematic.requirement.SpecialBlockEntityItemRequirement;
+import com.zurrtum.create.content.schematics.requirement.ItemRequirement;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -20,14 +20,14 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -49,7 +49,7 @@ public class ElectricalPanelBlockEntity extends SmartBlockEntity implements IHav
         CatnipServices.PLATFORM.executeOnClientOnly(() -> this::tickAudio);
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected void tickAudio() {
         for (PanelAttachment attachment : beAttachments)
             if (attachment != null)
@@ -84,7 +84,7 @@ public class ElectricalPanelBlockEntity extends SmartBlockEntity implements IHav
 
             String id = attachmentTag.getString("ID");
 
-            ResourceLocation attachmentId = ResourceLocation.tryParse(id);
+            Identifier attachmentId = Identifier.tryParse(id);
 
             if (attachmentId == null)
                 continue;
@@ -116,7 +116,7 @@ public class ElectricalPanelBlockEntity extends SmartBlockEntity implements IHav
 
             String id = attachmentTag.getString("ID");
 
-            ResourceLocation attachmentId = ResourceLocation.tryParse(id);
+            Identifier attachmentId = Identifier.tryParse(id);
             if (attachmentId == null) {
                 toFill[i] = null;
                 continue;
@@ -148,7 +148,7 @@ public class ElectricalPanelBlockEntity extends SmartBlockEntity implements IHav
             if (attachments[i] == null)
                 continue;
 
-            ResourceLocation id = CEERegistries.PANEL_ATTACHMENT_TYPE.getKey(attachments[i].type);
+            Identifier id = CEERegistries.PANEL_ATTACHMENT_TYPE.getKey(attachments[i].type);
             if (id == null)
                 continue;
 

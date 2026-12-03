@@ -4,7 +4,7 @@ import com.george_vi.electroenergetics.content.energy_meter.ActivePowerDisplaySo
 import com.george_vi.electroenergetics.content.energy_meter.EnergyMeterDisplaySource;
 import com.george_vi.electroenergetics.content.gauge.AmperageDisplaySource;
 import com.george_vi.electroenergetics.content.gauge.VoltageDisplaySource;
-import com.simibubi.create.api.behaviour.display.DisplaySource;
+import com.zurrtum.create.api.behaviour.display.DisplaySource;
 import com.tterrag.registrate.util.entry.RegistryEntry;
 
 import java.util.function.Supplier;

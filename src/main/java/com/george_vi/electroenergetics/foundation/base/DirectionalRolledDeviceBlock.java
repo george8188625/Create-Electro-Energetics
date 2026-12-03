@@ -2,14 +2,14 @@ package com.george_vi.electroenergetics.foundation.base;
 
 import com.george_vi.electroenergetics.devices.device.SimulatedDevice;
 import com.george_vi.electroenergetics.foundation.ProperOilAndWaterloggedBlock;
-import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
+import com.zurrtum.create.foundation.block.ProperWaterloggedBlock;
 import com.simibubi.create.foundation.data.AssetLookup;
 import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
@@ -81,7 +81,7 @@ public abstract class DirectionalRolledDeviceBlock<T extends SimulatedDevice> ex
         return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
     }
 
-    public static <T extends Block> void generateBlockState(DataGenContext<Block, T> c, RegistrateBlockstateProvider p, Function<BlockState, ResourceLocation> modelFunc) {
+    public static <T extends Block> void generateBlockState(DataGenContext<Block, T> c, RegistrateBlockstateProvider p, Function<BlockState, Identifier> modelFunc) {
         p.getVariantBuilder(c.getEntry()).forAllStates((state ->
                 ConfiguredModel.builder()
                         .modelFile(!state.getValue(ROLL) ? p.models().getExistingFile(modelFunc.apply(state)) : p.models().getExistingFile(modelFunc.apply(state).withSuffix("_roll")))

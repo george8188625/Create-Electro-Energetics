@@ -8,7 +8,7 @@ import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
-import com.simibubi.create.AllSoundEvents;
+import com.zurrtum.create.AllSoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -52,7 +52,7 @@ public class EmptySpoolItem extends Item {
         if (player.isShiftKeyDown()) {
             if (heldItem.getComponents().has(CEEDataComponents.SELECTED_NODE)) {
                 heldItem.remove(CEEDataComponents.SELECTED_NODE);
-                if (level.isClientSide)
+                if (level.isClientSide())
                     player.displayClientMessage(Component.translatable("electroenergetics.wire_spool.cancelled_connection"), true);
             }
             return InteractionResult.SUCCESS;

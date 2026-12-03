@@ -66,7 +66,7 @@ import com.george_vi.electroenergetics.content.variac.RedstoneVariacBlock;
 import com.george_vi.electroenergetics.content.variac.VariacBlock;
 import com.george_vi.electroenergetics.foundation.base.DirectionalRolledDeviceBlock;
 import com.simibubi.create.AllTags;
-import com.simibubi.create.api.boiler.BoilerHeater;
+import com.zurrtum.create.api.boiler.BoilerHeater;
 import com.simibubi.create.content.kinetics.gauge.GaugeGenerator;
 import com.simibubi.create.foundation.data.AssetLookup;
 import com.simibubi.create.foundation.data.BlockStateGen;
@@ -93,7 +93,7 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 
 import static com.george_vi.electroenergetics.CreateElectroEnergetics.REGISTRATE;
-import static com.simibubi.create.api.behaviour.movement.MovementBehaviour.movementBehaviour;
+import static com.zurrtum.create.api.behaviour.movement.MovementBehaviour.movementBehaviour;
 import static com.simibubi.create.foundation.data.TagGen.pickaxeOnly;
 
 public class CEEBlocks {

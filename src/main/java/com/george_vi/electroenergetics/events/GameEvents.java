@@ -31,7 +31,7 @@ import com.george_vi.electroenergetics.foundation.CEELang;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.simulation.infrastructure.InWorldNodeData;
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
-import com.simibubi.create.AllSoundEvents;
+import com.zurrtum.create.AllSoundEvents;
 import dev.engine_room.flywheel.api.event.ReloadLevelRendererEvent;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.client.Minecraft;
@@ -50,8 +50,8 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -74,7 +74,7 @@ import java.util.Optional;
 @EventBusSubscriber(modid = CreateElectroEnergetics.ID)
 public class GameEvents {
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     @SubscribeEvent
     public static void tickClient(ClientTickEvent.Pre event) {
         if (Minecraft.getInstance().level == null || Minecraft.getInstance().player == null)
@@ -100,14 +100,14 @@ public class GameEvents {
         }
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     @SubscribeEvent
     public static void mouseScrolled(InputEvent.MouseScrollingEvent event) {
         double delta = event.getScrollDeltaY();
         event.setCanceled(FuseBlockItem.mouseScrolled(delta) || ChangeLengthWireInteractionBehaviour.mouseScrolled(delta));
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     @SubscribeEvent
     public static void renderHighlightBlock(RenderHighlightEvent.Block event) {
         BlockPos pos = event.getTarget().getBlockPos();
@@ -128,7 +128,7 @@ public class GameEvents {
             ElectricalPanelClientTicker.renderHighlightBlock(event, state);
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     @SubscribeEvent
     public static void renderLevel(RenderLevelStageEvent event) {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES)
@@ -166,7 +166,7 @@ public class GameEvents {
 
     @SubscribeEvent
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        ConverterBlockEntity.registerCapabilities(event);
+        ConverterBlockEntity.registerCapabilities();
     }
 
     @SubscribeEvent
@@ -348,13 +348,13 @@ public class GameEvents {
             event.setResult(MobSpawnEvent.SpawnPlacementCheck.Result.FAIL);
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     @SubscribeEvent
     public static void reloadLevelRenderer(ReloadLevelRendererEvent event) {
         WireRenderer.recreateVisuals();
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     @SubscribeEvent
     public static void itemTooltip(ItemTooltipEvent event) {
         if (event.getItemStack().is(CEETags.ELECTRICAL_PANEL_ATTACHMENT) &&

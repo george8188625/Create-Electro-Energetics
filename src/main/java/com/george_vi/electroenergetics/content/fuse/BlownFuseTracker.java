@@ -2,7 +2,7 @@ package com.george_vi.electroenergetics.content.fuse;
 
 import com.george_vi.electroenergetics.events.datagen.CEEAdvancements;
 import it.unimi.dsi.fastutil.ints.IntIntMutablePair;
-import net.createmod.catnip.data.Pair;
+import com.zurrtum.create.catnip.data.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 

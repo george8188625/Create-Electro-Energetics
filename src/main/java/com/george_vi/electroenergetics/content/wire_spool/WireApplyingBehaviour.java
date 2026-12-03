@@ -20,14 +20,14 @@ import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
 import com.george_vi.electroenergetics.simulation.RequestVoltageDataPacket;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
 import com.george_vi.electroenergetics.simulation.infrastructure.detached_nodes.DetachedNodeHelper;
-import com.simibubi.create.AllItems;
-import com.simibubi.create.AllSpecialTextures;
+import com.zurrtum.create.AllItems;
+import com.zurrtum.create.client.AllSpecialTextures;
 import dev.ryanhcode.sable.companion.SableCompanion;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.lang.FontHelper;
-import net.createmod.catnip.outliner.Outliner;
+import com.zurrtum.create.catnip.data.Pair;
+import com.zurrtum.create.client.catnip.lang.FontHelper;
+import com.zurrtum.create.client.catnip.outliner.Outliner;
 import net.createmod.catnip.platform.CatnipServices;
-import net.createmod.catnip.theme.Color;
+import com.zurrtum.create.catnip.theme.Color;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -39,8 +39,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import org.joml.Vector3f;
 
 public class WireApplyingBehaviour {
@@ -50,7 +50,7 @@ public class WireApplyingBehaviour {
      */
     public static InWorldNode targetingDetachedNode = null;
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || !(mc.hitResult instanceof BlockHitResult result))
@@ -258,7 +258,7 @@ public class WireApplyingBehaviour {
 
         if (!toRemove && !mc.isPaused() && wireDistance < 512) {
             for (Vec3 point : QuadraticWireHelper.cablePoints(selectedPos, hoveredNodePos, isCatenary ? 0 : (heldItem.getItem() instanceof WireSpoolItem wsi ? wsi.wireType.get().getSag() : 1))) {
-                if (level.random.nextInt(7) != 0)
+                if (level.getRandom().nextInt(7) != 0)
                     continue;
                 level.addParticle(new DustParticleOptions(new Vector3f(canConnect ? .3f : .9f, canConnect ? .9f : .3f, .5f), 1),
                         point.x(), point.y(), point.z(),

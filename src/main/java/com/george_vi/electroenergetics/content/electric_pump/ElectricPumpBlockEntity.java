@@ -2,12 +2,12 @@ package com.george_vi.electroenergetics.content.electric_pump;
 
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.simibubi.create.AllBlocks;
-import com.simibubi.create.content.fluids.pump.PumpBlockEntity;
-import com.simibubi.create.foundation.advancement.AllAdvancements;
-import com.simibubi.create.foundation.utility.CreateLang;
-import com.simibubi.create.infrastructure.config.AllConfigs;
-import net.createmod.catnip.lang.LangNumberFormat;
+import com.zurrtum.create.AllBlocks;
+import com.zurrtum.create.content.fluids.pump.PumpBlockEntity;
+import com.zurrtum.create.AllAdvancements;
+import com.zurrtum.create.client.foundation.utility.CreateLang;
+import com.zurrtum.create.infrastructure.config.AllConfigs;
+import com.zurrtum.create.client.catnip.lang.LangNumberFormat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -84,7 +84,7 @@ public class ElectricPumpBlockEntity extends PumpBlockEntity {
         this.voltage = voltage;
         if (Math.abs(voltage) > 0.5)
             award(AllAdvancements.PUMP);
-        if (level.isClientSide && !isVirtual())
+        if (level.isClientSide() && !isVirtual())
             return;
 
         updatePressureChange();

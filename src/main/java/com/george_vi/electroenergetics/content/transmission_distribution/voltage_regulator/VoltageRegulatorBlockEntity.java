@@ -6,13 +6,13 @@ import com.george_vi.electroenergetics.content.ElectricHumSoundInstance;
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.george_vi.electroenergetics.foundation.scroll_value.VoltageScrollValueBehaviour;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
-import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
-import net.createmod.catnip.lang.Lang;
-import net.createmod.catnip.lang.LangNumberFormat;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
+import com.zurrtum.create.client.catnip.lang.Lang;
+import com.zurrtum.create.client.catnip.lang.LangNumberFormat;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -27,8 +27,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.List;
 
@@ -44,7 +44,7 @@ public class VoltageRegulatorBlockEntity extends SmartBlockEntity implements IHa
     protected double inputVoltage;
     protected double outputVoltage;
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected ElectricHumSoundInstance soundInstance;
 
     @Override
@@ -100,13 +100,13 @@ public class VoltageRegulatorBlockEntity extends SmartBlockEntity implements IHa
     @Override
     public void tick() {
         super.tick();
-        if (!level.isClientSide)
+        if (!level.isClientSide())
             if (Math.abs(lastSentPower - power) > 100) {
                 lastSentPower = power;
                 sendData();
             }
 
-        if (!level.isClientSide)
+        if (!level.isClientSide())
             return;
 
         CatnipServices.PLATFORM.executeOnClientOnly(() -> this::tickAudio);
@@ -114,13 +114,13 @@ public class VoltageRegulatorBlockEntity extends SmartBlockEntity implements IHa
 
     @Override
     public void lazyTick() {
-        if (level.isClientSide)
+        if (level.isClientSide())
             return;
         lastSentPower = power;
         sendData();
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected void tickAudio() {
         if (power > 100) {
             if (soundInstance == null || soundInstance.isStopped())

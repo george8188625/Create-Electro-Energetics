@@ -21,6 +21,7 @@
     "minecraft": "~${minecraft_version}",
     "java": ">=25",
     "fabric-api": "*",
-    "create": "*"
+    "create": "*",
+    "team_reborn_energy": ">=5.0.0"
   }
 }

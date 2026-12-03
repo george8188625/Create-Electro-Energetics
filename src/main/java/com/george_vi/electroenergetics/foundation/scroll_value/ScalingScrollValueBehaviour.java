@@ -2,11 +2,11 @@ package com.george_vi.electroenergetics.foundation.scroll_value;
 
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.google.common.collect.ImmutableList;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsFormatter;
-import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -16,8 +16,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -41,13 +41,13 @@ public class ScalingScrollValueBehaviour extends ScrollValueBehaviour {
 
     @Override
     public boolean isActive() {
-        if (blockEntity.getLevel() != null && blockEntity.getLevel().isClientSide)
+        if (blockEntity.getLevel() != null && blockEntity.getLevel().isClientSide())
             if (!canLocalPlayerSet(playerPredicate))
                 return false;
         return super.isActive();
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     private static boolean canLocalPlayerSet(Predicate<UUID> p) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null)

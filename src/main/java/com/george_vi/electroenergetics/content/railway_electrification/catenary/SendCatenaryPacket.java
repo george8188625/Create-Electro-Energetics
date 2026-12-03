@@ -3,7 +3,7 @@ package com.george_vi.electroenergetics.content.railway_electrification.catenary
 import com.george_vi.electroenergetics.CEEPackets;
 import com.george_vi.electroenergetics.client.WireRenderer;
 import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.codecs.stream.CatnipStreamCodecBuilders;
+import com.zurrtum.create.catnip.codecs.stream.CatnipStreamCodecBuilders;
 import net.createmod.catnip.net.base.ClientboundPacketPayload;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.codec.StreamCodec;

@@ -2,13 +2,13 @@ package com.george_vi.electroenergetics.content.fuse;
 
 import com.george_vi.electroenergetics.content.fuse.fuse_held.FuseHoldable;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import net.createmod.catnip.data.Pair;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.catnip.data.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -45,7 +45,7 @@ public class FuseHolderBlockEntity extends SmartBlockEntity {
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
 
-        ResourceLocation firstID = ResourceLocation.tryParse(tag.getString("FirstID"));
+        Identifier firstID = Identifier.tryParse(tag.getString("FirstID"));
         if (firstID != null) {
             FuseHoldable type = FuseHoldable.ALL.get(firstID);
             if (type != null) {
@@ -55,7 +55,7 @@ public class FuseHolderBlockEntity extends SmartBlockEntity {
         } else
             firstFuse = null;
 
-        ResourceLocation secondID = ResourceLocation.tryParse(tag.getString("SecondID"));
+        Identifier secondID = Identifier.tryParse(tag.getString("SecondID"));
         if (secondID != null) {
             FuseHoldable type = FuseHoldable.ALL.get(secondID);
             if (type != null) {

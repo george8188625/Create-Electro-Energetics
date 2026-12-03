@@ -1,7 +1,7 @@
 package com.george_vi.electroenergetics.content.railway_electrification.gauges;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -13,7 +13,7 @@ import java.util.UUID;
  * Used to sync data from server to gauges on train contraptions.
  * Entries are automatically cleaned up after 5 seconds of no updates.
  */
-@OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public class ClientTrainGaugeData {
     private static final Map<UUID, CachedTrainData> TRAIN_DATA = new HashMap<>();
     private static final long EXPIRE_TIME_MS = 5000;

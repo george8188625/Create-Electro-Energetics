@@ -8,7 +8,7 @@ import com.george_vi.electroenergetics.content.electrical_panel.PanelAttachmentM
 import com.george_vi.electroenergetics.content.electrical_panel.special_interaction.AnalogLeverPanelAttachment;
 import com.george_vi.electroenergetics.content.electrical_panel.special_interaction.SteeringWheelPanelAttachment;
 import com.george_vi.electroenergetics.content.electrical_panel.special_interaction.ThrottleWheelPanelAttachment;
-import com.simibubi.create.AllBlocks;
+import com.zurrtum.create.AllBlocks;
 import dev.simulated_team.simulated.index.SimBlocks;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;

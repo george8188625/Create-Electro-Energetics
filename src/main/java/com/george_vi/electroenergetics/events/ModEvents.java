@@ -16,13 +16,13 @@ import com.george_vi.electroenergetics.events.datagen.*;
 import com.george_vi.electroenergetics.ponder.CEEPonderPlugin;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.simibubi.create.content.contraptions.wrench.RadialWrenchMenu;
+import com.zurrtum.create.client.content.contraptions.wrench.RadialWrenchMenu;
 import com.simibubi.create.content.equipment.wrench.WrenchItemRenderer;
-import com.simibubi.create.foundation.advancement.AllAdvancements;
+import com.zurrtum.create.AllAdvancements;
 import com.simibubi.create.foundation.item.render.SimpleCustomRenderer;
-import com.simibubi.create.foundation.utility.FilesHelper;
+import com.zurrtum.create.foundation.utility.FilesHelper;
 import com.tterrag.registrate.providers.ProviderType;
-import net.createmod.ponder.foundation.PonderIndex;
+import com.zurrtum.create.client.ponder.foundation.PonderIndex;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.model.ModelResourceLocation;
@@ -32,8 +32,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -52,7 +52,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import static com.simibubi.create.Create.asResource;
+import static com.zurrtum.create.Create.asResource;
 
 @EventBusSubscriber(modid = CreateElectroEnergetics.ID)
 public class ModEvents {
@@ -104,13 +104,13 @@ public class ModEvents {
     }
 
     @SubscribeEvent
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static void onModelRegistry(ModelEvent.RegisterAdditional event) {
         // required so that it loads the model for concrete pole struts
         event.register(ModelResourceLocation.standalone(CreateElectroEnergetics.rl("block/strut/concrete_pole")));
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     @SubscribeEvent
     public static void clientInit(FMLClientSetupEvent event) {
         PonderIndex.addPlugin(new CEEPonderPlugin());
@@ -123,14 +123,14 @@ public class ModEvents {
         RadialWrenchMenu.registerRotationProperty(ConnectorBlock.STYLE, "Style");
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     @SubscribeEvent
     public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
         event.registerItem(SimpleCustomRenderer.create(CEEItems.LINEMANS_STICK.get(), new LinemansStickRenderer()), CEEItems.LINEMANS_STICK);
         event.registerItem(SimpleCustomRenderer.create(CEEItems.CLAMP_METER.get(), new ClampMeterRenderer()), CEEItems.CLAMP_METER);
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     @SubscribeEvent
     public static void registerGuiOverlays(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, CreateElectroEnergetics.rl("electric_properties_overlay"), ElectricPropertiesOverlay.INSTANCE);

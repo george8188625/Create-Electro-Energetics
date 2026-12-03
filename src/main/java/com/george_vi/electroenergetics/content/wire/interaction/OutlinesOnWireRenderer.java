@@ -12,21 +12,21 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.ryanhcode.sable.companion.SableCompanion;
 import dev.ryanhcode.sable.companion.SubLevelAccess;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
-import net.createmod.catnip.animation.AnimationTickHolder;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.outliner.AABBOutline;
-import net.createmod.catnip.outliner.LineOutline;
-import net.createmod.catnip.outliner.Outline;
-import net.createmod.catnip.outliner.Outliner;
+import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
+import com.zurrtum.create.catnip.math.VecHelper;
+import com.zurrtum.create.client.catnip.outliner.AABBOutline;
+import com.zurrtum.create.client.catnip.outliner.LineOutline;
+import com.zurrtum.create.client.catnip.outliner.Outline;
+import com.zurrtum.create.client.catnip.outliner.Outliner;
 import net.createmod.catnip.render.SuperRenderTypeBuffer;
-import net.createmod.catnip.theme.Color;
+import com.zurrtum.create.catnip.theme.Color;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -96,7 +96,7 @@ public class OutlinesOnWireRenderer {
             wire.show(pos, sag, detail, processor);
         }
 
-        @OnlyIn(Dist.CLIENT)
+        @Environment(EnvType.CLIENT)
         public static void tick() { // clear
             ArrayList<String> toBeRemoved = new ArrayList<>();
             for (Map.Entry<String, WireOutline> entry : wireOutlines.entrySet()) {

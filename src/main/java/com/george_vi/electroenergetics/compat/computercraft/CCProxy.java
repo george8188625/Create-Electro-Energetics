@@ -1,9 +1,9 @@
 package com.george_vi.electroenergetics.compat.computercraft;
 
-import com.simibubi.create.compat.Mods;
-import com.simibubi.create.compat.computercraft.AbstractComputerBehaviour;
+import com.zurrtum.create.compat.Mods;
+import com.zurrtum.create.compat.computercraft.AbstractComputerBehaviour;
 import com.simibubi.create.compat.computercraft.FallbackComputerBehaviour;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 
 import java.util.function.Function;
 

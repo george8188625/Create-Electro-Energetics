@@ -12,9 +12,9 @@ import dev.ryanhcode.sable.companion.SableCompanion;
 import dev.ryanhcode.sable.companion.SubLevelAccess;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.nbt.NBTHelper;
+import com.zurrtum.create.catnip.data.Pair;
+import com.zurrtum.create.catnip.math.VecHelper;
+import com.zurrtum.create.catnip.nbt.NBTHelper;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -30,8 +30,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -205,7 +205,7 @@ public class InWorldNode extends Node implements Comparable<InWorldNode> {
      */
     public Vec3 toGlobalPosNoSable(Vec3 pos, Level level) {
         if (DetachedNodeHelper.isDetached(this))
-            if (level.isClientSide) {
+            if (level.isClientSide()) {
                 ClientNodeData detachedNode = WireRenderer.getNodeData(this);
                 if (detachedNode != null)
                     return detachedNode.position;
@@ -289,7 +289,7 @@ public class InWorldNode extends Node implements Comparable<InWorldNode> {
             if (level instanceof ServerLevel sl) {
                 InfrastructureSavedData sd = InfrastructureSavedData.load(sl);
                 return BlockPos.containing(sd.getNodePositionOrCenter(this));
-            } else if (level.isClientSide) {
+            } else if (level.isClientSide()) {
                 ClientNodeData detachedNode = WireRenderer.getNodeData(this);
                 if (detachedNode != null && detachedNode.position != null)
                     return BlockPos.containing(detachedNode.position);
@@ -297,7 +297,7 @@ public class InWorldNode extends Node implements Comparable<InWorldNode> {
         return BlockPos.containing(SableCompanion.INSTANCE.projectOutOfSubLevel(level, (Position)sourcePos.getCenter()));
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static InWorldNode getHitNode(BlockHitResult hitResult, ClientLevel level) {
         Minecraft mc = Minecraft.getInstance();
         assert mc.player != null;

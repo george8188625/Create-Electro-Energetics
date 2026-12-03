@@ -7,7 +7,7 @@ import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
-import net.createmod.catnip.nbt.NBTHelper;
+import com.zurrtum.create.catnip.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -65,7 +65,7 @@ public class HVSwitchDevice extends SimpleElectricalDevice {
         } else if (state == SwitchState.ARCING) {
             if (!isConnecting) {
                 if (voltage < Mth.lerp(progress, 3000, 1) ||
-                        (progress < 0.1 && level.random.nextFloat() > 0.98)) {
+                        (progress < 0.1 && level.getRandom().nextFloat() > 0.98)) {
                     state = SwitchState.DISCONNECTED;
                 }
             }

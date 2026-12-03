@@ -17,7 +17,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.*;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -448,8 +447,7 @@ public class WireSimulationState {
         }
     }
 
-    @ParametersAreNonnullByDefault
-    public record CutWireEntry(AttachedNode node, float point, WireCutHandle handle, List<CutWireEntry> originalList) {
+        public record CutWireEntry(AttachedNode node, float point, WireCutHandle handle, List<CutWireEntry> originalList) {
         @Override
         public @NotNull String toString() {
             return node + " at " + point + "@" + handle;

@@ -5,7 +5,7 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
@@ -25,7 +25,7 @@ public class WireAttachment {
     }
 
     public static WireAttachment read(CompoundTag tag) {
-        WireAttachment attachment = new WireAttachment(CEERegistries.WIRE_ATTACHMENT_TYPE.get(ResourceLocation.parse(tag.getString("ID"))));
+        WireAttachment attachment = new WireAttachment(CEERegistries.WIRE_ATTACHMENT_TYPE.get(Identifier.parse(tag.getString("ID"))));
         attachment.data = tag;
         return attachment;
     }

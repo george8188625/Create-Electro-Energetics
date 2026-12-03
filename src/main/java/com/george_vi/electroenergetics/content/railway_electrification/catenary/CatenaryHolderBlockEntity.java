@@ -1,9 +1,9 @@
 package com.george_vi.electroenergetics.content.railway_electrification.catenary;
 
 import com.george_vi.electroenergetics.content.pole.ConcretePoleBlock;
-import com.simibubi.create.content.decoration.girder.GirderBlock;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.content.decoration.girder.GirderBlock;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;

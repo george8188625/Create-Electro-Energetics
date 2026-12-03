@@ -5,18 +5,18 @@ import com.george_vi.electroenergetics.CreateElectroEnergetics;
 import com.george_vi.electroenergetics.compat.computercraft.CCProxy;
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.george_vi.electroenergetics.foundation.scroll_value.ScalingScrollValueBehaviour;
-import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.compat.Mods;
-import com.simibubi.create.compat.computercraft.AbstractComputerBehaviour;
-import com.simibubi.create.content.kinetics.gauge.GaugeBlock;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.simibubi.create.foundation.item.TooltipHelper;
-import com.simibubi.create.foundation.utility.CreateLang;
+import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
+import com.zurrtum.create.compat.Mods;
+import com.zurrtum.create.compat.computercraft.AbstractComputerBehaviour;
+import com.zurrtum.create.content.kinetics.gauge.GaugeBlock;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
+import com.zurrtum.create.client.foundation.item.TooltipHelper;
+import com.zurrtum.create.client.foundation.utility.CreateLang;
 import dan200.computercraft.api.peripheral.PeripheralCapability;
-import net.createmod.catnip.lang.Lang;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.client.catnip.lang.Lang;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -76,8 +76,8 @@ public class ElectricGaugeBlockEntity extends SmartBlockEntity implements IHaveG
         if (level.isClientSide()) {
             prevDialState = dialState;
             dialState += (dialTarget - dialState) * .125f;
-            if (dialState > 1 && level.random.nextFloat() < 1 / 2f)
-                dialState -= (dialState - 1) * level.random.nextFloat();
+            if (dialState > 1 && level.getRandom().nextFloat() < 1 / 2f)
+                dialState -= (dialState - 1) * level.getRandom().nextFloat();
         } else {
             int newRedstoneSignal = dialTarget < 0.001 ? 0 : Mth.ceil(Mth.clamp(dialTarget * 15, 0, 15));
             if (newRedstoneSignal != redstoneSignal) {

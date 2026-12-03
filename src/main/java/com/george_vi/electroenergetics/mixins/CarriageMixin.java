@@ -8,19 +8,19 @@ import com.george_vi.electroenergetics.content.railway_electrification.pantograp
 import com.george_vi.electroenergetics.content.railway_electrification.sound_effects.TrainSoundModifier;
 import com.george_vi.electroenergetics.mixin_interfaces.ICEETrainExtension;
 import com.george_vi.electroenergetics.mixin_interfaces.IPantographList;
-import com.simibubi.create.content.trains.entity.Carriage;
-import com.simibubi.create.content.trains.entity.CarriageContraption;
-import com.simibubi.create.content.trains.entity.Train;
-import com.simibubi.create.content.trains.graph.DimensionPalette;
-import com.simibubi.create.content.trains.graph.TrackGraph;
-import net.createmod.catnip.nbt.NBTHelper;
+import com.zurrtum.create.content.trains.entity.Carriage;
+import com.zurrtum.create.content.trains.entity.CarriageContraption;
+import com.zurrtum.create.content.trains.entity.Train;
+import com.zurrtum.create.content.trains.graph.DimensionPalette;
+import com.zurrtum.create.content.trains.graph.TrackGraph;
+import com.zurrtum.create.catnip.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -72,7 +72,7 @@ public class CarriageMixin implements IPantographList {
             BlockPos originalPos = NBTHelper.readBlockPos(pt, "OriginalPos");
             boolean forward = pt.getBoolean("Forward");
             boolean active = pt.getBoolean("Active");
-            ResourceLocation pantographTypeId = ResourceLocation.tryParse(pt.getString("TypeID"));
+            Identifier pantographTypeId = Identifier.tryParse(pt.getString("TypeID"));
             PantographType type;
 
             if (pantographTypeId == null)
@@ -128,7 +128,7 @@ public class CarriageMixin implements IPantographList {
             pt.put("OriginalPos", NbtUtils.writeBlockPos(e.originalPos));
             pt.putBoolean("Forward", e.facingForward);
             pt.putBoolean("Active", e.active);
-            ResourceLocation key = CEERegistries.PANTOGRAPH_TYPE.getKey(e.type);
+            Identifier key = CEERegistries.PANTOGRAPH_TYPE.getKey(e.type);
             if (key != null)
                 pt.putString("TypeID", key.toString());
             pantographTag.add(pt);

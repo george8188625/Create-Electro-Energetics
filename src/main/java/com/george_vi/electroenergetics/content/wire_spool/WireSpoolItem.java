@@ -13,8 +13,8 @@ import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
 import com.george_vi.electroenergetics.simulation.WireType;
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
-import com.simibubi.create.AllSoundEvents;
-import net.createmod.catnip.data.Pair;
+import com.zurrtum.create.AllSoundEvents;
+import com.zurrtum.create.catnip.data.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -48,7 +48,7 @@ public class WireSpoolItem extends Item implements IInteractDetachedNodes {
         ItemStack heldItem = player.getItemInHand(usedHand);
         if (heldItem.has(CEEDataComponents.SELECTED_NODE)) {
             heldItem.remove(CEEDataComponents.SELECTED_NODE);
-            if (level.isClientSide)
+            if (level.isClientSide())
                 player.displayClientMessage(CEELang.translateDirect("wire_spool.cancelled_connection"), true);
         }
         return InteractionResultHolder.success(heldItem);
@@ -70,7 +70,7 @@ public class WireSpoolItem extends Item implements IInteractDetachedNodes {
         if (player != null && player.isShiftKeyDown()) {
             if (heldItem.has(CEEDataComponents.SELECTED_NODE)) {
                 heldItem.remove(CEEDataComponents.SELECTED_NODE);
-                if (level.isClientSide)
+                if (level.isClientSide())
                     player.displayClientMessage(CEELang.translateDirect("wire_spool.cancelled_connection"), true);
             }
             return InteractionResult.SUCCESS;
@@ -137,7 +137,7 @@ public class WireSpoolItem extends Item implements IInteractDetachedNodes {
                     sd.connect(originalNode, hoveredNode, wireType.get());
 
                 CEEAdvancements.CONNECT_WIRES.awardTo(player);
-                if (!level.isClientSide)
+                if (!level.isClientSide())
                     WireSparkEffectTicker.placedConnections.computeIfAbsent(level, l -> new Stack<>()).add(Pair.of(new InWorldNodeConnection(originalNode, hoveredNode), Pair.of(hoveredNode.getPosition(level), player)));
             }
 
@@ -168,7 +168,7 @@ public class WireSpoolItem extends Item implements IInteractDetachedNodes {
         if (player.isShiftKeyDown()) {
             if (heldItem.getComponents().has(CEEDataComponents.SELECTED_NODE)) {
                 heldItem.remove(CEEDataComponents.SELECTED_NODE);
-                if (level.isClientSide)
+                if (level.isClientSide())
                     player.displayClientMessage(CEELang.translateDirect("wire_spool.cancelled_connection"), true);
             }
             return;
@@ -215,7 +215,7 @@ public class WireSpoolItem extends Item implements IInteractDetachedNodes {
                 sd.connect(originalNode, hoveredNode, wireType.get());
 
             CEEAdvancements.CONNECT_WIRES.awardTo(player);
-            if (!level.isClientSide)
+            if (!level.isClientSide())
                 WireSparkEffectTicker.placedConnections.computeIfAbsent(level, l -> new Stack<>()).add(Pair.of(new InWorldNodeConnection(originalNode, hoveredNode), Pair.of(hoveredNode.getPosition(level), player)));
 
 
