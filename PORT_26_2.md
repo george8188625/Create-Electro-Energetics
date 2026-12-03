@@ -11,22 +11,35 @@
 - **CC: Tweaked** вернём в самом конце порта (есть под Fabric 26.2).
 
 ## Сделано
-- [x] Сборка: Loom (non-obf), Java 25, Gradle 9.8.2, зависимость Create Fly через Modrinth Maven.
-- [x] `fabric.mod.json` вместо `neoforge.mods.toml`.
-- [x] Массовая замена импортов Create/Catnip/Ponder/Flywheel на `com.zurrtum.*` (164 класса, по таблице соответствий).
-- [x] `OnlyIn/Dist` -> `Environment/EnvType`, `ResourceLocation` -> `Identifier`, `isClientSide()`, `getRandom()`, `javax.annotation`.
-- [x] Конвертер (`ConverterDevice`, `ConverterBlockEntity`) на Team Reborn Energy.
+- [x] Сборка: Loom (non-obf), Java 25, Gradle 9.8.2, Create Fly через Modrinth Maven, `fabric.mod.json`.
+- [x] Массовая замена импортов Create/Catnip/Ponder/Flywheel на `com.zurrtum.*` (164 класса).
+- [x] Замены MC 26.2: `OnlyIn` -> `Environment`, `ResourceLocation` -> `Identifier`, NBT `getXxxOr`, `ValueInput/ValueOutput`,
+      `InteractionResult`, `Vec3.atCenterOf`, `ChunkPos/BlockPos.asLong`, переехавшие классы ванили (скрипт `remap_vanilla`).
+- [x] Энергия: Forge Energy -> **Team Reborn Energy 5.0.0** (конвертер на `Transaction`).
+- [x] Регистрации: прослойка `foundation/registry/CEERegistrate` (тот же fluent-API, ванильные реестры, без датагена),
+      `DeferredRegister/DeferredHolder`, кастомные реестры через `FabricRegistryBuilder` (`CEERegistries`).
+- [x] Сеть: `foundation/net/CEENetwork` на Fabric Networking (24 пакета).
+- [x] События: `events/GameEvents` на колбэках Fabric API; достижения: `events/advancement/CEEAdvancements`.
+- [x] Конфиги: система конфигов Create Fly (`config/electroenergetics/{client,server}.json`).
+- [x] Sable/Simulated: заглушки `compat/sable` (интеграция отложена). Отложенный код: `todo-integrations/`, датаген: `todo-datagen/`.
 
-## Известные системные изменения 26.2 (нужно пройти по всему коду)
-- NBT: `CompoundTag.getDouble/getBoolean/...` возвращают `Optional` -> `getDoubleOr(key, default)` и т.п.
-- `SmartBlockEntity.addBehaviours(List<BlockEntityBehaviour<?>>)`, `read/write` теперь на ValueInput/ValueOutput (без `HolderLookup.Provider`).
-- `ValueBoxTransform.Sided.getLocalOffset` — другая сигнатура.
+## Устройство Create Fly, которое нужно учитывать
+- **Раздельные server/client классы.** BlockEntity-поведения: серверные (`ServerScrollValueBehaviour`, значение + `ValueSettings`,
+  тип `BehaviourType`) в `foundation.blockEntity.behaviour`, клиентские (`ScrollValueBehaviour`, доска, формат, слот) в
+  `client.foundation.blockEntity.behaviour`. Клиентские регистрируются через `AllBlockEntityBehaviours.add(type, factory)` /
+  `BlockEntityBehaviour.CLIENT_REGISTRY`. Все 6 `*ScrollValueBehaviour` EE нужно разрезать так же.
+- **Регистрация блоков аддонами:** entrypoint `create_plugin` (`CreateRegisterPlugin.onBlockRegister`) для блоков/жидкостей,
+  у нас пока обычная регистрация в `onInitialize`.
+- **Рендер:** BlockEntity/Entity/GUI рисуются через «extract state -> render» (`BlockEntityRenderer<T, S>`, `GuiGraphicsExtractor`),
+  `MultiBufferSource`/`GuiGraphics`/`BakedModel`/`LightTexture` удалены.
+- **Ресурсы 1.21.1 -> 26.2:** item-модели теперь в `assets/<ns>/items/<id>.json` (item model definitions) — нужно сгенерировать
+  для всех предметов; сверить формат blockstate/рецептов.
 
 ## Дальше
-1. Системные правки NBT/BlockEntity по всему коду.
-2. Регистрации: Registrate -> статические регистрации по образцу `AllBlocks`/`AllBlockEntityTypes` Create Fly.
-3. Сеть (`CatnipServices.NETWORK`, 56 файлов) -> Fabric Networking / AllPackets из Create Fly.
-4. События/шина NeoForge -> Fabric API.
-5. Рендер и Flywheel-визуалы.
-6. Mixins (21), конфиги, datagen, Ponder, ресурсы.
-7. CC: Tweaked, затем отложенные интеграции.
+1. Разрезать scroll-value поведения на server/client; пройти остальные BlockEntity (read/write уже на ValueInput/Output).
+2. Блоки: конструкторы и `useItemOn/useWithoutItem` по образцу Create Fly (около 300 ошибок `invalid method reference`/`override`).
+3. Рендер: BlockEntity-рендереры, Flywheel-визуалы, GUI (`GuiGraphicsExtractor`), частичные модели, оверлей, Ponder.
+4. Жидкости (`CEEFluids`) по образцу `AllFluidEntries` Create Fly.
+5. Меню с дополнительными данными (`RegistryFriendlyByteBuf`) через Fabric API.
+6. Миксины: сверить цели (`CarriageSounds`, `SafeBlockEntityRenderer` и др.), `MouseHandler` -> `GameEvents.mouseScrolled`.
+7. Ресурсы: `assets/.../items/*.json`, проверка форматов. Потом CC: Tweaked, затем отложенные интеграции.
