@@ -93,7 +93,7 @@ public class ElectricalPanelBlockEntity extends SmartBlockEntity implements IHav
             if (attachmentId == null)
                 continue;
 
-            PanelAttachmentType type = CEERegistries.PANEL_ATTACHMENT_TYPE.get(attachmentId);
+            PanelAttachmentType type = CEERegistries.PANEL_ATTACHMENT_TYPE.getValue(attachmentId);
 
             if (type == null)
                 continue;
@@ -126,7 +126,7 @@ public class ElectricalPanelBlockEntity extends SmartBlockEntity implements IHav
                 continue;
             }
 
-            PanelAttachmentType type = CEERegistries.PANEL_ATTACHMENT_TYPE.get(attachmentId);
+            PanelAttachmentType type = CEERegistries.PANEL_ATTACHMENT_TYPE.getValue(attachmentId);
             if (type == null) {
                 toFill[i] = null;
                 continue;

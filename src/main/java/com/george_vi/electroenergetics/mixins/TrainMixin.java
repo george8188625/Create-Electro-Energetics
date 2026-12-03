@@ -76,7 +76,7 @@ public class TrainMixin implements ICEETrainExtension {
         Identifier location = Identifier.tryParse(id);
         ElectricTrainSoundType soundType = null;
         if (location != null)
-            soundType = CEERegistries.ELECTRIC_TRAIN_SOUND_TYPE.get(location);
+            soundType = CEERegistries.ELECTRIC_TRAIN_SOUND_TYPE.getValue(location);
         if (soundType == null)
             soundType = CEEElectricTrainSoundTypes.MODERN.get();
         ICEETrainExtension train = (ICEETrainExtension) originalTrain;

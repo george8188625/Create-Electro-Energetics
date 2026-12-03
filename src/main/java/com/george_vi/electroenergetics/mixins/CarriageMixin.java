@@ -78,7 +78,7 @@ public class CarriageMixin implements IPantographList {
             if (pantographTypeId == null)
                 type = CEEPantographTypes.STANDARD.get();
             else {
-                type = CEERegistries.PANTOGRAPH_TYPE.get(pantographTypeId);
+                type = CEERegistries.PANTOGRAPH_TYPE.getValue(pantographTypeId);
                 if (type == null)
                     type = CEEPantographTypes.STANDARD.get();
             }

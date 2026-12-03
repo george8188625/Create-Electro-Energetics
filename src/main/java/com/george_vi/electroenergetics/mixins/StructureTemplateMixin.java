@@ -228,7 +228,7 @@ public class StructureTemplateMixin {
             WireType wireType;
 
             try {
-                wireType = CEERegistries.WIRE_TYPE.get(Identifier.parse(connectionTag.getStringOr("WireType", "")));
+                wireType = CEERegistries.WIRE_TYPE.getValue(Identifier.parse(connectionTag.getStringOr("WireType", "")));
                 if (wireType == null) {
                     InfrastructureSavedData.LOGGER.warn("Could not load wire type between nodes: {}, {} with id: {} in a schematic, changing to standard...", node1, node2, connectionTag.getStringOr("WireType", ""));
                     wireType = CEEWireTypes.STANDARD.get();

@@ -1,5 +1,11 @@
 package com.george_vi.electroenergetics.devices.device;
 
+import com.george_vi.electroenergetics.CreateElectroEnergetics;
+
+import net.minecraft.world.level.saveddata.SavedDataType;
+
+import com.mojang.serialization.Codec;
+
 import com.george_vi.electroenergetics.CEERegistries;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
@@ -34,8 +40,20 @@ public class DevicesSavedData extends SavedData {
         this.DEVICES_BY_FEATURE_TYPE = new ArrayList[DeviceFeatureType.globalID];
     }
 
-    @Override
-    public @NotNull CompoundTag save(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
+    /** Уровень, для которого сейчас создаётся/читается SavedData (в 26.2 конструктор данных не получает уровень). */
+    private static final ThreadLocal<ServerLevel> CURRENT_LEVEL = new ThreadLocal<>();
+
+    private static final Codec<DevicesSavedData> CODEC = CompoundTag.CODEC.xmap(
+            tag -> DevicesSavedData.load(CURRENT_LEVEL.get(), tag),
+            sd -> sd.save(new CompoundTag()));
+
+    private static final SavedDataType<DevicesSavedData> TYPE = new SavedDataType<>(
+            CreateElectroEnergetics.rl("simulated_devices"),
+            () -> new DevicesSavedData(CURRENT_LEVEL.get()),
+            CODEC,
+            null);
+
+    public CompoundTag save(CompoundTag tag) {
         ListTag deviceList = new ListTag();
 
         for (Long2ObjectMap.Entry<SimulatedDevice> e : DEVICES_BY_POS.long2ObjectEntrySet()) {
@@ -55,7 +73,7 @@ public class DevicesSavedData extends SavedData {
         return tag;
     }
 
-    private static DevicesSavedData load(ServerLevel level, CompoundTag tag, HolderLookup.Provider provider) {
+    private static DevicesSavedData load(ServerLevel level, CompoundTag tag) {
         DevicesSavedData sd = new DevicesSavedData(level);
         sd.DEVICES_BY_POS.clear();
         //noinspection unchecked
@@ -68,7 +86,7 @@ public class DevicesSavedData extends SavedData {
             try {
                 id = Identifier.parse(deviceTag.getStringOr("ID", ""));
 
-                SimulatedDeviceType<?> deviceType = CEERegistries.SIMULATED_DEVICE_TYPE.get(id);
+                SimulatedDeviceType<?> deviceType = CEERegistries.SIMULATED_DEVICE_TYPE.getValue(id);
                 if (deviceType == null)
                     throw new IllegalStateException("No device with id: " + id);
                 if (sd.DEVICES_BY_POS.containsKey(pos.asLong()))
@@ -97,8 +115,12 @@ public class DevicesSavedData extends SavedData {
     }
 
     public static DevicesSavedData load(ServerLevel level) {
-        return level.getDataStorage()
-                .computeIfAbsent(new Factory<>(() -> new DevicesSavedData(level), (tag, provider) -> DevicesSavedData.load(level, tag, provider)), "simulated_devices");
+        CURRENT_LEVEL.set(level);
+        try {
+            return level.getDataStorage().computeIfAbsent(TYPE);
+        } finally {
+            CURRENT_LEVEL.remove();
+        }
     }
 
     public Deque<Pair<BlockPos, SimulatedDevice>> devicesToAddSable = new ArrayDeque<>();

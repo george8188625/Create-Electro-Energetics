@@ -25,7 +25,7 @@ public class WireAttachment {
     }
 
     public static WireAttachment read(CompoundTag tag) {
-        WireAttachment attachment = new WireAttachment(CEERegistries.WIRE_ATTACHMENT_TYPE.get(Identifier.parse(tag.getStringOr("ID", ""))));
+        WireAttachment attachment = new WireAttachment(CEERegistries.WIRE_ATTACHMENT_TYPE.getValue(Identifier.parse(tag.getStringOr("ID", ""))));
         attachment.data = tag;
         return attachment;
     }
