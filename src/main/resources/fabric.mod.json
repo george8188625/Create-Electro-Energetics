@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": ["${mod_authors}"],
+  "contact": { "issues": "https://github.com/george8188625/Create-Electro-Energetics/issues" },
+  "license": "${mod_license}",
+  "icon": "logo.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.george_vi.electroenergetics.CreateElectroEnergetics"],
+    "client": ["com.george_vi.electroenergetics.CEEClient"]
+  },
+  "mixins": [
+    "electroenergetics.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${fabric_loader_version}",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=25",
+    "fabric-api": "*",
+    "create": "*"
+  }
+}
