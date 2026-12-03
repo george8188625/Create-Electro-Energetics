@@ -11,9 +11,6 @@ import com.george_vi.electroenergetics.CreateElectroEnergetics;
 import com.george_vi.electroenergetics.content.clamp_meter.ClampMeterItem;
 import com.george_vi.electroenergetics.content.wire.interaction.WireInteractionHandler;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.foundation.item.render.CustomRenderedItemModel;
-import com.simibubi.create.foundation.item.render.CustomRenderedItemModelRenderer;
-import com.simibubi.create.foundation.item.render.PartialItemModelRenderer;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import com.zurrtum.create.client.flywheel.lib.transform.PoseTransformStack;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
@@ -28,9 +25,8 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
@@ -42,37 +38,11 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
-public class LinemansStickRenderer extends CustomRenderedItemModelRenderer {
+public class LinemansStickRenderer {
 
     protected static final PartialModel HEAD = PartialModel.of(CreateElectroEnergetics.rl("item/linemans_stick_head"));
     protected static final PartialModel BASE = PartialModel.of(CreateElectroEnergetics.rl("item/linemans_stick"));
     protected static final PartialModel TELESCOPE = PartialModel.of(CreateElectroEnergetics.rl("item/linemans_stick_telescope"));
-
-    @Override
-    protected void render(ItemStack stack, CustomRenderedItemModel model, PartialItemModelRenderer renderer, ItemDisplayContext transformType, PoseStack ms, SubmitNodeCollector queue, int light, int overlay) {
-        float extensionState = 0;
-
-        if (transformType == ItemDisplayContext.THIRD_PERSON_LEFT_HAND ||
-                transformType == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
-            extensionState = 0.25f;
-
-        LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null)
-            return;
-
-        if ((transformType == ItemDisplayContext.FIRST_PERSON_LEFT_HAND && player.getMainArm() == HumanoidArm.LEFT) ||
-                (transformType == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND && player.getMainArm() == HumanoidArm.RIGHT))
-            return;
-
-
-        renderer.render(model.getOriginalModel(), light);
-
-        ms.translate(0, extensionState * 1.7, 0);
-        renderer.render(TELESCOPE.get(), light);
-
-        ms.translate(0, extensionState * 1.7, 0);
-        renderer.render(HEAD.get(), light);
-    }
 
     public static void setupAnimAfter(AbstractClientPlayer player, HumanoidModel<?> humanoidModel) {
         ItemStack stackInHand = player.getMainHandItem();
@@ -92,7 +62,6 @@ public class LinemansStickRenderer extends CustomRenderedItemModelRenderer {
         Minecraft mc = Minecraft.getInstance();
         if (camera.isDetached() || mc.player == null)
             return;
-        ItemRenderer itemRenderer = mc.getItemRenderer();
 
         LocalPlayer player = mc.player;
 
@@ -146,7 +115,7 @@ public class LinemansStickRenderer extends CustomRenderedItemModelRenderer {
                 .submit(pose, queue);
 
         if (offHandItem.is(CEETags.HIDE_ON_LINEMANS_STICK)) {
-            BakedModel bakedmodel = itemRenderer.getModel(offHandItem, level, player, 0);
+            boolean damper = false;
             pose.pushPose();
 
             PoseTransformStack msr = TransformStack.of(pose)
@@ -163,7 +132,7 @@ public class LinemansStickRenderer extends CustomRenderedItemModelRenderer {
             }
 
             if (offHandItem.is(CEETags.WIRE_DAMPER_ITEM)) {
-                bakedmodel = CEEPartialModels.WIRE_DAMPER_ATTACHMENT.get();
+                damper = true;
                 msr.translate(0.5, 0.5, 0.5);
             } else if (offHandItem.getItem() instanceof BannerItem) {
                 msr.translate(0, -1.5f, 0);
@@ -175,7 +144,15 @@ public class LinemansStickRenderer extends CustomRenderedItemModelRenderer {
 
             }
 
-            itemRenderer.render(offHandItem, ItemDisplayContext.NONE, false, pose, queue, light, OverlayTexture.NO_OVERLAY, bakedmodel);
+            if (damper) {
+                CachedBuffers.partial(CEEPartialModels.WIRE_DAMPER_ATTACHMENT, Blocks.ANDESITE.defaultBlockState())
+                        .light(light)
+                        .submit(pose, queue);
+            } else {
+                ItemStackRenderState renderState = new ItemStackRenderState();
+                mc.getItemModelResolver().updateForTopItem(renderState, offHandItem, ItemDisplayContext.NONE, level, player, 0);
+                renderState.submit(pose, queue, light, OverlayTexture.NO_OVERLAY, 0);
+            }
             pose.popPose();
         }
 

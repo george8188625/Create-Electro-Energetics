@@ -50,27 +50,28 @@ public class LinemansStickItem extends Item {
     private static final Supplier<Multimap<Holder<Attribute>, AttributeModifier>> rangeModifier = Suppliers.memoize(() ->
             ImmutableMultimap.of(Attributes.BLOCK_INTERACTION_RANGE, rangeAttributeModifier));
 
+    private static final java.util.Set<java.util.UUID> HOLDING = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     public static void tickPlayerRange(Player player) {
-        CompoundTag persistentData = player.getPersistentData();
 
         boolean holdingLinemansStick = CEEItems.LINEMANS_STICK.isIn(player.getMainHandItem());
-        boolean wasHoldingLinemansStick = persistentData.contains("CEE_LinemansStick");
+        boolean wasHoldingLinemansStick = HOLDING.contains(player.getUUID());
 
         if (holdingLinemansStick != wasHoldingLinemansStick) {
             if (!holdingLinemansStick) {
                 player.getAttributes()
                         .removeAttributeModifiers(LinemansStickItem.rangeModifier.get());
-                persistentData.remove("CEE_LinemansStick");
+                HOLDING.remove(player.getUUID());
             } else {
                 player.getAttributes()
                         .addTransientAttributeModifiers(LinemansStickItem.rangeModifier.get());
-                persistentData.putBoolean("CEE_LinemansStick", true);
+                HOLDING.add(player.getUUID());
             }
         }
     }
 
     @Override
-    public @NotNull ItemUseAnimation getItemUseAnimationation(@NotNull ItemStack stack) {
+    public @NotNull ItemUseAnimation getUseAnimation(@NotNull ItemStack stack) {
         return ItemUseAnimation.NONE;
     }
 

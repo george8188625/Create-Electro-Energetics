@@ -8,9 +8,6 @@ import com.george_vi.electroenergetics.CEEItems;
 import com.george_vi.electroenergetics.CreateElectroEnergetics;
 import com.george_vi.electroenergetics.content.linemans_stick.LinemansStickClientHandler;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.foundation.item.render.CustomRenderedItemModel;
-import com.simibubi.create.foundation.item.render.CustomRenderedItemModelRenderer;
-import com.simibubi.create.foundation.item.render.PartialItemModelRenderer;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
 import com.zurrtum.create.catnip.math.VecHelper;
@@ -30,22 +27,8 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
-public class ClampMeterRenderer extends CustomRenderedItemModelRenderer {
+public class ClampMeterRenderer {
     protected static final PartialModel METER = PartialModel.of(CreateElectroEnergetics.rl("item/clamp_meter"));
-
-    @Override
-    protected void render(ItemStack stack, CustomRenderedItemModel model, PartialItemModelRenderer renderer, ItemDisplayContext transformType, PoseStack ms, SubmitNodeCollector queue, int light, int overlay) {
-        LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null)
-            return;
-
-        if (((transformType == ItemDisplayContext.FIRST_PERSON_LEFT_HAND && player.getMainArm() == HumanoidArm.LEFT) ||
-                (transformType == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND && player.getMainArm() == HumanoidArm.RIGHT)) &&
-                        player.getUseItem() == stack)
-            return;
-
-        renderer.render(model.getOriginalModel(), light);
-    }
 
 
     @Environment(EnvType.CLIENT)
