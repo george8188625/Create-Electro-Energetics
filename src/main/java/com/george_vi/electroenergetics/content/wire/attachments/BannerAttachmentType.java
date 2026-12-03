@@ -57,7 +57,7 @@ public class BannerAttachmentType extends WireAttachmentType {
 
         if (pattern == null)
             pattern = BannerPatternLayers.EMPTY;
-        ModelPart flag = mc.getEntityModels().bakeLayer(ModelLayers.BANNER).getChild("flag");
+        net.minecraft.client.model.object.banner.BannerFlagModel flag = new net.minecraft.client.model.object.banner.BannerFlagModel(mc.getEntityModels().bakeLayer(ModelLayers.STANDING_BANNER_FLAG));
         DyeColor color = DyeColor.byName(attachment.data.getStringOr("BaseColor", ""), DyeColor.WHITE);
 
         PoseTransformStack msr = TransformStack.of(pose);
@@ -69,17 +69,18 @@ public class BannerAttachmentType extends WireAttachmentType {
         msr.scale(0.66f);
 
         msr.translate(0, 0.375, 0.07);
-        BannerRenderer.renderPatterns(pose, queue, light, OverlayTexture.NO_OVERLAY, flag, ModelBakery.BANNER_BASE, true, color, pattern);
+        BannerRenderer.submitPatterns(mc.getAtlasManager(), pose, queue, light, OverlayTexture.NO_OVERLAY, flag, 0f, true, color, pattern, null);
         msr.translate(0, 0, -0.07);
         msr.rotateYDegrees(180);
         msr.translate(0, 0, 0.07);
-        BannerRenderer.renderPatterns(pose, queue, light, OverlayTexture.NO_OVERLAY, flag, ModelBakery.BANNER_BASE, true, color, pattern);
+        BannerRenderer.submitPatterns(mc.getAtlasManager(), pose, queue, light, OverlayTexture.NO_OVERLAY, flag, 0f, true, color, pattern, null);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void render(PoseStack pose, SubmitNodeCollector queue, LevelRenderer levelRenderer, WireAttachment attachment, Vec3 pos, int light, float pitch) {
-        Frustum frustum = levelRenderer.getFrustum();
+        Frustum frustum = com.george_vi.electroenergetics.client.WireRenderer.frustum();
+        if (frustum == null) return;
         if (!frustum.isVisible(AABB.ofSize(pos, 1.2f, 4, 1.2f).setMaxY(pos.y())))
             return;
 
@@ -98,7 +99,7 @@ public class BannerAttachmentType extends WireAttachmentType {
             pattern = BannerPatternLayers.EMPTY;
 
         DyeColor color = DyeColor.byName(attachment.data.getStringOr("BaseColor", ""), DyeColor.WHITE);
-        ItemStack stack = BannerBlock.byColor(color).asItem().getDefaultInstance();
+        ItemStack stack = net.minecraft.world.level.block.Blocks.BANNER.pick(color).asItem().getDefaultInstance();
         stack.set(DataComponents.BANNER_PATTERNS, pattern);
         return List.of(stack);
     }
@@ -115,7 +116,7 @@ public class BannerAttachmentType extends WireAttachmentType {
             pattern = BannerPatternLayers.EMPTY;
 
         DyeColor color = DyeColor.byName(attachment.data.getStringOr("BaseColor", ""), DyeColor.WHITE);
-        ItemStack stack = BannerBlock.byColor(color).asItem().getDefaultInstance();
+        ItemStack stack = net.minecraft.world.level.block.Blocks.BANNER.pick(color).asItem().getDefaultInstance();
         stack.set(DataComponents.BANNER_PATTERNS, pattern);
         return List.of(stack);
     }

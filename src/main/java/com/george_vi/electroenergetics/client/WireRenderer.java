@@ -67,6 +67,10 @@ public class WireRenderer {
 
     private static net.minecraft.client.renderer.culling.Frustum frustum;
 
+    public static net.minecraft.client.renderer.culling.Frustum frustum() {
+        return frustum;
+    }
+
     @Environment(EnvType.CLIENT)
     public static void render(net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext ctx) {
         LevelRenderer levelRenderer = ctx.levelRenderer();
@@ -399,7 +403,7 @@ public class WireRenderer {
         }
     }
 
-    public static void forceRenderWire(List<Vec3> points, Vec3 pos1, Vec3 pos2, PoseStack pose, SubmitNodeCollector queue, WireType wireType, BlockAndTintGetter level) {
+    public static void forceRenderWire(List<Vec3> points, Vec3 pos1, Vec3 pos2, PoseStack pose, SubmitNodeCollector queue, WireType wireType, net.minecraft.world.level.BlockAndLightGetter level) {
 
         double miny = pos1.y;
         for (Vec3 point : points)

@@ -21,7 +21,10 @@ import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import com.zurrtum.create.catnip.data.Pair;
 import com.zurrtum.create.catnip.levelWrappers.SchematicLevel;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SuperRenderTypeBuffer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import com.zurrtum.create.client.content.schematics.client.SchematicTransformation;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -53,7 +56,7 @@ public class SchematicRendererMixin {
     protected SchematicLevel schematic;
 
     @Inject(method = "render", at=@At("TAIL"), remap = false)
-    public void createElectroEnergetics$render(PoseStack ms, SuperRenderTypeBuffer buffers, CallbackInfo ci) {
+    public void createElectroEnergetics$render(Minecraft mc, PoseStack ms, SubmitNodeCollector buffers, SchematicTransformation transformation, CameraRenderState camera, CallbackInfo ci) {
         if (!createElectroEnergetics$shouldRenderInSchematic() ||
                 !(schematic instanceof ISchematicInfrastructureList infrastructure))
             return;
@@ -108,7 +111,7 @@ public class SchematicRendererMixin {
                             .rotateY((float) Math.atan2(nextPoint.x() - pos1.x(), nextPoint.z() - pos1.z()))
                             .rotateX(-(float) Math.atan2(nextPoint.y - pos1.y, Math.hypot(nextPoint.x - pos1.x, nextPoint.z - pos1.z)))
                             .light(createElectroEnergetics$getLightColor(BlockPos.containing(pos1.add(nextPoint).multiply(0.5, 0.5, 0.5))))
-                            .renderInto(ms, buffers.getBuffer(RenderType.solid()));
+                            .submit(ms, buffers);
 
                     if (!outerInsulatorJumpers.containsKey(connection.node1()))
                         outerInsulatorJumpers.put(connection.node1(), new ArrayList<>());
@@ -122,7 +125,7 @@ public class SchematicRendererMixin {
                             .rotateY((float) Math.atan2(nextPoint.x() - pos2.x(), nextPoint.z() - pos2.z()))
                             .rotateX(-(float) Math.atan2(nextPoint.y - pos2.y, Math.hypot(nextPoint.x - pos2.x, nextPoint.z - pos2.z)))
                             .light(createElectroEnergetics$getLightColor(BlockPos.containing(pos2.add(nextPoint).multiply(0.5, 0.5, 0.5))))
-                            .renderInto(ms, buffers.getBuffer(RenderType.solid()));
+                            .submit(ms, buffers);
 
                     if (!outerInsulatorJumpers.containsKey(connection.node2()))
                         outerInsulatorJumpers.put(connection.node2(), new ArrayList<>());
@@ -157,7 +160,7 @@ public class SchematicRendererMixin {
                         .rotateX(-(float) Math.atan2(nextPoint.y - point.y, Math.hypot(nextPoint.x - point.x, nextPoint.z - point.z)))
                         .scale(catenaryThickness, catenaryThickness, (float) (point.distanceTo(nextPoint) * 2) + 0.02f)
                         .light(createElectroEnergetics$getLightColor(BlockPos.containing(point.add(nextPoint).multiply(0.5, 0.5, 0.5))))
-                        .renderInto(ms, buffers.getBuffer(RenderType.solid()));
+                        .submit(ms, buffers);
             }
             boolean isStartingLow = CEEBlocks.CATENARY_HOLDER.has(startingState) && startingState.getValue(CatenaryHolderBlock.STYLE).isLow();
             boolean isEndingLow = CEEBlocks.CATENARY_HOLDER.has(endingState) && endingState.getValue(CatenaryHolderBlock.STYLE).isLow();
@@ -186,7 +189,7 @@ public class SchematicRendererMixin {
                         .rotateX(-(float) Math.atan2(nextPoint.y - point.y, Math.hypot(nextPoint.x - point.x, nextPoint.z - point.z)))
                         .scale(catenaryThickness, catenaryThickness, (float) (point.distanceTo(nextPoint) * 2) + 0.02f)
                         .light(createElectroEnergetics$getLightColor(BlockPos.containing(point.add(nextPoint).multiply(0.5, 0.5, 0.5))))
-                        .renderInto(ms, buffers.getBuffer(RenderType.solid()));
+                        .submit(ms, buffers);
                 if (i == 0)
                     continue;
                 if (i == upperWirePoints.size() - 1)
@@ -211,7 +214,7 @@ public class SchematicRendererMixin {
                         .scale(catenaryThickness * 0.66f, catenaryThickness * 0.66f, (float) (point.distanceTo(closest) * 2) + 0.02f)
                         .light(createElectroEnergetics$getLightColor(BlockPos.containing(point.add(nextPoint).multiply(0.5, 0.5, 0.5))))
                         .rotateZDegrees(45)
-                        .renderInto(ms, buffers.getBuffer(RenderType.solid()));
+                        .submit(ms, buffers);
             }
         }
     }
