@@ -49,6 +49,15 @@ public class CEEClientGameTest implements FabricClientGameTest {
                 var bulb = player.blockPosition().offset(3, 0, 12);
                 var st = level.getBlockState(bulb);
                 System.out.println("CEE-TEST bulb state: " + st);
+                var dsd = com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData.load(level).deviceSD;
+                var dev = dsd.getDevice(bulb);
+                System.out.println("CEE-TEST bulb device: " + dev);
+                var bdev = dsd.getDevice(player.blockPosition().offset(0, 0, 12));
+                System.out.println("CEE-TEST battery device: " + bdev + (bdev instanceof com.george_vi.electroenergetics.content.creative_battery.CreativeBatteryDevice cb ? " V=" + cb.voltage : ""));
+                var stats = com.george_vi.electroenergetics.simulation.simulator.SimulationTicker.allStats.get(level);
+                System.out.println("CEE-TEST sim stats: " + stats);
+                var sd2 = com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData.load(level);
+                System.out.println("CEE-TEST ticker: " + sd2.ticker);
             });
             world.getServer().runCommand("rotate @a 0 5");
             context.waitTicks(40);
