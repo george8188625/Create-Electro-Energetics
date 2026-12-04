@@ -5,7 +5,10 @@
   "name": "CEE client test",
   "environment": "client",
   "entrypoints": {
-    "fabric-client-gametest": ["com.george_vi.electroenergetics.test.CEEClientGameTest"]
+    "fabric-client-gametest": [
+      "com.george_vi.electroenergetics.test.CEEClientGameTest",
+      "com.george_vi.electroenergetics.test.CEEHeaterShowcaseGameTest"
+    ]
   },
   "depends": { "electroenergetics": "*" }
 }
