@@ -215,6 +215,10 @@ public class CEEClientGameTest implements FabricClientGameTest {
                 } catch (ClassNotFoundException e) { return false; }
             });
             check(mixinApplied, "миксин CarriageAudioBehaviourMixin не применился к CarriageAudioBehaviour");
+            // --- JEI: плагин мода загружен и зарегистрировал страницы «Описание» ---
+            int jeiPages = com.george_vi.electroenergetics.compat.CEEJEI.infoPagesRegistered;
+            System.out.println("CEE-TEST jei info pages: " + jeiPages);
+            check(jeiPages >= 17, "JEI: плагин мода не зарегистрировал страницы описаний: " + jeiPages);
             // --- Схематика: сохранить участок с проводами в NBT, загрузить в новый шаблон, вставить, лампа должна гореть ---
             world.getServer().runOnServer(server -> {
                 var level = server.overworld();

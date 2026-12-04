@@ -18,6 +18,9 @@ import org.jetbrains.annotations.NotNull;
 /** Интеграция с JEI (Fabric: entrypoint jei_mod_plugin). Подключается, только если JEI установлен. */
 public class CEEJEI implements IModPlugin {
 
+    /** Сколько страниц «Описание» зарегистрировано (для автотеста). */
+    public static int infoPagesRegistered = 0;
+
     public static final Identifier ID = CreateElectroEnergetics.rl("jei_plugin");
 
     @Override
@@ -57,15 +60,16 @@ public class CEEJEI implements IModPlugin {
         info(registration, CEEBlocks.STATOR.asStack(), "stator");
         info(registration, CEEBlocks.RAIL_CONTACT_SHOE.asStack(), "rail_contact_shoe");
         ItemStack spool = CEEItems.WIRE_SPOOL.asStack();
-        registration.addItemStackInfo(spool, Component.translatable("electroenergetics.jei.info.wire_spool"), Component.translatable("electroenergetics.jei.info.ponder_hint"));
+        info(registration, spool, "wire_spool");
         ItemStack empty = CEEItems.EMPTY_SPOOL.asStack();
-        registration.addItemStackInfo(empty, Component.translatable("electroenergetics.jei.info.empty_spool"), Component.translatable("electroenergetics.jei.info.ponder_hint"));
+        info(registration, empty, "empty_spool");
     }
 
     private static void info(IRecipeRegistration registration, ItemStack stack, String key) {
         registration.addItemStackInfo(stack,
                 Component.translatable("electroenergetics.jei.info." + key),
                 Component.translatable("electroenergetics.jei.info.ponder_hint"));
+        infoPagesRegistered++;
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
