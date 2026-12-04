@@ -38,7 +38,7 @@ public class ResistiveHeaterRenderer extends CEEBlockEntityRenderer<ResistiveHea
                 : 0.9f + 0.1f * (float) Math.sin(time * 0.38f);                         // белый накал: медленный
 
         // Плита: остаётся тёмным металлом; цвет лишь слегка отсвечивает по нему
-        float tint = 0.35f * glowK;
+        float tint = 0.5f * glowK;
         CachedBuffers.partial(CEEPartialModels.RESISTIVE_HEATER_HEATING_ELEMENT, state)
                 .rotateYCenteredDegrees(yaw)
                 .color((int) Mth.lerp(tint, 255, hotc[0]), (int) Mth.lerp(tint, 255, hotc[1]), (int) Mth.lerp(tint, 255, hotc[2]), 255)

@@ -46,7 +46,7 @@ public class CEEVisualCompareGameTest implements FabricClientGameTest {
             // четыре нагревателя в разных состояниях
             for (int i = 0; i < 4; i++) srv.runCommand("setblock " + (100 + 3 * i) + " -60 100 electroenergetics:resistive_heater[facing=south]");
             // лампа с питанием и вольтметр на источнике
-            for (int i = 1; i < 4; i++) srv.runCommand("setblock " + (100 + 3 * i) + " -60 97 electroenergetics:creative_battery");
+            for (int i = 0; i < 4; i++) srv.runCommand("setblock " + (100 + 3 * i) + " -60 97 electroenergetics:creative_battery");
             srv.runCommand("setblock 112 -60 97 electroenergetics:creative_battery");
             srv.runCommand("setblock 112 -60 100 electroenergetics:bulb");
             srv.runCommand("setblock 116 -60 97 electroenergetics:creative_battery");
@@ -61,7 +61,7 @@ public class CEEVisualCompareGameTest implements FabricClientGameTest {
                     be.mode.setValue(mode[i]);
                 }
                 var sd = InfrastructureSavedData.load(level);
-                for (int[] pair : new int[][]{{103, 103}, {106, 106}, {109, 109}, {112, 112}, {116, 116}}) {
+                for (int[] pair : new int[][]{{100, 100}, {103, 103}, {106, 106}, {109, 109}, {112, 112}, {116, 116}}) {
                     var a = new BlockPos(pair[0], -60, 97);
                     var b = new BlockPos(pair[1], -60, 100);
                     for (int i = 0; i < 2; i++)
@@ -71,8 +71,8 @@ public class CEEVisualCompareGameTest implements FabricClientGameTest {
             c.waitTicks(10);
             srv.runOnServer(s -> {
                 var d = InfrastructureSavedData.load(s.overworld()).deviceSD;
-                double[] volts = {0, 300, 500, 600};
-                for (int i = 1; i < 4; i++)
+                double[] volts = {40, 300, 500, 600};
+                for (int i = 0; i < 4; i++)
                     ((CreativeBatteryDevice) d.getDevice(new BlockPos(100 + 3 * i, -60, 97))).voltage = volts[i];
             });
             c.waitTicks(300);
@@ -105,6 +105,12 @@ public class CEEVisualCompareGameTest implements FabricClientGameTest {
             shot("c5_bulb_lit");
             look(116.5, -59.0, 103.0, new Vec3(116.5, -59.4, 100.5));
             shot("c6_voltmeter");
+            srv.runCommand("time set 18000");
+            c.waitTicks(30);
+            look(105.0, -59.4, 106.0, new Vec3(105.0, -59.5, 100.5));
+            shot("c7_night_wide");
+            look(106.5, -59.2, 102.8, new Vec3(106.5, -59.6, 100.5));
+            shot("c8_night_heated");
         }
     }
 }
