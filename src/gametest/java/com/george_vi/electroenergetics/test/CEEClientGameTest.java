@@ -103,6 +103,39 @@ public class CEEClientGameTest implements FabricClientGameTest {
                 System.out.println("CEE-TEST spool-wired bulb: " + st);
                 check(st.toString().contains("light=15"), "лампа, соединённая катушкой, должна гореть: " + st);
             });
+            // --- Цепь с приборами, как в зонде старого мода: батарея -> амперметр -> лампа, вольтметр параллельно лампе ---
+            world.getServer().runCommand("execute as @p at @s run setblock ~0 ~ ~20 electroenergetics:creative_battery");
+            world.getServer().runCommand("execute as @p at @s run setblock ~3 ~ ~20 electroenergetics:ammeter");
+            world.getServer().runCommand("execute as @p at @s run setblock ~6 ~ ~20 electroenergetics:bulb");
+            world.getServer().runCommand("execute as @p at @s run setblock ~6 ~ ~23 electroenergetics:voltmeter");
+            context.waitTicks(10);
+            world.getServer().runOnServer(server -> {
+                var level = server.overworld();
+                var base = server.getPlayerList().getPlayers().get(0).blockPosition();
+                var pa = base.offset(0, 0, 20); var pc = base.offset(3, 0, 20); var pb = base.offset(6, 0, 20); var pd = base.offset(6, 0, 23);
+                var sd = com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData.load(level);
+                var w = com.george_vi.electroenergetics.CEEWireTypes.COPPER.get();
+                record N(int id, net.minecraft.core.BlockPos p) { com.george_vi.electroenergetics.foundation.nodes.InWorldNode n() { return new com.george_vi.electroenergetics.foundation.nodes.InWorldNode(id, p); } }
+                sd.connect(new N(0, pa).n(), new N(0, pc).n(), w);
+                sd.connect(new N(1, pc).n(), new N(0, pb).n(), w);
+                sd.connect(new N(1, pb).n(), new N(1, pa).n(), w);
+                sd.connect(new N(0, pd).n(), new N(0, pb).n(), w);
+                sd.connect(new N(1, pd).n(), new N(1, pb).n(), w);
+            });
+            context.waitTicks(320);
+            world.getServer().runOnServer(server -> {
+                var level = server.overworld();
+                var base = server.getPlayerList().getPlayers().get(0).blockPosition();
+                var amm = (com.george_vi.electroenergetics.content.gauge.ElectricGaugeBlockEntity) level.getBlockEntity(base.offset(3, 0, 20));
+                var vol = (com.george_vi.electroenergetics.content.gauge.ElectricGaugeBlockEntity) level.getBlockEntity(base.offset(6, 0, 23));
+                var ref = new java.util.Properties();
+                try (var in = java.nio.file.Files.newInputStream(java.nio.file.Path.of("../../../src/test/resources/reference/old_live_circuit.txt"))) { ref.load(in); }
+                catch (java.io.IOException ex) { throw new AssertionError(ex); }
+                double ea = Double.parseDouble(ref.getProperty("series_ammeter")), ev = Double.parseDouble(ref.getProperty("series_voltmeter"));
+                System.out.println("CEE-TEST series ammeter=" + amm.voltage + " (old " + ea + ") voltmeter=" + vol.voltage + " (old " + ev + ")");
+                check(Math.abs(amm.voltage - ea) <= 1e-6 * Math.max(1, Math.abs(ea)) + 1e-9, "ток амперметра отличается от старого мода: " + amm.voltage + " vs " + ea);
+                check(Math.abs(vol.voltage - ev) <= 1e-6 * Math.max(1, Math.abs(ev)), "напряжение вольтметра отличается от старого мода: " + vol.voltage + " vs " + ev);
+            });
             // --- Схематика: сохранить участок с проводами в NBT, загрузить в новый шаблон, вставить, лампа должна гореть ---
             world.getServer().runOnServer(server -> {
                 var level = server.overworld();
