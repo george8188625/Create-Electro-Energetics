@@ -59,31 +59,36 @@ public class CEEClientGameTest implements FabricClientGameTest {
                 var sd2 = com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData.load(level);
                 System.out.println("CEE-TEST ticker: " + sd2.ticker);
             });
-            // --- GUI: ставим переключатель на панель и открываем экран Redstone Link ---
+            // --- GUI: вложение панели + экран Redstone Link (автоматическая проверка) ---
             world.getServer().runOnServer(server -> {
                 var level = server.overworld();
                 var player = server.getPlayerList().getPlayers().get(0);
                 var panel = player.blockPosition().offset(3, 0, 3);
+                var be = (com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlockEntity) level.getBlockEntity(panel);
                 var face = level.getBlockState(panel).getValue(com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlock.FACING);
-                System.out.println("CEE-TEST panel facing: " + face);
-                var hit = new net.minecraft.world.phys.BlockHitResult(
-                        net.minecraft.world.phys.Vec3.atCenterOf(panel).add(face.getStepX() * 0.5, face.getStepY() * 0.5, face.getStepZ() * 0.5),
-                        face, panel, false);
-                var sw = new net.minecraft.world.item.ItemStack(com.george_vi.electroenergetics.CEERegistries.PANEL_ATTACHMENT_TYPE.stream()
-                        .filter(t -> t.getClass() != null && t.item != null && t.item.asItem().getDefaultInstance().is(com.george_vi.electroenergetics.CEETags.ELECTRICAL_PANEL_ATTACHMENT))
-                        .findFirst().get().item.asItem());
-                System.out.println("CEE-TEST attachment item: " + sw);
-                var r1 = player.gameMode.useItemOn(player, level, sw, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
-                System.out.println("CEE-TEST place attachment: " + r1);
-                var be = level.getBlockEntity(panel);
-                if (be instanceof com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlockEntity pbe)
-                    System.out.println("CEE-TEST attachments: " + java.util.Arrays.toString(pbe.getAttachments()) + " above=" + level.getBlockState(panel.above()) + " north=" + level.getBlockState(panel.north()));
+                var type = com.george_vi.electroenergetics.CEERegistries.PANEL_ATTACHMENT_TYPE.stream()
+                        .filter(t -> com.george_vi.electroenergetics.CEERegistries.PANEL_ATTACHMENT_TYPE.getKey(t).getPath().contains("cut_off"))
+                        .findFirst().orElseThrow(() -> new AssertionError("нет вложения cut_off_switch"));
+                var slot = com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelSlot.values()[0];
+                var att = type.createNew(panel, type.mode.getNodesFor(panel, slot), level, slot, face, level.registryAccess());
+                var arr = be.getAttachments();
+                arr[slot.ordinal()] = att;
+                be.setAttachments(arr);
+                be.attachmentUpdate();
+                var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(panel), face, panel, false);
                 var link = new net.minecraft.world.item.ItemStack(com.zurrtum.create.AllBlocks.REDSTONE_LINK.asItem());
-                var r2 = player.gameMode.useItemOn(player, level, link, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
-                System.out.println("CEE-TEST open gui: " + r2 + " menu=" + player.containerMenu);
+                var r = att.onInteract(link, player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+                System.out.println("CEE-TEST gui interact=" + r + " menu=" + player.containerMenu.getClass().getSimpleName());
+                if (player.containerMenu instanceof net.minecraft.world.inventory.InventoryMenu)
+                    throw new AssertionError("GUI не открылся: menu=" + player.containerMenu);
             });
             context.waitTicks(20);
+            String screenName = context.computeOnClient(mc -> mc.gui.screen() == null ? "null" : mc.gui.screen().getClass().getName());
+            System.out.println("CEE-TEST client screen: " + screenName);
+            if (screenName.equals("null")) throw new AssertionError("клиент не открыл экран");
             context.takeScreenshot("cee_gui");
+            context.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE);
+            context.waitTick();
             world.getServer().runCommand("rotate @a 0 5");
             context.waitTicks(40);
             context.waitTicks(40);
