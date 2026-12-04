@@ -283,6 +283,36 @@ public class CEEClientGameTest implements FabricClientGameTest {
             world.getServer().runCommand("execute as @p at @s run tp @s ~-3 ~ ~-57");
             world.getServer().runCommand("rotate @a 0 25");
             context.waitTicks(10);
+            // --- Рендереры блок-сущностей: у каждого типа из CLIENT_REGISTRATIONS_TODO есть рендерер ---
+            String noRenderer = context.computeOnClient(mc -> {
+                var disp = mc.getBlockEntityRenderDispatcher();
+                var miss = new java.util.ArrayList<String>();
+                var T = com.george_vi.electroenergetics.CEEBlockEntityTypes.class;
+                java.util.List<net.minecraft.world.level.block.entity.BlockEntityType<?>> types = java.util.List.of(
+                        com.george_vi.electroenergetics.CEEBlockEntityTypes.VOLTMETER.get(), com.george_vi.electroenergetics.CEEBlockEntityTypes.AMMETER.get(),
+                        com.george_vi.electroenergetics.CEEBlockEntityTypes.ELECTRIC_FAN.get(), com.george_vi.electroenergetics.CEEBlockEntityTypes.BULB.get(),
+                        com.george_vi.electroenergetics.CEEBlockEntityTypes.ELECTRIC_MOTOR.get(), com.george_vi.electroenergetics.CEEBlockEntityTypes.ALTERNATOR_ROTOR.get(),
+                        com.george_vi.electroenergetics.CEEBlockEntityTypes.ALTERNATOR_BRUSHES.get(), com.george_vi.electroenergetics.CEEBlockEntityTypes.HV_SWITCH.get(),
+                        com.george_vi.electroenergetics.CEEBlockEntityTypes.PANTOGRAPH.get(), com.george_vi.electroenergetics.CEEBlockEntityTypes.RAIL_CONTACT_SHOE.get(),
+                        com.george_vi.electroenergetics.CEEBlockEntityTypes.CATENARY_HOLDER.get(), com.george_vi.electroenergetics.CEEBlockEntityTypes.RESISTOR.get(),
+                        com.george_vi.electroenergetics.CEEBlockEntityTypes.FUSE_HOLDER.get(), com.george_vi.electroenergetics.CEEBlockEntityTypes.INDICATOR_BULB.get(),
+                        com.george_vi.electroenergetics.CEEBlockEntityTypes.POTENTIOMETER.get(), com.george_vi.electroenergetics.CEEBlockEntityTypes.REDSTONE_POTENTIOMETER.get(),
+                        com.george_vi.electroenergetics.CEEBlockEntityTypes.RESISTIVE_HEATER.get(), com.george_vi.electroenergetics.CEEBlockEntityTypes.SYNCHROSCOPE.get(),
+                        com.george_vi.electroenergetics.CEEBlockEntityTypes.FREQUENCY_METER.get(), com.george_vi.electroenergetics.CEEBlockEntityTypes.ELECTRICAL_PANEL.get(),
+                        com.george_vi.electroenergetics.CEEBlockEntityTypes.VARIAC.get(), com.george_vi.electroenergetics.CEEBlockEntityTypes.REDSTONE_VARIAC.get());
+                for (var t : types) {
+                    net.minecraft.world.level.block.state.BlockState st = null;
+                    for (var b : net.minecraft.core.registries.BuiltInRegistries.BLOCK)
+                        if (t.isValid(b.defaultBlockState())) { st = b.defaultBlockState(); break; }
+                    var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(t);
+                    if (st == null) { miss.add(id + ": нет блока"); continue; }
+                    var be = t.create(net.minecraft.core.BlockPos.ZERO, st);
+                    if (be == null || disp.getRenderer(be) == null) miss.add(String.valueOf(id));
+                }
+                return miss.toString();
+            });
+            System.out.println("CEE-TEST BE without renderer: " + noRenderer);
+            check(noRenderer.equals("[]"), "нет рендерера у блок-сущностей: " + noRenderer);
             // --- Схематика: сохранить участок с проводами в NBT, загрузить в новый шаблон, вставить, лампа должна гореть ---
             world.getServer().runOnServer(server -> {
                 var level = server.overworld();
