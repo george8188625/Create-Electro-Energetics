@@ -31,9 +31,8 @@ import com.george_vi.electroenergetics.foundation.CEELang;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.simulation.infrastructure.InWorldNodeData;
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
-import com.simibubi.create.AllSoundEvents;
-import dev.engine_room.flywheel.api.event.ReloadLevelRendererEvent;
-import net.createmod.catnip.platform.CatnipServices;
+import com.zurrtum.create.AllSoundEvents;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -43,225 +42,141 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.RenderHighlightEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
-import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.Objects;
 import java.util.Optional;
 
-@EventBusSubscriber(modid = CreateElectroEnergetics.ID)
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.world.phys.BlockHitResult;
+
+/**
+ * Обработчики игровых событий. На NeoForge это были @SubscribeEvent на шине, здесь - колбэки Fabric API.
+ * TODO(26.2, клиентский порт): стадия рендера мира (провода),
+ * ReloadLevelRendererEvent (Flywheel), прокрутка колеса мыши (миксин на MouseHandler),
+ * запрет спавна мобов у ламп (миксин на SpawnPlacements).
+ */
 public class GameEvents {
 
-    @OnlyIn(Dist.CLIENT)
-    @SubscribeEvent
-    public static void tickClient(ClientTickEvent.Pre event) {
-        if (Minecraft.getInstance().level == null || Minecraft.getInstance().player == null)
-            return;
-        WireApplyingBehaviour.tick();
-        WireInteractionHandler.tick();
-        OutlinesOnWireRenderer.OutlinerExt.tick();
-        WireEffects.tick();
-        CEEHoldInteractionHandler.tick();
-        ElectricTrainSounds.tick();
-        ClientTrainGaugeData.tick();
-        LinemansStickClientHandler.tick();
-        FuseBlockItem.tickClient();
-        ElectricalPanelClientTicker.tick();
-
-        ElectricPropertiesOverlay.INSTANCE.ticks++;
-
-        // Safety?
-        WireInteractionHandler.preventUseOnBlockPacket = false;
-
-        for (ClientNodeData nodeData : WireRenderer.NODE_DATA.values()) {
-            nodeData.tick();
-        }
+    public static void register() {
+        ServerTickEvents.END_SERVER_TICK.register(GameEvents::serverTick);
+        ServerTickEvents.END_LEVEL_TICK.register(GameEvents::serverLevelTick);
+        ServerTickEvents.START_LEVEL_TICK.register(level -> {
+            for (ServerPlayer player : level.players())
+                LinemansStickItem.tickPlayerRange(player);
+        });
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> enterWorld(handler.getPlayer()));
+        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> enterWorld(player));
+        UseItemCallback.EVENT.register(GameEvents::playerInteractItem);
+        UseBlockCallback.EVENT.register(GameEvents::playerInteractOnBlock);
+        CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> CEECommands.register(dispatcher));
+        ConverterBlockEntity.registerCapabilities();
     }
 
-    @OnlyIn(Dist.CLIENT)
-    @SubscribeEvent
-    public static void mouseScrolled(InputEvent.MouseScrollingEvent event) {
-        double delta = event.getScrollDeltaY();
-        event.setCanceled(FuseBlockItem.mouseScrolled(delta) || ChangeLengthWireInteractionBehaviour.mouseScrolled(delta));
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    @SubscribeEvent
-    public static void renderHighlightBlock(RenderHighlightEvent.Block event) {
-        BlockPos pos = event.getTarget().getBlockPos();
-        Minecraft mc = Minecraft.getInstance();
-        Level level = mc.level;
-        if (level == null)
-            return;
-
-        if (WireInteractionHandler.targetedPoint != null) {
-            event.setCanceled(true);
-            return;
-        }
-
-        BlockState state = level.getBlockState(pos);
-        if (CEEBlocks.ACCUMULATOR.has(state))
-            AccumulatorBlock.renderHighlightBlock(event, state);
-        else if (state.getBlock() instanceof ElectricalPanelBlock)
-            ElectricalPanelClientTicker.renderHighlightBlock(event, state);
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    @SubscribeEvent
-    public static void renderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES)
-            WireRenderer.render(event.getLevelRenderer(), event.getPoseStack(), event.getCamera());
-    }
-
-    @SubscribeEvent
-    public static void serverTickEvent(ServerTickEvent.Post event) {
+    private static void serverTick(net.minecraft.server.MinecraftServer server) {
         if (ModEvents.changedConfigs.getAndSet(false))
-            for (ServerLevel level : event.getServer().getAllLevels()) {
+            for (ServerLevel level : server.getAllLevels()) {
                 InfrastructureSavedData sd = InfrastructureSavedData.load(level);
                 sd.wireSimulationState.onReloadConfigs();
             }
     }
 
-    @SubscribeEvent
-    public static void serverLevelTickEvent(LevelTickEvent.Post event) {
-        if (event.getLevel() instanceof ServerLevel level) {
-            InfrastructureSavedData sd = InfrastructureSavedData.load(level);
-            sd.tick();
+    private static void serverLevelTick(ServerLevel level) {
+        InfrastructureSavedData sd = InfrastructureSavedData.load(level);
+        sd.tick();
 
-            // It's not done through EntityEvent.EnteringSection, because other mods may position the entity multiple
-            // times a tick.
-            // e.g. Sitting in a seat on a sable contraption causes it to teleport twice a tick between the plot
-            // location and the normal location, causing WireSync to send a ton of wire update packets and flickering.
-            for (ServerPlayer player : level.players()) {
-                Vec3 pos = player.position();
-                sd.wireSync.handlePlayerEnterNewSection(player,
-                        ChunkPos.asLong(Mth.floor(pos.x) >> 4, Mth.floor(pos.z) >> 4));
-            }
-
-            BlownFuseTracker.tick();
+        // It's not done through EntityEvent.EnteringSection, because other mods may position the entity multiple
+        // times a tick.
+        // e.g. Sitting in a seat on a sable contraption causes it to teleport twice a tick between the plot
+        // location and the normal location, causing WireSync to send a ton of wire update packets and flickering.
+        for (ServerPlayer player : level.players()) {
+            Vec3 pos = player.position();
+            sd.wireSync.handlePlayerEnterNewSection(player,
+                    new ChunkPos(Mth.floor(pos.x) >> 4, Mth.floor(pos.z) >> 4).pack());
         }
+
+        BlownFuseTracker.tick();
     }
 
-    @SubscribeEvent
-    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        ConverterBlockEntity.registerCapabilities(event);
-    }
-
-    @SubscribeEvent
-    public static void enterDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player))
-            return;
+    private static void enterWorld(ServerPlayer player) {
         InfrastructureSavedData sd = InfrastructureSavedData.load((ServerLevel) player.level());
         WireSync wireSync = sd.wireSync;
         wireSync.unloadForPlayer(player);
-        wireSync.handlePlayerEnterNewSection(player, ChunkPos.asLong(player.blockPosition()));
+        wireSync.handlePlayerEnterNewSection(player, ChunkPos.containing(player.blockPosition()).pack());
     }
 
-    @SubscribeEvent
-    public static void login(PlayerEvent.PlayerLoggedInEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player))
-            return;
-        InfrastructureSavedData sd = InfrastructureSavedData.load((ServerLevel) player.level());
-        WireSync wireSync = sd.wireSync;
-        wireSync.unloadForPlayer(player);
-        wireSync.handlePlayerEnterNewSection(player, ChunkPos.asLong(player.blockPosition()));
-    }
+    private static InteractionResult playerInteractItem(Player player, Level level, InteractionHand hand) {
+        if (!level.isClientSide() || hand != InteractionHand.MAIN_HAND)
+            return InteractionResult.PASS;
 
-    @SubscribeEvent
-    public static void tick(EntityTickEvent.Pre event) {
-        if (!(event.getEntity() instanceof Player player))
-            return;
-        LinemansStickItem.tickPlayerRange(player);
-    }
-
-
-    @SubscribeEvent
-    public static void playerInteractItem(PlayerInteractEvent.RightClickItem event) {
-        if (!event.getLevel().isClientSide() || event.getHand() != InteractionHand.MAIN_HAND)
-            return;
-
-        ItemStack stack = event.getItemStack();
+        ItemStack stack = player.getItemInHand(hand);
 
         if (CEEHoldInteractionHandler.isInteracting()) {
-            event.setCancellationResult(InteractionResult.FAIL);
-            event.setCanceled(true);
             WireInteractionHandler.preventUseOnBlockPacket = true;
-            return;
+            return InteractionResult.FAIL;
         }
 
         // Detached Node Interactions:
         if (WireApplyingBehaviour.targetingDetachedNode != null) {
-            CatnipServices.NETWORK.sendToServer(new InteractDetachedNodePacket(WireApplyingBehaviour.targetingDetachedNode));
-
-            event.setCancellationResult(InteractionResult.SUCCESS);
-            event.setCanceled(true);
+            CEENetwork.sendToServer(new InteractDetachedNodePacket(WireApplyingBehaviour.targetingDetachedNode));
             WireInteractionHandler.preventUseOnBlockPacket = true;
+            return InteractionResult.SUCCESS;
         }
 
         // Wire interactions:
         WireInteractionBehaviour behaviour = CEERegistries.WIRE_INTERACTION_BEHAVIOUR.stream()
-                .filter(h -> h.isActiveFor(stack, event.getEntity()))
+                .filter(h -> h.isActiveFor(stack, player))
                 .findFirst().orElse(null);
         if (behaviour == null)
-            return;
+            return InteractionResult.PASS;
 
-        if (behaviour.tryUseOnWire(event.getLevel(), event.getEntity(), event.getHand())) {
-            event.setCancellationResult(InteractionResult.SUCCESS);
-            event.setCanceled(true);
-        }
+        if (behaviour.tryUseOnWire(level, player, hand))
+            return InteractionResult.SUCCESS;
+        return InteractionResult.PASS;
     }
 
-    @SubscribeEvent
-    public static void playerInteractOnBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (event.getHand() != InteractionHand.MAIN_HAND)
-            return;
+    private static InteractionResult playerInteractOnBlock(Player player, Level plainLevel, InteractionHand hand, BlockHitResult hit) {
+        if (hand != InteractionHand.MAIN_HAND)
+            return InteractionResult.PASS;
 
-        ItemStack stack = event.getItemStack();
-        if (event.getLevel() instanceof ServerLevel level) {
-            BlockPos pos = event.getPos();
+        ItemStack stack = player.getItemInHand(hand);
+        BlockPos pos = hit.getBlockPos();
+        if (plainLevel instanceof ServerLevel level) {
             // Node label renaming functionality:
             if (!stack.is(CEETags.NODE_RENAME_ITEM))
-                return;
+                return InteractionResult.PASS;
 
-            InWorldNode hoveredNode = InWorldNode.closestNode(level, event.getHitVec().getLocation(), 1.5f, event.getPos());
+            InWorldNode hoveredNode = InWorldNode.closestNode(level, hit.getLocation(), 1.5f, pos);
             BlockState hoveredBlockState = level.getBlockState(pos);
 
             if (stack.is(CEETags.PANEL_ATTACHMENT_RENAME_ITEM) && hoveredBlockState.getBlock() instanceof ElectricalPanelBlock)
-                return;
+                return InteractionResult.PASS;
 
             if (hoveredNode == null)
-                hoveredNode = InWorldNode.closestNode(level, pos, hoveredBlockState, 1.5f, event.getHitVec().getLocation());
+                hoveredNode = InWorldNode.closestNode(level, pos, hoveredBlockState, 1.5f, hit.getLocation());
 
             if (hoveredNode == null)
-                return;
+                return InteractionResult.PASS;
 
             InfrastructureSavedData sd = InfrastructureSavedData.load(level);
 
             InWorldNodeData nodeData = sd.getNodeData(hoveredNode);
             if (nodeData == null)
-                return;
+                return InteractionResult.PASS;
 
             String prevLabel = nodeData.label;
             nodeData.label = Optional.ofNullable(stack.get(DataComponents.CUSTOM_NAME))
@@ -276,48 +191,36 @@ public class GameEvents {
                 else
                     AllSoundEvents.CLIPBOARD_CHECKMARK.playOnServer(level, hoveredNode.sourcePos());
 
-            event.setCancellationResult(InteractionResult.SUCCESS);
-            event.setCanceled(true);
             WireInteractionHandler.preventUseOnBlockPacket = true;
-            return;
+            return InteractionResult.SUCCESS;
         }
 
         if (CEEHoldInteractionHandler.isInteracting()) {
-            event.setCancellationResult(InteractionResult.FAIL);
-            event.setCanceled(true);
             WireInteractionHandler.preventUseOnBlockPacket = true;
-            return;
+            return InteractionResult.FAIL;
         }
 
         // Detached Node Interactions:
         if (WireApplyingBehaviour.targetingDetachedNode != null) {
-            CatnipServices.NETWORK.sendToServer(new InteractDetachedNodePacket(WireApplyingBehaviour.targetingDetachedNode));
-
-            event.setCancellationResult(InteractionResult.SUCCESS);
-            event.setCanceled(true);
+            CEENetwork.sendToServer(new InteractDetachedNodePacket(WireApplyingBehaviour.targetingDetachedNode));
             WireInteractionHandler.preventUseOnBlockPacket = true;
+            return InteractionResult.SUCCESS;
         }
 
         // Wire interactions:
         WireInteractionBehaviour behaviour = CEERegistries.WIRE_INTERACTION_BEHAVIOUR.stream()
-                .filter(h -> h.isActiveFor(stack, event.getEntity()))
+                .filter(h -> h.isActiveFor(stack, player))
                 .findFirst().orElse(null);
         if (behaviour == null)
-            return;
+            return InteractionResult.PASS;
 
-        if (behaviour.tryUseOnWire(event.getLevel(), event.getEntity(), event.getHand())) {
-            event.setCancellationResult(InteractionResult.SUCCESS);
-            event.setCanceled(true);
+        if (behaviour.tryUseOnWire(plainLevel, player, hand)) {
             WireInteractionHandler.preventUseOnBlockPacket = true;
+            return InteractionResult.SUCCESS;
         }
+        return InteractionResult.PASS;
     }
 
-    @SubscribeEvent
-    public static void registerCommands(RegisterCommandsEvent event) {
-        CEECommands.register(event.getDispatcher());
-    }
-
-    @SubscribeEvent
     public static void addToElectricGraph(AddToElectricGraphEvent event) {
         InfrastructureSavedData sd = event.sd;
         if (sd.wireSimulationState.rebuild)
@@ -328,39 +231,10 @@ public class GameEvents {
         WireSparkEffectTicker.preTick(event.level);
     }
 
-    @SubscribeEvent
     public static void finishElectricSimulation(FinishElectricSimulationEvent event) {
         InfrastructureSavedData sd = event.sd;
         sd.wireElectrocutionModule.finishSimulation(event.results);
         sd.catenaryModule.finishSimulation(event.results);
         WireSparkEffectTicker.postTick(event.level, event.results);
     }
-
-    @SubscribeEvent
-    public static void spawnMob(MobSpawnEvent.SpawnPlacementCheck event) {
-        if (!CEEConfigs.server().bulbsPreventMobSpawns.get() ||
-                event.getSpawnType() != MobSpawnType.NATURAL ||
-                event.getResult() == MobSpawnEvent.SpawnPlacementCheck.Result.FAIL)
-            return;
-        DevicesSavedData sd = DevicesSavedData.load(event.getLevel().getLevel());
-        if (sd.getDevices(CEESimulatedDeviceFeatureTypes.SPAWN_PREVENTING.get()).stream()
-                .anyMatch(d -> d.pos.distSqr(event.getPos()) <= 400))
-            event.setResult(MobSpawnEvent.SpawnPlacementCheck.Result.FAIL);
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    @SubscribeEvent
-    public static void reloadLevelRenderer(ReloadLevelRendererEvent event) {
-        WireRenderer.recreateVisuals();
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    @SubscribeEvent
-    public static void itemTooltip(ItemTooltipEvent event) {
-        if (event.getItemStack().is(CEETags.ELECTRICAL_PANEL_ATTACHMENT) &&
-                CEEConfigs.client().displayPanelTooltip.get()) {
-            event.getToolTip().add(CEELang.translateDirect("hint.placeable_in_electrical_panel"));
-        }
-    }
-
 }

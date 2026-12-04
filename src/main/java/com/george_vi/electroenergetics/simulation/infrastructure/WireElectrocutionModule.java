@@ -11,8 +11,8 @@ import com.george_vi.electroenergetics.simulation.CircuitBuilder;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.george_vi.electroenergetics.simulation.WireType;
 import com.george_vi.electroenergetics.simulation.electrical_properties.ElectricalProperties;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.platform.CatnipServices;
+import com.zurrtum.create.catnip.data.Pair;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -164,9 +164,9 @@ public class WireElectrocutionModule {
             return;
 
         if (damageSource == null || hvDamageSource == null) {
-            Registry<DamageType> registry = level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE);
-            damageSource = new DamageSource(registry.getHolderOrThrow(CEEDamageTypes.ELECTROCUTION));
-            hvDamageSource = new DamageSource(registry.getHolderOrThrow(CEEDamageTypes.HV_ELECTROCUTION));
+            Registry<DamageType> registry = level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE);
+            damageSource = new DamageSource(registry.getOrThrow(CEEDamageTypes.ELECTROCUTION));
+            hvDamageSource = new DamageSource(registry.getOrThrow(CEEDamageTypes.HV_ELECTROCUTION));
         }
 
         for (Iterator<Map.Entry<Entity, ElectrocutionEntry>> iterator = electrocutions.entrySet().iterator(); iterator.hasNext(); ) {
@@ -190,7 +190,7 @@ public class WireElectrocutionModule {
                 if (current > 0.03) {
                     Vec3 pos2 = entity.position();
                     if (!(entity instanceof Player p && p.isCreative()))
-                        CatnipServices.NETWORK.sendToClientsAround(level, pos1, 40, new SendQuadraticParticlesPacket(pos1, pos2, ParticleTypes.BUBBLE_POP, -2f, 0.7f));
+                        CEENetwork.sendToClientsAround(level, pos1, 40, new SendQuadraticParticlesPacket(pos1, pos2, ParticleTypes.BUBBLE_POP, -2f, 0.7f));
                 }
                 highestCurrent = Math.max(highestCurrent, current);
                 highestVoltage = Math.max(highestVoltage, voltage);

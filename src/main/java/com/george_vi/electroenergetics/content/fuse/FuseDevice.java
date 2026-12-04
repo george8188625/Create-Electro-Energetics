@@ -4,13 +4,13 @@ import com.george_vi.electroenergetics.CEEBlocks;
 import com.george_vi.electroenergetics.content.cut_off_switch.SwitchingBehaviour;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
-import com.george_vi.electroenergetics.events.datagen.CEEAdvancements;
+import com.george_vi.electroenergetics.events.advancement.CEEAdvancements;
 import com.george_vi.electroenergetics.foundation.SendSparkPacket;
 import com.george_vi.electroenergetics.foundation.device.ElectricalDevice;
 import com.george_vi.electroenergetics.foundation.device.SimpleElectricalDevice;
 import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
-import net.createmod.catnip.platform.CatnipServices;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -44,7 +44,7 @@ public class FuseDevice extends SimpleElectricalDevice {
         temp = ElectricalDevice.updateTemp(temp, (float) current);
 
         behaviour.isClosed = !isBroken;
-        behaviour.postTick(voltage / 2, pos.getCenter(), level);
+        behaviour.postTick(voltage / 2, Vec3.atCenterOf(pos), level);
 
         if (current < 1 || this.isBroken)
             this.temp = 0;
@@ -56,7 +56,7 @@ public class FuseDevice extends SimpleElectricalDevice {
                 BlockState state = level.getBlockState(pos);
                 if (state.getBlock() instanceof FuseBlock fb && !fb.broken) {
                     Vec3 pPos = Vec3.atCenterOf(pos);
-                    CatnipServices.NETWORK.sendToClientsAround((ServerLevel) level, pPos, 40, new SendSparkPacket(pPos, SendSparkPacket.SparkSize.SMALL));
+                    CEENetwork.sendToClientsAround((ServerLevel) level, pPos, 40, new SendSparkPacket(pPos, SendSparkPacket.SparkSize.SMALL));
                 }
             }
         }
@@ -79,10 +79,10 @@ public class FuseDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        isBroken = tag.getBoolean("Broken");
-        temp = tag.getFloat("Temp");
-        behaviour = new SwitchingBehaviour(tag.getCompound("Behaviour"));
-        setAmperage = tag.getDouble("SetAmperage");
+        isBroken = tag.getBooleanOr("Broken", false);
+        temp = tag.getFloatOr("Temp", 0f);
+        behaviour = new SwitchingBehaviour(tag.getCompoundOrEmpty("Behaviour"));
+        setAmperage = tag.getDoubleOr("SetAmperage", 0.0);
     }
 
     @Override

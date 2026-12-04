@@ -1,20 +1,25 @@
 package com.george_vi.electroenergetics.content.converter;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.CEEBlockEntityTypes;
 import com.george_vi.electroenergetics.CreateElectroEnergetics;
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.google.common.collect.ImmutableList;
-import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsFormatter;
-import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
-import net.createmod.catnip.lang.Lang;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
+import com.george_vi.electroenergetics.foundation.scroll_value.IntServerScrollValueBehaviour;
+import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollValueBehaviour;
+import com.zurrtum.create.client.catnip.lang.Lang;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -29,9 +34,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.energy.EnergyStorage;
+import team.reborn.energy.api.EnergyStorage;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 
 import java.util.List;
 
@@ -42,28 +46,15 @@ public class ConverterBlockEntity extends SmartBlockEntity implements IHaveGoggl
         super(type, pos, state);
     }
 
-    protected ScrollValueBehaviour voltage;
+    protected ServerScrollValueBehaviour voltage;
     double power;
     double storedEnergy;
 
     ConverterEnergyStorage capability = new ConverterEnergyStorage(this);
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
-        voltage = new ScrollValueBehaviour(Component.translatable("electroenergetics.converter.voltage"),
-                this, new ValueBox()) {
-            @Override
-            public ValueSettingsBoard createBoard(Player player, BlockHitResult hitResult) {
-                return new ValueSettingsBoard(
-                        label, max, 10,
-                        ImmutableList.of(Component.translatable("electroenergetics.converter.voltage_symbol")),
-                        new ValueSettingsFormatter(valueSettings ->
-                                CEELang.formatVoltage(valueSettings.value() * 10).component()));
-            }
-        };
-        voltage.between(0, 432);
-        voltage.value = 10;
-        voltage.withFormatter(v -> CEELang.formatVoltage(v * 10).string());
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
+        voltage = new IntServerScrollValueBehaviour(this, 0, 432, 10);
         voltage.withCallback(i -> this.updateVoltage());
         behaviours.add(voltage);
     }
@@ -77,7 +68,7 @@ public class ConverterBlockEntity extends SmartBlockEntity implements IHaveGoggl
         }
 
         if (converterDevice != null) {
-            converterDevice.voltage = voltage.value * 10;
+            converterDevice.voltage = voltage.getValue() * 10;
         }
     }
 
@@ -92,11 +83,12 @@ public class ConverterBlockEntity extends SmartBlockEntity implements IHaveGoggl
         }
     }
 
-    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK,
-                CEEBlockEntityTypes.CONVERTER.get(),
+    /** Регистрация поиска EnergyStorage (Team Reborn Energy): доступен только с задней стороны блока. */
+    public static void registerCapabilities() {
+        EnergyStorage.SIDED.registerForBlockEntity(
                 (be, context) ->
-                        context == null || be.getBlockState().getValue(ConverterBlock.FACING).getOpposite() == context ? be.capability : null);
+                        context == null || be.getBlockState().getValue(ConverterBlock.FACING).getOpposite() == context ? be.capability : null,
+                CEEBlockEntityTypes.CONVERTER.get());
     }
 
     @Override
@@ -132,20 +124,20 @@ public class ConverterBlockEntity extends SmartBlockEntity implements IHaveGoggl
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putDouble("Power", power);
         tag.putDouble("StoredEnergy", storedEnergy);
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        power = tag.getDouble("Power");
-        storedEnergy = tag.getDouble("StoredEnergy");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        power = tag.getDoubleOr("Power", 0.0);
+        storedEnergy = tag.getDoubleOr("StoredEnergy", 0.0);
     }
 
-    static class ValueBox extends ValueBoxTransform.Sided {
+    public static class ValueBox extends ValueBoxTransform.Sided {
 
         @Override
         protected Vec3 getSouthLocation() {
@@ -153,8 +145,8 @@ public class ConverterBlockEntity extends SmartBlockEntity implements IHaveGoggl
         }
 
         @Override
-        public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-            return super.getLocalOffset(level, pos, state);
+        public Vec3 getLocalOffset(BlockState state) {
+            return super.getLocalOffset(state);
         }
 
         @Override
@@ -164,40 +156,42 @@ public class ConverterBlockEntity extends SmartBlockEntity implements IHaveGoggl
         }
     }
 
-    public static class ConverterEnergyStorage extends EnergyStorage {
+    /**
+     * Витринный накопитель: реальная передача энергии делает ConverterDevice (сам тянет/толкает энергию соседу),
+     * поэтому insert/extract возвращают 0, а getAmount нужен соседним модам и очкам для отображения заряда.
+     */
+    public static class ConverterEnergyStorage implements EnergyStorage {
 
         final ConverterBlockEntity be;
 
         public ConverterEnergyStorage(ConverterBlockEntity be) {
-            super(Mth.floor(CEEConfigs.server().converterMaxPowerKw.get() * 1000 / CEEConfigs.server().wattFeTConversionRate.get()));
             this.be = be;
         }
 
+        private static double rate() {
+            return CEEConfigs.server().wattFeTConversionRate.get();
+        }
+
         @Override
-        public int getEnergyStored() {
+        public long getAmount() {
             if (be.converterDevice != null)
-                return Mth.floor(be.converterDevice.storedEnergy / CEEConfigs.server().wattFeTConversionRate.get());
-            return be.level.isClientSide ? Mth.floor(be.storedEnergy / CEEConfigs.server().wattFeTConversionRate.get()) : 0;
+                return Mth.floor(be.converterDevice.storedEnergy / rate());
+            return be.level != null && be.level.isClientSide() ? Mth.floor(be.storedEnergy / rate()) : 0;
         }
 
         @Override
-        public int extractEnergy(int toExtract, boolean simulate) {
+        public long getCapacity() {
+            return Mth.floor(CEEConfigs.server().converterMaxPowerKw.get() * 1000 / rate());
+        }
+
+        @Override
+        public long insert(long maxAmount, TransactionContext transaction) {
             return 0;
         }
 
         @Override
-        public int receiveEnergy(int toReceive, boolean simulate) {
+        public long extract(long maxAmount, TransactionContext transaction) {
             return 0;
-        }
-
-        @Override
-        public boolean canExtract() {
-            return true;
-        }
-
-        @Override
-        public boolean canReceive() {
-            return true;
         }
     }
 }

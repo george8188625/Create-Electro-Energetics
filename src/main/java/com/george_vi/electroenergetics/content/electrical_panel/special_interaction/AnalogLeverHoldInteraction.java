@@ -1,10 +1,12 @@
 package com.george_vi.electroenergetics.content.electrical_panel.special_interaction;
 
+import net.minecraft.world.phys.Vec3;
+
 import com.george_vi.electroenergetics.client.ElectricPropertiesOverlay;
 import com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlockEntity;
 import com.george_vi.electroenergetics.foundation.HoldInteractionBehavior;
-import com.simibubi.create.AllSoundEvents;
-import net.createmod.catnip.platform.CatnipServices;
+import com.zurrtum.create.AllSoundEvents;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
@@ -27,7 +29,7 @@ public class AnalogLeverHoldInteraction implements HoldInteractionBehavior {
     @Override
     public void release() {
         ElectricPropertiesOverlay.INSTANCE.removeAnalogLever();
-        CatnipServices.NETWORK.sendToServer(new SetPanelAttachmentOptionsPacket(pos, panelSlot, SetPanelAttachmentOptionsPacket.HOLD_STATUS, false));
+        CEENetwork.sendToServer(new SetPanelAttachmentOptionsPacket(pos, panelSlot, SetPanelAttachmentOptionsPacket.HOLD_STATUS, false));
     }
 
     boolean ticked = false;
@@ -39,7 +41,7 @@ public class AnalogLeverHoldInteraction implements HoldInteractionBehavior {
             return;
 
         if (!ticked) {
-            CatnipServices.NETWORK.sendToServer(new SetPanelAttachmentOptionsPacket(pos, panelSlot, SetPanelAttachmentOptionsPacket.HOLD_STATUS, true));
+            CEENetwork.sendToServer(new SetPanelAttachmentOptionsPacket(pos, panelSlot, SetPanelAttachmentOptionsPacket.HOLD_STATUS, true));
             ticked = true;
         }
 
@@ -50,7 +52,7 @@ public class AnalogLeverHoldInteraction implements HoldInteractionBehavior {
             mc.level.playLocalSound(mc.player.getX(), mc.player.getY(), mc.player.getZ(),
                     AllSoundEvents.SCROLL_VALUE.getMainEvent(), SoundSource.PLAYERS,
                     0.25f, 1f, false);
-            CatnipServices.NETWORK.sendToServer(new AnalogPanelAttachmentChangeStatePacket(pos, panelSlot, (byte) redstoneSignal));
+            CEENetwork.sendToServer(new AnalogPanelAttachmentChangeStatePacket(pos, panelSlot, (byte) redstoneSignal));
         }
 
         ElectricPropertiesOverlay.INSTANCE.setAnalogLever(redstoneSignal);
@@ -68,7 +70,7 @@ public class AnalogLeverHoldInteraction implements HoldInteractionBehavior {
             return false;
         double range = mc.player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE) + 1;
 
-        if (mc.player.distanceToSqr(pos.getCenter()) > range * range)
+        if (mc.player.distanceToSqr(Vec3.atCenterOf(pos)) > range * range)
             return false;
 
         if (mc.level != null && mc.level.getBlockEntity(pos) instanceof ElectricalPanelBlockEntity be) {

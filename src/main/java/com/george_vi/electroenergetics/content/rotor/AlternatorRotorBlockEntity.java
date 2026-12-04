@@ -1,15 +1,19 @@
 package com.george_vi.electroenergetics.content.rotor;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.CEEBlocks;
 import com.george_vi.electroenergetics.CEESoundEvents;
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.config.CRotor;
 import com.george_vi.electroenergetics.content.ElectricHumSoundInstance;
-import com.simibubi.create.content.kinetics.KineticNetwork;
-import com.simibubi.create.content.kinetics.base.IRotate;
-import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
-import net.createmod.catnip.animation.LerpedFloat;
-import net.createmod.catnip.data.Iterate;
+import com.zurrtum.create.content.kinetics.KineticNetwork;
+import com.zurrtum.create.content.kinetics.base.IRotate;
+import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
+import com.zurrtum.create.catnip.animation.LerpedFloat;
+import com.zurrtum.create.catnip.data.Iterate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,16 +22,16 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 public class AlternatorRotorBlockEntity extends KineticBlockEntity {
     int magnets = 0;
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected ElectricHumSoundInstance soundInstance;
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected ElectricHumSoundInstance windSoundInstance;
 
     LerpedFloat soundSpeed = LerpedFloat.linear();
@@ -74,7 +78,7 @@ public class AlternatorRotorBlockEntity extends KineticBlockEntity {
     }
 
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public void tickAudio() {
         float speed = isOverStressed() ? 0 : this.speed;
         soundSpeed.chase(speed, Math.abs(soundSpeed.getValue()) > Math.abs(speed) ? 5 : 2, LerpedFloat.Chaser.LINEAR);
@@ -117,14 +121,14 @@ public class AlternatorRotorBlockEntity extends KineticBlockEntity {
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putInt("Magnets", magnets);
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        magnets = tag.getInt("Magnets");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        magnets = tag.getIntOr("Magnets", 0);
     }
 }

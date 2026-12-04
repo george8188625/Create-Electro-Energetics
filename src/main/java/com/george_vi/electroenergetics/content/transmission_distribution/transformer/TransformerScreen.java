@@ -1,14 +1,16 @@
 package com.george_vi.electroenergetics.content.transmission_distribution.transformer;
 
+import net.minecraft.client.input.MouseButtonEvent;
+
 import com.george_vi.electroenergetics.CEEGuiTextures;
 import com.george_vi.electroenergetics.content.electrical_panel.attachments.TransformerAttachment;
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.simibubi.create.AllSoundEvents;
-import net.createmod.catnip.gui.AbstractSimiScreen;
-import net.createmod.catnip.platform.CatnipServices;
+import com.zurrtum.create.AllSoundEvents;
+import com.zurrtum.create.client.catnip.gui.AbstractSimiScreen;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -60,7 +62,7 @@ public class TransformerScreen extends AbstractSimiScreen {
     }
 
     @Override
-    protected void renderWindow(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    protected void renderWindow(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         int x = guiLeft;
         int y = guiTop;
 
@@ -68,7 +70,7 @@ public class TransformerScreen extends AbstractSimiScreen {
         CEEGuiTextures.TRANSFORMER_SWAP_SIDES.render(graphics, swapSidesX, swapSidesY);
 
         int stringWidth = font.width(title);
-        graphics.drawString(font, title, x - stringWidth / 2 + windowWidth / 2, y - 4, 0xFFFFEE);
+        graphics.text(font, title, x - stringWidth / 2 + windowWidth / 2, y - 4, 0xFFFFEE);
 
         boolean mouseOnPrimary = mouseX > primaryX && mouseX <= primaryX + sliderWidth &&
                 mouseY > primaryY && mouseY <= primaryY + sliderHeight;
@@ -78,13 +80,13 @@ public class TransformerScreen extends AbstractSimiScreen {
 
         Component primaryTurnsText = Component.literal(String.valueOf(inverted ? secondaryTurns : primaryTurns));
         Component secondaryTurnsText = Component.literal(String.valueOf(inverted ? primaryTurns : secondaryTurns));
-        graphics.drawString(font, primaryTurnsText, primaryX - font.width(primaryTurnsText) / 2 + sliderWidth / 2, primaryY + 3, mouseOnPrimary ? 0xFFFFEE : 0x8E6F49);
-        graphics.drawString(font, secondaryTurnsText, secondaryX - font.width(secondaryTurnsText) / 2 + sliderWidth / 2, secondaryY + 3, mouseOnSecondary ? 0xFFFFEE : 0x8E6F49);
+        graphics.text(font, primaryTurnsText, primaryX - font.width(primaryTurnsText) / 2 + sliderWidth / 2, primaryY + 3, mouseOnPrimary ? 0xFFFFEE : 0x8E6F49);
+        graphics.text(font, secondaryTurnsText, secondaryX - font.width(secondaryTurnsText) / 2 + sliderWidth / 2, secondaryY + 3, mouseOnSecondary ? 0xFFFFEE : 0x8E6F49);
 
         // Swap Sides
         if (mouseX > swapSidesX && mouseX <= swapSidesX + 14 &&
             mouseY > swapSidesY && mouseY <= swapSidesY + 14) {
-            graphics.renderComponentTooltip(font,
+            graphics.setComponentTooltipForNextFrame(font,
                     List.of(
                             CEELang.translateDirect("gui.transformer.swap_sides"),
                             CEELang.translateDirect("gui.transformer.swap_sides_tip_1")
@@ -93,7 +95,7 @@ public class TransformerScreen extends AbstractSimiScreen {
         }
 
         if (mouseOnPrimary) {
-            graphics.renderComponentTooltip(font,
+            graphics.setComponentTooltipForNextFrame(font,
                     List.of(
                             CEELang.translateDirect(inverted ?
                                     "gui.transformer.secondary_turns" :
@@ -106,7 +108,7 @@ public class TransformerScreen extends AbstractSimiScreen {
         }
 
         if (mouseOnSecondary) {
-            graphics.renderComponentTooltip(font,
+            graphics.setComponentTooltipForNextFrame(font,
                     List.of(
                             CEELang.translateDirect(inverted ?
                                     "gui.transformer.primary_turns" :
@@ -121,7 +123,10 @@ public class TransformerScreen extends AbstractSimiScreen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         boolean lmb = button == GLFW.GLFW_MOUSE_BUTTON_LEFT;
 
         // Swap Sides
@@ -132,7 +137,7 @@ public class TransformerScreen extends AbstractSimiScreen {
             dirty = true;
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
 
@@ -141,7 +146,7 @@ public class TransformerScreen extends AbstractSimiScreen {
         if (mouseX > primaryX && mouseX <= primaryX + sliderWidth &&
                 mouseY > primaryY && mouseY <= primaryY + sliderHeight) {
             int prev = inverted ? secondaryTurns : primaryTurns;
-            int newValue = Mth.clamp(prev + (scrollY > 0 ? 1 : -1) * (hasShiftDown() ? 5 : 1), 1, 240);
+            int newValue = Mth.clamp(prev + (scrollY > 0 ? 1 : -1) * (net.minecraft.client.Minecraft.getInstance().hasShiftDown() ? 5 : 1), 1, 240);
 
             if (inverted)
                 secondaryTurns = newValue;
@@ -156,7 +161,7 @@ public class TransformerScreen extends AbstractSimiScreen {
         if (mouseX > secondaryX && mouseX <= secondaryX + sliderWidth &&
                 mouseY > secondaryY && mouseY <= secondaryY + sliderHeight) {
             int prev = inverted ? primaryTurns : secondaryTurns;
-            int newValue = Mth.clamp(prev + (scrollY > 0 ? 1 : -1) * (hasShiftDown() ? 5 : 1), 1, 240);
+            int newValue = Mth.clamp(prev + (scrollY > 0 ? 1 : -1) * (net.minecraft.client.Minecraft.getInstance().hasShiftDown() ? 5 : 1), 1, 240);
 
             if (inverted)
                 primaryTurns = newValue;
@@ -200,7 +205,7 @@ public class TransformerScreen extends AbstractSimiScreen {
     }
 
     private void sendUpdate() {
-        CatnipServices.NETWORK.sendToServer(new ConfigureTransformerAttachmentPacket(primaryTurns, secondaryTurns, attachment.pos, attachment.slot.ordinal(), inverted));
+        CEENetwork.sendToServer(new ConfigureTransformerAttachmentPacket(primaryTurns, secondaryTurns, attachment.pos, attachment.slot.ordinal(), inverted));
         attachment.primaryTurns = primaryTurns;
         attachment.secondaryTurns = secondaryTurns;
         attachment.inverted = inverted;

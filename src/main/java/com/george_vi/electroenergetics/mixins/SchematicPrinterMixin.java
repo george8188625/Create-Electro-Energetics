@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.mixins;
 
+import net.minecraft.world.phys.Vec3;
+
 import com.george_vi.electroenergetics.CEESimulatedDevices;
 import com.george_vi.electroenergetics.CEEWireTypes;
 import com.george_vi.electroenergetics.config.CEEConfigs;
@@ -13,11 +15,11 @@ import com.george_vi.electroenergetics.simulation.infrastructure.InWorldNodeData
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
-import com.simibubi.create.content.schematics.SchematicPrinter;
-import com.simibubi.create.content.schematics.cannon.MaterialChecklist;
-import com.simibubi.create.content.schematics.requirement.ItemRequirement;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.levelWrappers.SchematicLevel;
+import com.zurrtum.create.content.schematics.SchematicPrinter;
+import com.zurrtum.create.content.schematics.cannon.MaterialChecklist;
+import com.zurrtum.create.content.schematics.requirement.ItemRequirement;
+import com.zurrtum.create.catnip.data.Pair;
+import com.zurrtum.create.catnip.levelWrappers.SchematicLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -71,7 +73,7 @@ public abstract class SchematicPrinterMixin {
                 InWorldNode node2 = connection.node2();
 
                 if (!sd.isConnected(node1, node2)) {
-                    currentPos = BlockPos.containing(QuadraticWireHelper.posAt(node1.sourcePos().getCenter(), node2.sourcePos().getCenter(), 0.5f))
+                    currentPos = BlockPos.containing(QuadraticWireHelper.posAt(Vec3.atCenterOf(node1.sourcePos()), Vec3.atCenterOf(node2.sourcePos()), 0.5f))
                             .subtract(schematicAnchor);
                     cir.setReturnValue(true);
                     return;
@@ -83,7 +85,7 @@ public abstract class SchematicPrinterMixin {
                 BlockPos pos2 = e.pos2();
 
                 if (!sd.isConnected(new InWorldNode(0, pos1), new InWorldNode(1, pos2))) {
-                    currentPos = BlockPos.containing(QuadraticWireHelper.posAt(pos1.getCenter(), pos2.getCenter(), 0.5f))
+                    currentPos = BlockPos.containing(QuadraticWireHelper.posAt(Vec3.atCenterOf(pos1), Vec3.atCenterOf(pos2), 0.5f))
                             .subtract(schematicAnchor);
                     cir.setReturnValue(true);
                     return;

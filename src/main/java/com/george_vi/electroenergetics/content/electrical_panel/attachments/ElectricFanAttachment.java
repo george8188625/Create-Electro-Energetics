@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.electrical_panel.attachments;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlockEntity;
@@ -8,9 +10,8 @@ import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.george_vi.electroenergetics.simulation.electrical_properties.ElectricalProperties;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.createmod.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -31,15 +32,16 @@ public class ElectricFanAttachment extends PanelAttachment {
 
     }
 
+    @net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
     @Override
     public void render(ElectricalPanelBlockEntity be, float partialTicks, PoseStack ms,
-                       MultiBufferSource buffer, int light, int overlay) {
+                       SubmitNodeCollector queue, int light, int overlay) {
         transformPose(ms, be);
 
         CachedBuffers.partial(CEEPartialModels.PANEL_ATTACHMENT_FAN_CONNECTORS,
                         be.getBlockState())
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                .submit(ms, queue);
 
         float coverAlpha = Mth.lerp(partialTicks, ElectricalPanelClientTicker.prevCoverAlpha, ElectricalPanelClientTicker.coverAlpha);
         coverAlpha = Mth.lerp(coverAlpha, 0.5f, 1f);
@@ -49,7 +51,7 @@ public class ElectricFanAttachment extends PanelAttachment {
                         be.getBlockState())
                 .light(light)
                 .color(255, 255, 255, (int) (coverAlpha * 255))
-                .renderInto(ms, buffer.getBuffer(coverAlpha == 1 ? RenderType.solid() : RenderType.translucent()));
+                .submit(ms, queue);
         }
     }
 

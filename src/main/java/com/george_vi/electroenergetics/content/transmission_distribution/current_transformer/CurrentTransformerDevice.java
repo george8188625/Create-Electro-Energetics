@@ -93,7 +93,7 @@ public class CurrentTransformerDevice extends SimpleElectricalDevice {
     }
 
     private int findPoleLength(BlockPos pos, Level level) {
-        for (int i = 1; i + pos.getY() < level.getMaxBuildHeight(); i += 2) {
+        for (int i = 1; i + pos.getY() < level.getMaxY(); i += 2) {
             CurrentTransformerDevice dh = deviceSD.getDevice(pos.above(i), CurrentTransformerDevice.class);
 
             if (dh == null) {
@@ -109,11 +109,11 @@ public class CurrentTransformerDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        temp = tag.getFloat("Temp");
-        top = tag.getBoolean("Top");
-        bottom = tag.getBoolean("Bottom");
-        poleLength = tag.getInt("PoleLength");
-        ratio = tag.getDouble("Ratio");
+        temp = tag.getFloatOr("Temp", 0f);
+        top = tag.getBooleanOr("Top", false);
+        bottom = tag.getBooleanOr("Bottom", false);
+        poleLength = tag.getIntOr("PoleLength", 0);
+        ratio = tag.getDoubleOr("Ratio", 0.0);
     }
 
     @Override

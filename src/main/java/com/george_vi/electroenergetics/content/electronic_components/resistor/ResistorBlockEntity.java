@@ -2,13 +2,13 @@ package com.george_vi.electroenergetics.content.electronic_components.resistor;
 
 import com.george_vi.electroenergetics.content.creative_battery.CreativeBatteryBlock;
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.george_vi.electroenergetics.foundation.scroll_value.ResistanceScrollValueBehaviour;
+import com.george_vi.electroenergetics.foundation.scroll_value.ServerResistanceScrollValueBehaviour;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.simulation.electrical_properties.ElectricalProperties;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -25,11 +25,11 @@ public class ResistorBlockEntity extends SmartBlockEntity {
         super(type, pos, state);
     }
 
-    protected ResistanceScrollValueBehaviour resistance;
+    protected ServerResistanceScrollValueBehaviour resistance;
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
-        resistance = new ResistanceScrollValueBehaviour(CEELang.translate("resistor.resistance").component(), this, new ValueBox());
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
+        resistance = new ServerResistanceScrollValueBehaviour(this);
         resistance.withCallback(i -> this.updateResistance());
         behaviours.add(resistance);
     }
@@ -48,7 +48,7 @@ public class ResistorBlockEntity extends SmartBlockEntity {
 
     }
 
-    static class ValueBox extends ValueBoxTransform.Sided {
+    public static class ValueBox extends ValueBoxTransform.Sided {
 
         @Override
         protected Vec3 getSouthLocation() {
@@ -56,8 +56,8 @@ public class ResistorBlockEntity extends SmartBlockEntity {
         }
 
         @Override
-        public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-            return super.getLocalOffset(level, pos, state);
+        public Vec3 getLocalOffset(BlockState state) {
+            return super.getLocalOffset(state);
         }
 
         @Override

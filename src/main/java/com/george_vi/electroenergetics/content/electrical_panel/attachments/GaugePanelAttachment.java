@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.electrical_panel.attachments;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.CreateElectroEnergetics;
 import com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlockEntity;
@@ -9,13 +11,12 @@ import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.george_vi.electroenergetics.simulation.electrical_properties.ElectricalProperties;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.foundation.item.TooltipHelper;
-import com.simibubi.create.foundation.utility.CreateLang;
-import net.createmod.catnip.lang.Lang;
-import net.createmod.catnip.render.CachedBuffers;
+import com.zurrtum.create.client.foundation.item.TooltipHelper;
+import com.zurrtum.create.client.foundation.utility.CreateLang;
+import com.zurrtum.create.client.catnip.lang.Lang;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -50,13 +51,14 @@ public class GaugePanelAttachment extends PanelAttachment {
 
         prevDialState = dialState;
         dialState += (dialTarget - dialState) * .125f;
-        if (dialState > 1 && level.random.nextFloat() < 1 / 2f)
-            dialState -= (dialState - 1) * level.random.nextFloat();
+        if (dialState > 1 && level.getRandom().nextFloat() < 1 / 2f)
+            dialState -= (dialState - 1) * level.getRandom().nextFloat();
     }
 
+    @net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
     @Override
     public void render(ElectricalPanelBlockEntity be, float partialTicks, PoseStack ms,
-                       MultiBufferSource buffer, int light, int overlay) {
+                       SubmitNodeCollector queue, int light, int overlay) {
         transformPose(ms, be);
         float progress = Mth.lerp(partialTicks, prevDialState, dialState);
 
@@ -66,25 +68,25 @@ public class GaugePanelAttachment extends PanelAttachment {
                                     CEEPartialModels.PANEL_ATTACHMENT_SMOL_AMMETER,
                             be.getBlockState())
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+                    .submit(ms, queue);
 
             CachedBuffers.partial(CEEPartialModels.PANEL_ATTACHMENT_SMOL_DIAL, be.getBlockState())
                     .translate(0, progress * 0.35f, 0)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+                    .submit(ms, queue);
         } else {
             CachedBuffers.partial(voltmeter ?
                                     CEEPartialModels.PANEL_ATTACHMENT_VOLTMETER :
                                     CEEPartialModels.PANEL_ATTACHMENT_AMMETER,
                             be.getBlockState())
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                    .submit(ms, queue);
 
             CachedBuffers.partial(CEEPartialModels.PANEL_ATTACHMENT_DIAL, be.getBlockState())
                     .translate(3.5 / 16f, 6.5 / 16f, 8.75 / 16f)
                     .rotateZ(Mth.PI / 2 * progress)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                    .submit(ms, queue);
         }
     }
 
@@ -139,7 +141,7 @@ public class GaugePanelAttachment extends PanelAttachment {
 
     @Override
     public void read(CompoundTag tag, boolean clientPacket, HolderLookup.Provider registries) {
-        value = tag.getDouble("Value");
+        value = tag.getDoubleOr("Value", 0.0);
         if (clientPacket) {
             dialTarget = (float) Mth.clamp(voltmeter ? value / 1000 : value / 40, 0, 1);
             return;

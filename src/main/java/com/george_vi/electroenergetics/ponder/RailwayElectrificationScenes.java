@@ -1,19 +1,21 @@
 package com.george_vi.electroenergetics.ponder;
 
+import net.minecraft.world.phys.Vec3;
+
 import com.george_vi.electroenergetics.CEEItems;
 import com.george_vi.electroenergetics.CEEWireTypes;
 import com.george_vi.electroenergetics.content.railway_electrification.pantograph.PantographBlockEntity;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
-import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
-import net.createmod.catnip.math.Pointing;
-import net.createmod.ponder.api.PonderPalette;
-import net.createmod.ponder.api.element.ElementLink;
-import net.createmod.ponder.api.element.ParrotElement;
-import net.createmod.ponder.api.element.ParrotPose;
-import net.createmod.ponder.api.element.WorldSectionElement;
-import net.createmod.ponder.api.scene.SceneBuilder;
-import net.createmod.ponder.api.scene.SceneBuildingUtil;
-import net.createmod.ponder.api.scene.Selection;
+import com.zurrtum.create.client.foundation.ponder.CreateSceneBuilder;
+import com.zurrtum.create.catnip.math.Pointing;
+import com.zurrtum.create.client.ponder.api.PonderPalette;
+import com.zurrtum.create.client.ponder.api.element.ElementLink;
+import com.zurrtum.create.client.ponder.api.element.ParrotElement;
+import com.zurrtum.create.client.ponder.api.element.ParrotPose;
+import com.zurrtum.create.client.ponder.api.element.WorldSectionElement;
+import com.zurrtum.create.client.ponder.api.scene.SceneBuilder;
+import com.zurrtum.create.client.ponder.api.scene.SceneBuildingUtil;
+import com.zurrtum.create.client.ponder.api.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.DyeColor;
@@ -49,18 +51,18 @@ public class RailwayElectrificationScenes {
         scene.overlay().showText(70)
                 .text("Catenary Holders will automatically connect to nearby pole-like blocks")
                 .colored(PonderPalette.BLUE)
-                .pointAt(holder1.getCenter())
+                .pointAt(Vec3.atCenterOf(holder1))
                 .attachKeyFrame()
                 .placeNearTarget();
 
         scene.idle(100);
 
-        scene.overlay().showControls(holder1.getCenter(), Pointing.DOWN, 20)
+        scene.overlay().showControls(Vec3.atCenterOf(holder1), Pointing.DOWN, 20)
                 .withItem(CEEItems.COPPER_WIRE_SPOOL.asStack())
                 .rightClick();
         scene.idle(40);
 
-        scene.overlay().showControls(holder2.getCenter(), Pointing.DOWN, 20)
+        scene.overlay().showControls(Vec3.atCenterOf(holder2), Pointing.DOWN, 20)
                 .withItem(CEEItems.COPPER_WIRE_SPOOL.asStack())
                 .rightClick();
         scene.idle(40);
@@ -70,7 +72,7 @@ public class RailwayElectrificationScenes {
 
         scene.overlay().showText(70)
                 .text("A catenary system can be used to power trains")
-                .pointAt(holder1.getBottomCenter().add(holder2.getBottomCenter()).scale(0.5))
+                .pointAt(Vec3.atBottomCenterOf(holder1).add(Vec3.atBottomCenterOf(holder2)).scale(0.5))
                 .attachKeyFrame()
                 .placeNearTarget();
         scene.idle(80);
@@ -169,7 +171,7 @@ public class RailwayElectrificationScenes {
         scene.idle(80);
 
         scene.overlay().showControls(util.vector().topOf(13, 3, 3), Pointing.DOWN, 20)
-                .withItem(Items.RED_DYE.getDefaultInstance())
+                .withItem(Items.DYE.red().getDefaultInstance())
                 .rightClick();
 
         scene.idle(40);

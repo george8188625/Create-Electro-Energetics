@@ -1,7 +1,7 @@
 package com.george_vi.electroenergetics;
 
 import com.george_vi.electroenergetics.simulation.infrastructure.detached_nodes.DetachedNodeEntity;
-import com.tterrag.registrate.util.entry.EntityEntry;
+import com.george_vi.electroenergetics.foundation.registry.EntityEntry;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.world.entity.MobCategory;
 
@@ -14,11 +14,9 @@ public class CEEEntityTypes {
             .properties(b -> b
                     .sized(0.25f, 0.25f)
                     .clientTrackingRange(2)
-                    .setUpdateInterval(3)
+                    .updateInterval(3)
                     .fireImmune()
-                    .noSummon()
-                    .setShouldReceiveVelocityUpdates(false))
-            .renderer(() -> NoopRenderer::new)
+                    .noSummon())
             .register();
 
     public static void register() {

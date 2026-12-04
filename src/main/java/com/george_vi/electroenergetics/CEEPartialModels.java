@@ -1,12 +1,16 @@
 package com.george_vi.electroenergetics;
 
-import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import net.minecraft.world.item.DyeColor;
 
 public class CEEPartialModels {
     public static final PartialModel WIRE_SEGMENT = PartialModel.of(CreateElectroEnergetics.rl("block/wire_segment"));
     public static final PartialModel HANGING_INSULATOR = PartialModel.of(CreateElectroEnergetics.rl("block/hanging_insulator/base"));
     public static final PartialModel HANGING_INSULATOR_ENDPOINT = PartialModel.of(CreateElectroEnergetics.rl("block/hanging_insulator/chain"));
+    public static final PartialModel LINEMANS_STICK_HEAD = PartialModel.of(CreateElectroEnergetics.rl("item/linemans_stick_head"));
+    public static final PartialModel LINEMANS_STICK_BASE = PartialModel.of(CreateElectroEnergetics.rl("item/linemans_stick"));
+    public static final PartialModel LINEMANS_STICK_TELESCOPE = PartialModel.of(CreateElectroEnergetics.rl("item/linemans_stick_telescope"));
+    public static final PartialModel CLAMP_METER = PartialModel.of(CreateElectroEnergetics.rl("item/clamp_meter"));
     public static final PartialModel DUPLEX_WIRE_SEGMENT = PartialModel.of(CreateElectroEnergetics.rl("block/duplex_wire_segment"));
     public static final PartialModel COPPER_WIRE_SEGMENT = PartialModel.of(CreateElectroEnergetics.rl("block/copper_wire_segment"));
     public static final PartialModel ELECTRUM_WIRE_SEGMENT = PartialModel.of(CreateElectroEnergetics.rl("block/electrum_wire_segment"));
@@ -74,6 +78,8 @@ public class CEEPartialModels {
     public static final PartialModel REDSTONE_VARIAC_REDSTONE = PartialModel.of(CreateElectroEnergetics.rl("block/redstone_variac/redstone"));
     public static final PartialModel RESISTIVE_HEATER_HEATING_ELEMENT = PartialModel.of(CreateElectroEnergetics.rl("block/resistive_heater/heating_element"));
     public static final PartialModel RESISTIVE_HEATER_HEATING_ELEMENT_GLOW = PartialModel.of(CreateElectroEnergetics.rl("block/resistive_heater/heating_element_glow"));
+    public static final PartialModel RESISTIVE_HEATER_HALO = PartialModel.of(CreateElectroEnergetics.rl("block/resistive_heater/heater_halo"));
+    public static final PartialModel RESISTIVE_HEATER_INDICATOR = PartialModel.of(CreateElectroEnergetics.rl("block/resistive_heater/indicator"));
     public static final PartialModel SYNCHROSCOPE_DIAL = PartialModel.of(CreateElectroEnergetics.rl("block/synchroscope/dial"));
     public static final PartialModel ELECTRIC_MOTOR_SHAFT = PartialModel.of(CreateElectroEnergetics.rl("block/electric_motor/shaft"));
     public static final PartialModel ALTERNATOR_BRUSHES_SHAFT = PartialModel.of(CreateElectroEnergetics.rl("block/alternator_brushes/shaft"));

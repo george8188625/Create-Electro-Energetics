@@ -10,7 +10,7 @@ import com.george_vi.electroenergetics.simulation.SimulationResults;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -47,7 +47,7 @@ public class ElectricalPanelDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        Direction facing = Direction.byName(tag.getString("Facing"));
+        Direction facing = Direction.byName(tag.getStringOr("Facing", ""));
         if (facing == null)
             facing = Direction.NORTH;
         ElectricalPanelBlockEntity.readAttachments(tag, attachments, pos, level, level.registryAccess(), false, facing);
@@ -82,7 +82,7 @@ public class ElectricalPanelDevice extends SimpleElectricalDevice {
             if (attachments[i] == null)
                 continue;
 
-            ResourceLocation id = CEERegistries.PANEL_ATTACHMENT_TYPE.getKey(attachments[i].type);
+            Identifier id = CEERegistries.PANEL_ATTACHMENT_TYPE.getKey(attachments[i].type);
             if (id == null)
                 continue;
 

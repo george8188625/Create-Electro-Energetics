@@ -1,37 +1,39 @@
 package com.george_vi.electroenergetics.content.gauge;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.simibubi.create.AllPartialModels;
-import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
-import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import net.createmod.catnip.data.Iterate;
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SuperByteBuffer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import com.zurrtum.create.client.AllPartialModels;
+import com.george_vi.electroenergetics.client.render.CEEBlockEntityRenderer;
+import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
+import com.zurrtum.create.catnip.data.Iterate;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
+import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class ElectricGaugeRenderer extends SafeBlockEntityRenderer<ElectricGaugeBlockEntity> {
+public class ElectricGaugeRenderer extends CEEBlockEntityRenderer<ElectricGaugeBlockEntity> {
     public final boolean voltmeter;
 
-    ElectricGaugeRenderer(boolean voltmeter) {
+    ElectricGaugeRenderer(BlockEntityRendererProvider.Context context, boolean voltmeter) {
+        super(context);
         this.voltmeter = voltmeter;
     }
 
     public static ElectricGaugeRenderer voltmeter(BlockEntityRendererProvider.Context context) {
-        return new ElectricGaugeRenderer(true);
+        return new ElectricGaugeRenderer(context, true);
     }
 
     public static ElectricGaugeRenderer ammeter(BlockEntityRendererProvider.Context context) {
-        return new ElectricGaugeRenderer(false);
+        return new ElectricGaugeRenderer(context, false);
     }
 
     @Override
-    protected void renderSafe(ElectricGaugeBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+    protected void renderSafe(ElectricGaugeBlockEntity be, float partialTicks, PoseStack ms, SubmitNodeCollector queue, int light, int overlay) {
         BlockState gaugeState = be.getBlockState();
 
         PartialModel partialModel = (voltmeter ? AllPartialModels.GAUGE_HEAD_SPEED : AllPartialModels.GAUGE_HEAD_STRESS);
@@ -47,18 +49,17 @@ public class ElectricGaugeRenderer extends SafeBlockEntityRenderer<ElectricGauge
                     facing))
                 continue;
 
-            VertexConsumer vb = buffer.getBuffer(RenderType.solid());
-            rotateBufferTowards(dialBuffer, facing).translate(0, dialPivot, dialPivot)
+                        rotateBufferTowards(dialBuffer, facing).translate(0, dialPivot, dialPivot)
                     .rotate((float) (Math.PI / 2 * -progress), Direction.EAST)
                     .translate(0, -dialPivot, -dialPivot)
                     .light(light)
-                    .renderInto(ms, vb);
+                    .submit(ms, queue);
             rotateBufferTowards(headBuffer, facing).light(light)
-                    .renderInto(ms, vb);
+                    .submit(ms, queue);
         }
     }
 
-    protected SuperByteBuffer rotateBufferTowards(SuperByteBuffer buffer, Direction target) {
-        return buffer.rotateCentered((float) ((-target.toYRot() - 90) / 180 * Math.PI), Direction.UP);
+    protected SuperByteBuffer rotateBufferTowards(SuperByteBuffer queue, Direction target) {
+        return queue.rotateCentered((float) ((-target.toYRot() - 90) / 180 * Math.PI), Direction.UP);
     }
 }

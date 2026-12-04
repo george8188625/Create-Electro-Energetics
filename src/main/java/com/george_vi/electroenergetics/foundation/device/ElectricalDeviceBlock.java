@@ -8,7 +8,7 @@ import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
 import com.george_vi.electroenergetics.simulation.infrastructure.InWorldNodeData;
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
-import com.simibubi.create.content.equipment.wrench.IWrenchable;
+import com.zurrtum.create.content.equipment.wrench.IWrenchable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -21,7 +21,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -109,8 +109,8 @@ public interface ElectricalDeviceBlock<T extends SimulatedDevice> extends Device
                     player.getInventory().placeItemBackInInventory(wireData.wireType().getSpooledItem().getDefaultInstance());
                 } else {
                     boolean found = false;
-                    for (int i = 0; i < player.getInventory().items.size(); i++) {
-                        ItemStack stack = player.getInventory().items.get(i);
+                    for (int i = 0; i < player.getInventory().getNonEquipmentItems().size(); i++) {
+                        ItemStack stack = player.getInventory().getNonEquipmentItems().get(i);
                         if (CEEItems.EMPTY_SPOOL.isIn(stack)) {
                             stack.shrink(1);
                             player.getInventory().placeItemBackInInventory(wireData.wireType().getSpooledItem().getDefaultInstance());

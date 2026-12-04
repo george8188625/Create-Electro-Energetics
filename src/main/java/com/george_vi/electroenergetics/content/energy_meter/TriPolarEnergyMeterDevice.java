@@ -84,7 +84,7 @@ public class TriPolarEnergyMeterDevice extends SimpleElectricalDevice {
         behaviour1.isClosed = behaviour2.isClosed = behaviour3.isClosed = isClosed;
 
         boolean loaded = level.isLoaded(pos);
-        Vec3 pPos = loaded ? pos.getCenter() : null;
+        Vec3 pPos = loaded ? Vec3.atCenterOf(pos) : null;
 
         behaviour1.postTickNoParticles(v1, pPos, level);
         behaviour2.postTickNoParticles(v2, pPos, level);
@@ -109,11 +109,11 @@ public class TriPolarEnergyMeterDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        this.totalEnergy = tag.getDouble("TotalEnergy");
-        this.isClosed = tag.getBoolean("Closed");
-        behaviour1 = new SwitchingBehaviour(tag.getCompound("Behaviour1"));
-        behaviour2 = new SwitchingBehaviour(tag.getCompound("Behaviour2"));
-        behaviour3 = new SwitchingBehaviour(tag.getCompound("Behaviour3"));
+        this.totalEnergy = tag.getDoubleOr("TotalEnergy", 0.0);
+        this.isClosed = tag.getBooleanOr("Closed", false);
+        behaviour1 = new SwitchingBehaviour(tag.getCompoundOrEmpty("Behaviour1"));
+        behaviour2 = new SwitchingBehaviour(tag.getCompoundOrEmpty("Behaviour2"));
+        behaviour3 = new SwitchingBehaviour(tag.getCompoundOrEmpty("Behaviour3"));
     }
 
     @Override

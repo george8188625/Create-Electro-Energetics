@@ -1,0 +1,14 @@
+{
+  "type": "create:crushing",
+  "ingredient": "#c:seeds",
+  "processing_time": 150,
+  "results": [
+    {
+      "id": "electroenergetics:seed_meal"
+    },
+    {
+      "id": "electroenergetics:seed_meal",
+      "chance": 0.25
+    }
+  ]
+}

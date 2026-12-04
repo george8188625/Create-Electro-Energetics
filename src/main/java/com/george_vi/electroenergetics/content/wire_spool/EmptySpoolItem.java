@@ -8,13 +8,12 @@ import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
-import com.simibubi.create.AllSoundEvents;
+import com.zurrtum.create.AllSoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -27,14 +26,14 @@ public class EmptySpoolItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
+    public InteractionResult use(Level level, Player player, InteractionHand usedHand) {
         if (!player.isShiftKeyDown())
             return super.use(level, player, usedHand);
 
         ItemStack heldItem = player.getItemInHand(usedHand);
         if (heldItem.getComponents().has(CEEDataComponents.SELECTED_NODE))
             heldItem.remove(CEEDataComponents.SELECTED_NODE);
-        return InteractionResultHolder.success(heldItem);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -52,8 +51,8 @@ public class EmptySpoolItem extends Item {
         if (player.isShiftKeyDown()) {
             if (heldItem.getComponents().has(CEEDataComponents.SELECTED_NODE)) {
                 heldItem.remove(CEEDataComponents.SELECTED_NODE);
-                if (level.isClientSide)
-                    player.displayClientMessage(Component.translatable("electroenergetics.wire_spool.cancelled_connection"), true);
+                if (level.isClientSide())
+                    player.sendOverlayMessage(Component.translatable("electroenergetics.wire_spool.cancelled_connection"));
             }
             return InteractionResult.SUCCESS;
         }

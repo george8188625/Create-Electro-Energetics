@@ -8,7 +8,7 @@ import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 
 public class FuseHolderDevice extends SimpleElectricalDevice {
@@ -61,21 +61,21 @@ public class FuseHolderDevice extends SimpleElectricalDevice {
     @Override
     public void read(CompoundTag tag) {
 
-        ResourceLocation firstID = ResourceLocation.tryParse(tag.getString("FirstID"));
+        Identifier firstID = Identifier.tryParse(tag.getStringOr("FirstID", ""));
         if (firstID != null) {
             FuseHoldable type = FuseHoldable.ALL.get(firstID);
             if (type != null) {
                 this.firstFuse = type;
-                this.firstData = tag.getCompound("FirstData").copy();
+                this.firstData = tag.getCompoundOrEmpty("FirstData").copy();
             }
         }
 
-        ResourceLocation secondID = ResourceLocation.tryParse(tag.getString("SecondID"));
+        Identifier secondID = Identifier.tryParse(tag.getStringOr("SecondID", ""));
         if (secondID != null) {
             FuseHoldable type = FuseHoldable.ALL.get(secondID);
             if (type != null) {
                 this.secondFuse = type;
-                this.secondData = tag.getCompound("SecondData").copy();
+                this.secondData = tag.getCompoundOrEmpty("SecondData").copy();
             }
         }
     }

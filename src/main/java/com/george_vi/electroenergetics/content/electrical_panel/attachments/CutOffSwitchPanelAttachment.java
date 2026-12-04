@@ -1,5 +1,8 @@
 package com.george_vi.electroenergetics.content.electrical_panel.attachments;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.CEESoundEvents;
 import com.george_vi.electroenergetics.content.cut_off_switch.SwitchingBehaviour;
@@ -12,14 +15,13 @@ import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.george_vi.electroenergetics.simulation.electrical_properties.ElectricalProperties;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.AllBlocks;
-import com.simibubi.create.AllItems;
-import com.simibubi.create.Create;
-import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import net.createmod.catnip.lang.Lang;
-import net.createmod.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import com.zurrtum.create.AllBlocks;
+import com.zurrtum.create.AllItems;
+import com.zurrtum.create.Create;
+import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
+import com.zurrtum.create.client.catnip.lang.Lang;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -29,7 +31,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
@@ -51,16 +53,17 @@ public class CutOffSwitchPanelAttachment extends PanelAttachment implements Elec
         super(type);
     }
 
+    @net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
     @Override
     public void render(ElectricalPanelBlockEntity be, float partialTicks, PoseStack ms,
-                       MultiBufferSource buffer, int light, int overlay) {
+                       SubmitNodeCollector queue, int light, int overlay) {
         transformPose(ms, be);
 
-        renderLinkAntenna(be, ms, buffer, light);
+        renderLinkAntenna(be, ms, queue, light);
 
         CachedBuffers.partial(miniature() ? (slot.isSixth() ? CEEPartialModels.PANEL_ATTACHMENT_TINY_SWITCH : style.miniatureBody) : style.body, be.getBlockState())
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                .submit(ms, queue);
 
         float angle = Mth.lerp(partialTicks, prevLeverAngle, leverAngle);
         switch (style) {
@@ -71,7 +74,7 @@ public class CutOffSwitchPanelAttachment extends PanelAttachment implements Elec
                             .rotateXDegrees(angle)
                             .translate(miniature() ? -6/16f : -5/16f, -8/16f, -10/16f)
                             .light(light)
-                            .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                            .submit(ms, queue);
                 else
                     CachedBuffers.partial(CEEPartialModels.PANEL_ATTACHMENT_CUT_OFF_SWITCH_LEVER_DYEABLE, be.getBlockState())
                             .translate(5/16f, 8/16f, 10/16f)
@@ -79,7 +82,7 @@ public class CutOffSwitchPanelAttachment extends PanelAttachment implements Elec
                             .translate(miniature() ? -6/16f : -5/16f, -8/16f, -10/16f)
                             .color(color.getFireworkColor())
                             .light(light)
-                            .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                            .submit(ms, queue);
             }
             case BUTTON -> {
                 if (color == null)
@@ -88,7 +91,7 @@ public class CutOffSwitchPanelAttachment extends PanelAttachment implements Elec
                                     CEEPartialModels.PANEL_ATTACHMENT_MOMENTARY_SWITCH_BUTTON, be.getBlockState())
                             .translate(0, 0, angle)
                             .light(light)
-                            .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                            .submit(ms, queue);
                 else
                     CachedBuffers.partial(miniature() ?
                                     CEEPartialModels.PANEL_ATTACHMENT_SMOL_MOMENTARY_SWITCH_BUTTON_DYEABLE :
@@ -96,7 +99,7 @@ public class CutOffSwitchPanelAttachment extends PanelAttachment implements Elec
                             .translate(0, 0, angle)
                             .color(color.getFireworkColor())
                             .light(light)
-                            .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                            .submit(ms, queue);
             }
             case DIAL -> {
                 if (color == null)
@@ -105,7 +108,7 @@ public class CutOffSwitchPanelAttachment extends PanelAttachment implements Elec
                             .rotateZDegrees(angle)
                             .translate(-5/16f, -8/16f, -10/16f)
                             .light(light)
-                            .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                            .submit(ms, queue);
                 else
                     CachedBuffers.partial(CEEPartialModels.PANEL_ATTACHMENT_CUT_OFF_SWITCH_DIAL_DYEABLE, be.getBlockState())
                             .translate(miniature() ? 4/16f : 5/16f, 8/16f, 10/16f)
@@ -113,7 +116,7 @@ public class CutOffSwitchPanelAttachment extends PanelAttachment implements Elec
                             .translate(-5/16f, -8/16f, -10/16f)
                             .color(color.getFireworkColor())
                             .light(light)
-                            .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                            .submit(ms, queue);
             }
         }
     }
@@ -144,16 +147,16 @@ public class CutOffSwitchPanelAttachment extends PanelAttachment implements Elec
     }
 
     @Override
-    public ItemInteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    public InteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (stack.getItem() instanceof WireSpoolItem ||
                 stack.getItem() instanceof EmptySpoolItem ||
-                AllItems.WRENCH.isIn(stack))
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                stack.is(AllItems.WRENCH))
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
 
-        if (AllBlocks.REDSTONE_LINK.isIn(stack)) {
-            if (!level.isClientSide && player instanceof ServerPlayer && player.mayBuild())
-                player.openMenu(this, this::writeForConfiguration);
-            return ItemInteractionResult.SUCCESS;
+        if (stack.is(AllBlocks.REDSTONE_LINK.asItem())) {
+            if (!level.isClientSide() && player instanceof ServerPlayer && player.mayBuild())
+                openHandledScreen((net.minecraft.server.level.ServerPlayer) player);
+            return InteractionResult.SUCCESS;
         }
 
         if (stack.getItem() == type.item.asItem()) {
@@ -161,14 +164,14 @@ public class CutOffSwitchPanelAttachment extends PanelAttachment implements Elec
             prevLeverAngle = 0;
             leverAngle = 0;
             sendData();
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
-        if (stack.getItem() instanceof DyeItem di) {
-            color = di.getDyeColor();
+        if (stack.has(DataComponents.DYE)) {
+            color = stack.get(DataComponents.DYE);
             level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS);
             sendData();
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         if (!level.isClientSide()) {
@@ -177,7 +180,7 @@ public class CutOffSwitchPanelAttachment extends PanelAttachment implements Elec
             updateLinkState(-1, isClosed ? 15 : 0);
             sendData();
         }
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -198,17 +201,17 @@ public class CutOffSwitchPanelAttachment extends PanelAttachment implements Elec
     @Override
     public void onRemoved(Player player) {
         super.onRemoved(player);
-        if (!level.isClientSide)
+        if (!level.isClientSide())
             removeLinkState(-1);
     }
 
     @Override
     public void read(CompoundTag tag, boolean clientPacket, HolderLookup.Provider registries) {
         if (!clientPacket)
-            behaviour = new SwitchingBehaviour(tag.getCompound("Behaviour"));
-        color = DyeColor.byName(tag.getString("Color"), null);
-        isClosed = tag.getBoolean("IsClosed");
-        style = Style.byId(tag.getString("Style"));
+            behaviour = new SwitchingBehaviour(tag.getCompoundOrEmpty("Behaviour"));
+        color = DyeColor.byName(tag.getStringOr("Color", ""), null);
+        isClosed = tag.getBooleanOr("IsClosed", false);
+        style = Style.byId(tag.getStringOr("Style", ""));
         readLinkFrequencies(tag, registries);
     }
 

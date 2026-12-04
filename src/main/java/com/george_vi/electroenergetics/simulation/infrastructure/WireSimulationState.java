@@ -17,7 +17,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.*;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -162,8 +161,8 @@ public class WireSimulationState {
     }
 
     void addCatenaryConnection(InWorldNodeConnection connection, CatenaryConnectionData catenaryData, boolean load) {
-        Vec3 pos1 = connection.node1().sourcePos().getBottomCenter();
-        Vec3 pos2 = connection.node2().sourcePos().getBottomCenter();
+        Vec3 pos1 = Vec3.atBottomCenterOf(connection.node1().sourcePos());
+        Vec3 pos2 = Vec3.atBottomCenterOf(connection.node2().sourcePos());
 
         List<Vec3> points;
         if (catenaryData.isLow) {
@@ -448,8 +447,7 @@ public class WireSimulationState {
         }
     }
 
-    @ParametersAreNonnullByDefault
-    public record CutWireEntry(AttachedNode node, float point, WireCutHandle handle, List<CutWireEntry> originalList) {
+        public record CutWireEntry(AttachedNode node, float point, WireCutHandle handle, List<CutWireEntry> originalList) {
         @Override
         public @NotNull String toString() {
             return node + " at " + point + "@" + handle;

@@ -1,25 +1,25 @@
 package com.george_vi.electroenergetics.content.wire_spool;
 
+import net.minecraft.core.component.DataComponents;
 import com.george_vi.electroenergetics.CEEDataComponents;
 import com.george_vi.electroenergetics.CEEItems;
 import com.george_vi.electroenergetics.CEEWireTypes;
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.content.railway_electrification.catenary.CatenaryHolderBlock;
 import com.george_vi.electroenergetics.content.wire.interaction.IInteractDetachedNodes;
-import com.george_vi.electroenergetics.events.datagen.CEEAdvancements;
+import com.george_vi.electroenergetics.events.advancement.CEEAdvancements;
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.george_vi.electroenergetics.foundation.device.ElectricalDeviceBlock;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
 import com.george_vi.electroenergetics.simulation.WireType;
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
-import com.simibubi.create.AllSoundEvents;
-import net.createmod.catnip.data.Pair;
+import com.zurrtum.create.AllSoundEvents;
+import com.zurrtum.create.catnip.data.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
@@ -41,17 +41,17 @@ public class WireSpoolItem extends Item implements IInteractDetachedNodes {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
+    public InteractionResult use(Level level, Player player, InteractionHand usedHand) {
         if (!player.isShiftKeyDown())
             return super.use(level, player, usedHand);
 
         ItemStack heldItem = player.getItemInHand(usedHand);
         if (heldItem.has(CEEDataComponents.SELECTED_NODE)) {
             heldItem.remove(CEEDataComponents.SELECTED_NODE);
-            if (level.isClientSide)
-                player.displayClientMessage(CEELang.translateDirect("wire_spool.cancelled_connection"), true);
+            if (level.isClientSide())
+                player.sendOverlayMessage(CEELang.translateDirect("wire_spool.cancelled_connection"));
         }
-        return InteractionResultHolder.success(heldItem);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -70,8 +70,8 @@ public class WireSpoolItem extends Item implements IInteractDetachedNodes {
         if (player != null && player.isShiftKeyDown()) {
             if (heldItem.has(CEEDataComponents.SELECTED_NODE)) {
                 heldItem.remove(CEEDataComponents.SELECTED_NODE);
-                if (level.isClientSide)
-                    player.displayClientMessage(CEELang.translateDirect("wire_spool.cancelled_connection"), true);
+                if (level.isClientSide())
+                    player.sendOverlayMessage(CEELang.translateDirect("wire_spool.cancelled_connection"));
             }
             return InteractionResult.SUCCESS;
         }
@@ -130,14 +130,14 @@ public class WireSpoolItem extends Item implements IInteractDetachedNodes {
                 sd.connectCatenary(hoveredPos, originalPos);
                 WireSparkEffectTicker.placedConnections.computeIfAbsent(level, l -> new Stack<>()).add(Pair.of(new InWorldNodeConnection(originalNode, hoveredNode), Pair.of(hoveredNode.getPosition(level), player)));
             } else {
-                if (wireType.get() instanceof WireType.Dyeable dyeableWire && player.getOffhandItem().getItem() instanceof DyeItem di) {
-                    WireType newWiretype = dyeableWire.getDyed(di.getDyeColor());
+                if (wireType.get() instanceof WireType.Dyeable dyeableWire && player.getOffhandItem().has(DataComponents.DYE)) {
+                    WireType newWiretype = dyeableWire.getDyed(player.getOffhandItem().get(DataComponents.DYE));
                     sd.connect(originalNode, hoveredNode, newWiretype);
                 } else
                     sd.connect(originalNode, hoveredNode, wireType.get());
 
                 CEEAdvancements.CONNECT_WIRES.awardTo(player);
-                if (!level.isClientSide)
+                if (!level.isClientSide())
                     WireSparkEffectTicker.placedConnections.computeIfAbsent(level, l -> new Stack<>()).add(Pair.of(new InWorldNodeConnection(originalNode, hoveredNode), Pair.of(hoveredNode.getPosition(level), player)));
             }
 
@@ -168,8 +168,8 @@ public class WireSpoolItem extends Item implements IInteractDetachedNodes {
         if (player.isShiftKeyDown()) {
             if (heldItem.getComponents().has(CEEDataComponents.SELECTED_NODE)) {
                 heldItem.remove(CEEDataComponents.SELECTED_NODE);
-                if (level.isClientSide)
-                    player.displayClientMessage(CEELang.translateDirect("wire_spool.cancelled_connection"), true);
+                if (level.isClientSide())
+                    player.sendOverlayMessage(CEELang.translateDirect("wire_spool.cancelled_connection"));
             }
             return;
         }
@@ -208,14 +208,14 @@ public class WireSpoolItem extends Item implements IInteractDetachedNodes {
             if (!sd.getNodes().contains(hoveredNode) || !sd.getNodes().contains(originalNode))
                 return;
 
-            if (wireType.get() instanceof WireType.Dyeable dyeableWire && player.getOffhandItem().getItem() instanceof DyeItem di) {
-                WireType newWiretype = dyeableWire.getDyed(di.getDyeColor());
+            if (wireType.get() instanceof WireType.Dyeable dyeableWire && player.getOffhandItem().has(DataComponents.DYE)) {
+                WireType newWiretype = dyeableWire.getDyed(player.getOffhandItem().get(DataComponents.DYE));
                 sd.connect(originalNode, hoveredNode, newWiretype);
             } else
                 sd.connect(originalNode, hoveredNode, wireType.get());
 
             CEEAdvancements.CONNECT_WIRES.awardTo(player);
-            if (!level.isClientSide)
+            if (!level.isClientSide())
                 WireSparkEffectTicker.placedConnections.computeIfAbsent(level, l -> new Stack<>()).add(Pair.of(new InWorldNodeConnection(originalNode, hoveredNode), Pair.of(hoveredNode.getPosition(level), player)));
 
 

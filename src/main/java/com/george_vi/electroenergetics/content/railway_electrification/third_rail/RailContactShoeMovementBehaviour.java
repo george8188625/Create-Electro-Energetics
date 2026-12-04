@@ -7,18 +7,15 @@ import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
 import com.george_vi.electroenergetics.mixin_interfaces.IPantographList;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
-import com.simibubi.create.content.contraptions.behaviour.MovementContext;
-import com.simibubi.create.content.contraptions.render.ContraptionMatrices;
-import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
-import com.simibubi.create.foundation.virtualWorld.VirtualRenderWorld;
-import net.createmod.catnip.animation.AnimationTickHolder;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import com.zurrtum.create.api.behaviour.movement.MovementBehaviour;
+import com.zurrtum.create.content.contraptions.behaviour.MovementContext;
+import com.zurrtum.create.content.trains.entity.CarriageContraptionEntity;
+import com.zurrtum.create.client.foundation.virtualWorld.VirtualRenderWorld;
+import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
+import com.zurrtum.create.catnip.data.Pair;
+import com.zurrtum.create.catnip.math.VecHelper;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,13 +23,13 @@ import net.minecraft.world.phys.Vec3;
 
 import static net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING;
 
-public class RailContactShoeMovementBehaviour implements MovementBehaviour {
+public class RailContactShoeMovementBehaviour extends MovementBehaviour {
     @Override
     public void tick(MovementContext context) {
         if (!(context.contraption.entity instanceof CarriageContraptionEntity e))
             return;
 
-        boolean prevDisabled = context.data.getBoolean("Disabled");
+        boolean prevDisabled = context.data.getBooleanOr("Disabled", false);
         if (!context.data.contains("Forward")) {
             TrainPantographEntry pantographState = ((IPantographList) e.getCarriage()).getPantographState(context.localPos);
             if (pantographState != null)
@@ -47,7 +44,7 @@ public class RailContactShoeMovementBehaviour implements MovementBehaviour {
             }
         }
 
-        if (context.world.isClientSide && !context.disabled) {
+        if (context.world.isClientSide() && !context.disabled) {
             Vec3 distance = null;
 
             float halfPantoReach = 0.5f;
@@ -70,11 +67,11 @@ public class RailContactShoeMovementBehaviour implements MovementBehaviour {
                         distance = cp.add(0, -halfThickness, 0);
                 }
             }
-            context.data.putDouble("PrevDistanceY", context.data.getDouble("DistanceY"));
-            context.data.putDouble("DistanceY", distance == null ? (Math.min(0.05, context.data.getDouble("DistanceY") + 0.05)) : distance.y);
-        } else if (context.world.isClientSide) {
-            context.data.putDouble("PrevDistanceY", context.data.getDouble("DistanceY"));
-            context.data.putDouble("DistanceY", (Math.min(0.05, context.data.getDouble("DistanceY") + 0.05)));
+            context.data.putDouble("PrevDistanceY", context.data.getDoubleOr("DistanceY", 0.0));
+            context.data.putDouble("DistanceY", distance == null ? (Math.min(0.05, context.data.getDoubleOr("DistanceY", 0.0) + 0.05)) : distance.y);
+        } else if (context.world.isClientSide()) {
+            context.data.putDouble("PrevDistanceY", context.data.getDoubleOr("DistanceY", 0.0));
+            context.data.putDouble("DistanceY", (Math.min(0.05, context.data.getDoubleOr("DistanceY", 0.0) + 0.05)));
         }
         context.data.putBoolean("Disabled", context.disabled);
     }
@@ -109,36 +106,7 @@ public class RailContactShoeMovementBehaviour implements MovementBehaviour {
         return null;
     }
 
-    @Override
-    public void renderInContraption(MovementContext context, VirtualRenderWorld renderWorld, ContraptionMatrices matrices, MultiBufferSource buffer) {
-        double distanceY = Mth.lerp(AnimationTickHolder.getPartialTicks(), context.data.getDouble("PrevDistanceY"), context.data.getDouble("DistanceY"));
-
-        PoseStack ms = matrices.getViewProjection();
-        BlockState state = context.state;
-        int light = LevelRenderer.getLightColor(renderWorld, context.localPos);
-
-        float yRot = state.getValue(FACING).toYRot();
-        if (state.getValue(FACING).getAxis() == Direction.Axis.X)
-            yRot += 180;
-
-        CachedBuffers.partial(CEEPartialModels.RAIL_CONTACT_SHOE_CONTACT, state)
-                .transform(matrices.getModel())
-                .center().rotateYDegrees(yRot).uncenter()
-                .translate(0.5f, -distanceY, 0.5f)
-                .light(light)
-                .useLevelLight(context.world, matrices.getWorld())
-                .renderInto(ms, buffer.getBuffer(RenderType.cutout()));
-
-        CachedBuffers.partial(CEEPartialModels.RAIL_CONTACT_SHOE_HINGES, state)
-                .transform(matrices.getModel())
-                .center().rotateYDegrees(yRot).uncenter()
-                .translate(0.5f, -distanceY, 0.5f)
-                .rotateX((float) -Mth.atan2(-distanceY - 0.25f, 0.5f) + Mth.PI)
-                .scaleZ(1.5f)
-                .light(light)
-                .useLevelLight(context.world, matrices.getWorld())
-                .renderInto(ms, buffer.getBuffer(RenderType.cutout()));
-    }
+    // TODO(26.2, рендер): renderInContraption перенесён в todo-render/RailContactShoeMovementBehaviour.txt
 
     @Override
     public boolean disableBlockEntityRendering() {

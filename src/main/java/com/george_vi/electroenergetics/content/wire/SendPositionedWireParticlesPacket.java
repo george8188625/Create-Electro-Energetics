@@ -2,9 +2,9 @@ package com.george_vi.electroenergetics.content.wire;
 
 import com.george_vi.electroenergetics.CEEPackets;
 import com.george_vi.electroenergetics.foundation.QuadraticWireHelper;
-import net.createmod.catnip.codecs.stream.CatnipStreamCodecs;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.net.base.ClientboundPacketPayload;
+import com.zurrtum.create.catnip.codecs.stream.CatnipStreamCodecs;
+import com.zurrtum.create.catnip.math.VecHelper;
+import com.george_vi.electroenergetics.foundation.net.ClientboundPacketPayload;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -17,8 +17,8 @@ import java.util.List;
 
 public record SendPositionedWireParticlesPacket(Vec3 pos1, Vec3 pos2, ParticleOptions options, Float sag, float chance) implements ClientboundPacketPayload {
     public static final StreamCodec<RegistryFriendlyByteBuf, SendPositionedWireParticlesPacket> STREAM_CODEC = StreamCodec.composite(
-            CatnipStreamCodecs.VEC3, SendPositionedWireParticlesPacket::pos1,
-            CatnipStreamCodecs.VEC3, SendPositionedWireParticlesPacket::pos2,
+            net.minecraft.world.phys.Vec3.STREAM_CODEC, SendPositionedWireParticlesPacket::pos1,
+            net.minecraft.world.phys.Vec3.STREAM_CODEC, SendPositionedWireParticlesPacket::pos2,
             ParticleTypes.STREAM_CODEC, SendPositionedWireParticlesPacket::options,
             ByteBufCodecs.FLOAT, SendPositionedWireParticlesPacket::sag,
             ByteBufCodecs.FLOAT, SendPositionedWireParticlesPacket::chance,
@@ -34,8 +34,8 @@ public record SendPositionedWireParticlesPacket(Vec3 pos1, Vec3 pos2, ParticleOp
             Vec3 point = cablePoints.get(i);
             Vec3 nextPoint = cablePoints.get(i + 1);
             for (int j = 0; j < chance; j++) {
-                if (player.level().random.nextFloat() > 1 - chance) {
-                    point = VecHelper.lerp(player.level().random.nextFloat(), point, nextPoint);
+                if (player.level().getRandom().nextFloat() > 1 - chance) {
+                    point = VecHelper.lerp(player.level().getRandom().nextFloat(), point, nextPoint);
                     player.level().addParticle(options, point.x, point.y, point.z, 0, 0, 0);
                 }
             }

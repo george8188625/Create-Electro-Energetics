@@ -1,0 +1,5 @@
+bulb_light=15
+battery_voltage=300.0
+bulb_has_device=true
+series_ammeter=0.0030027997409865694
+series_voltmeter=299.9799856366637

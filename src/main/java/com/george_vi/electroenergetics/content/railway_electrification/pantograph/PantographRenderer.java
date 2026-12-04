@@ -1,11 +1,15 @@
 package com.george_vi.electroenergetics.content.railway_electrification.pantograph;
 
+import com.george_vi.electroenergetics.client.render.CEEBlockEntityRenderer;
+
+import net.minecraft.util.LightCoordsUtil;
+
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
-import net.createmod.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -13,13 +17,13 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import static net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING;
 
-public class PantographRenderer extends SmartBlockEntityRenderer<PantographBlockEntity> {
+public class PantographRenderer extends CEEBlockEntityRenderer<PantographBlockEntity> {
     public PantographRenderer(BlockEntityRendererProvider.Context context) {
         super(context);
     }
 
     @Override
-    protected void renderSafe(PantographBlockEntity blockEntity, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+    protected void renderSafe(PantographBlockEntity blockEntity, float partialTicks, PoseStack ms, SubmitNodeCollector queue, int light, int overlay) {
         BlockState state = blockEntity.getBlockState();
         float extensionState = Mth.lerp(partialTicks, blockEntity.prevExtensionState, blockEntity.currentExtensionState);
 
@@ -35,7 +39,7 @@ public class PantographRenderer extends SmartBlockEntityRenderer<PantographBlock
                     .center().rotateYDegrees(yRot).uncenter()
                     .color(color)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+                    .submit(ms, queue);
 
             CachedBuffers.partial(CEEPartialModels.PANTOGRAPH_LOWER_ARMS_DOUBLE, state)
                     .center().rotateYDegrees(yRot).uncenter()
@@ -43,7 +47,7 @@ public class PantographRenderer extends SmartBlockEntityRenderer<PantographBlock
                     .rotateXDegrees(-90 + extensionState * rotationFactor)
                     .color(color)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                    .submit(ms, queue);
 
             float lowerArmRadians = (-90 + extensionState * rotationFactor) * Mth.DEG_TO_RAD;
             double armHingePosY = Mth.cos(lowerArmRadians) * 1.5;
@@ -61,13 +65,13 @@ public class PantographRenderer extends SmartBlockEntityRenderer<PantographBlock
                     .rotateX((float) Mth.atan2(a, b) - Mth.HALF_PI)
                     .color(color)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+                    .submit(ms, queue);
 
             CachedBuffers.partial(CEEPartialModels.PANTOGRAPH_CONNECTING_SURFACE_DOUBLE, state)
                     .center().rotateYDegrees(yRot).uncenter()
                     .translate(0, 0.5625 + a + armHingePosY, 1)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+                    .submit(ms, queue);
 
             float springHingePosY = Mth.cos(lowerArmRadians + 0.5f) * 0.425f;
             float springHingePosX = Mth.sin(lowerArmRadians + 0.5f) * 0.425f;
@@ -78,14 +82,14 @@ public class PantographRenderer extends SmartBlockEntityRenderer<PantographBlock
                     .scaleZ((-springHingePosX + 0.5f) * (16/13f))
                     .rotateXDegrees(0)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+                    .submit(ms, queue);
 
         } else {
             CachedBuffers.partial(CEEPartialModels.PANTOGRAPH_BASE, state)
                     .center().rotateYDegrees(yRot).uncenter()
                     .color(color)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+                    .submit(ms, queue);
 
             CachedBuffers.partial(CEEPartialModels.PANTOGRAPH_LOWER_ARM, state)
                     .center().rotateYDegrees(yRot).uncenter()
@@ -93,7 +97,7 @@ public class PantographRenderer extends SmartBlockEntityRenderer<PantographBlock
                     .rotateXDegrees(-75 + extensionState * 30)
                     .color(color)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                    .submit(ms, queue);
             float lowerArmRadians = (-75 + extensionState * 30) * Mth.DEG_TO_RAD;
 
             double armHingePosY = Mth.cos(lowerArmRadians) * 1.875;
@@ -106,7 +110,7 @@ public class PantographRenderer extends SmartBlockEntityRenderer<PantographBlock
                     .rotateXDegrees(-1 - extensionState * 50)
                     .color(color)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                    .submit(ms, queue);
 
             CachedBuffers.partial(CEEPartialModels.PANTOGRAPH_UPPER_ARM_ARM, state)
                     .center().rotateYDegrees(yRot).uncenter()
@@ -116,7 +120,7 @@ public class PantographRenderer extends SmartBlockEntityRenderer<PantographBlock
                     .rotateYDegrees(12.5f)
                     .color(color)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                    .submit(ms, queue);
 
             CachedBuffers.partial(CEEPartialModels.PANTOGRAPH_UPPER_ARM_ARM, state)
                     .center().rotateYDegrees(yRot).uncenter()
@@ -126,7 +130,7 @@ public class PantographRenderer extends SmartBlockEntityRenderer<PantographBlock
                     .rotateYDegrees(-12.5f)
                     .color(color)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                    .submit(ms, queue);
 
             float upperArmRadians = (89 - extensionState * 50) * Mth.DEG_TO_RAD;
             CachedBuffers.partial(CEEPartialModels.PANTOGRAPH_CONNECTING_SURFACE, state)
@@ -135,7 +139,7 @@ public class PantographRenderer extends SmartBlockEntityRenderer<PantographBlock
                     .translate(0, armHingePosY, armHingePosX)
                     .translate(0, Mth.cos(upperArmRadians) * 1.9, Mth.sin(upperArmRadians) * 1.9)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+                    .submit(ms, queue);
 
             CachedBuffers.partial(CEEPartialModels.PANTOGRAPH_SPRINGS, state)
                     .center().rotateYDegrees(yRot).uncenter()
@@ -143,7 +147,7 @@ public class PantographRenderer extends SmartBlockEntityRenderer<PantographBlock
                     .rotateXDegrees(-22 + extensionState * -20)
                     .scale(1, 1, 1 + extensionState / 2)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+                    .submit(ms, queue);
 
             CachedBuffers.partial(CEEPartialModels.PANTOGRAPH_CONNECTING_ROD, state)
                     .center().rotateYDegrees(yRot).uncenter()
@@ -151,7 +155,7 @@ public class PantographRenderer extends SmartBlockEntityRenderer<PantographBlock
                     .rotateXDegrees(-77 + extensionState * 43)
                     .color(color)
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+                    .submit(ms, queue);
         }
     }
 }

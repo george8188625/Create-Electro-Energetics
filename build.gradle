@@ -1,191 +1,107 @@
 plugins {
-    id 'java-library'
+    // Minecraft 26.x не обфусцирован: plugin id без маппингов (loom 1.19+)
+    id 'net.fabricmc.fabric-loom' version '1.19.3'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.89'
-    id 'idea'
-}
-
-tasks.named('wrapper', Wrapper).configure {
-    distributionType = Wrapper.DistributionType.BIN
 }
 
 version = mod_version
 group = mod_group_id
 
-repositories {
-    mavenLocal()
-}
-
 base {
     archivesName = mod_id
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
-
-neoForge {
-
-    version = project.neo_version
-
-    parchment {
-        mappingsVersion = project.parchment_mappings_version
-        minecraftVersion = project.parchment_minecraft_version
-    }
-
-    runs {
-        client {
-            client()
-
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
-        }
-
-        server {
-            server()
-
-            programArgument '--nogui'
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
-        }
-
-        gameTestServer {
-            type = "gameTestServer"
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
-        }
-
-        data {
-            data()
-
-            programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
-        }
-
-        configureEach {
-            systemProperty 'forge.logging.markers', 'REGISTRIES'
-            logLevel = org.slf4j.event.Level.DEBUG
-        }
-    }
-
-    mods {
-        "${mod_id}" {
-            sourceSet(sourceSets.main)
-        }
-    }
-}
-
-sourceSets.main.resources { srcDir 'src/generated/resources' }
-
-configurations {
-    runtimeClasspath.extendsFrom localRuntime
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
 }
 
 repositories {
-    maven { url = "https://maven.createmod.net" } // Create, Ponder, Flywheel
-    maven { url = "https://mvn.devos.one/snapshots" } // Registrate
-    maven { url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/" } // ForgeConfigAPIPort
-    maven { url = "https://maven.squiddev.cc" } // CC: Tweaked
+    mavenLocal()
     maven {
-        // location of the maven that hosts JEI files since January 2023
-        name = "Jared's maven"
-        url = "https://maven.blamejared.com/"
-    }
-    maven {
-        // location of a maven mirror for JEI files, as a fallback
-        name = "ModMaven"
-        url = "https://modmaven.dev"
-    }
-    maven { url "https://cursemaven.com" }
-    maven {
-        name = "RyanHCode Maven"
-        url = "https://maven.ryanhcode.dev/releases"
-    }
-    maven {
-        url = "https://api.modrinth.com/maven"
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
     }
 }
 
 dependencies {
-    implementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
-    implementation("net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}")
-    compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}")
-    runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}")
-    implementation("com.tterrag.registrate:Registrate:${registrate_version}")
+    testImplementation 'net.jqwik:jqwik:1.9.3'
+    testImplementation 'org.assertj:assertj-core:3.26.3'
+    testImplementation 'com.google.code.gson:gson:2.11.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 
-    compileOnly("mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}")
-    runtimeOnly("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}")
+    // Create Fly: Create + Catnip + Ponder + Flywheel в одном jar, пакет com.zurrtum.create
+    implementation "maven.modrinth:dKvj0eNn:${create_fly_version}"
+    // CC: Tweaked - опциональная интеграция (подключается только если мод установлен)
+    compileOnly "maven.modrinth:cc-tweaked:P99UehrV"
+    localRuntime "maven.modrinth:cc-tweaked:P99UehrV"
+    // JEI: необязательная интеграция (описания предметов, алиасы поиска); MezzConfig нужен JEI в рантайме
+    compileOnly "maven.modrinth:jei:j62WSkzi"
+    localRuntime "maven.modrinth:jei:j62WSkzi"
+    localRuntime "maven.modrinth:mezzconfig:635tQHQK"
 
-    implementation("dev.ryanhcode.sable:sable-neoforge-${minecraft_version}:[${sable_version},)")
-    implementation("dev.eriksonn.aeronautics:aeronautics-neoforge-${minecraft_version}:${aeronautics_version}")
-    implementation("dev.simulated_team.simulated:simulated-neoforge-${minecraft_version}:${simulated_version}")
-    runtimeOnly("dev.ryanhcode.offroad:offroad-neoforge-${minecraft_version}:${offroad_version}")
-
-//    implementation "curse.maven:create-pantographs-and-wires-1186908:8223808"
-//    implementation "curse.maven:dragonlib-946163:8176502"
-
-    // Strut Your Stuff
-    implementation("maven.modrinth:sHO3MhQx:Nrn7hYca")
-
-    runtimeOnly "curse.maven:createaddition-439890:7262496"
-    compileOnly "curse.maven:supplementaries-412082:7688722"
-    compileOnly "curse.maven:selene-499980:7522321"
-    implementation("cc.tweaked:cc-tweaked-1.21.1-forge:1.116.1")
-    runtimeOnly("curse.maven:spark-361579:6225208")
-    annotationProcessor "org.spongepowered:mixin:0.8.5:processor"
-    runtimeOnly "curse.maven:create-blueprinted-1487864:7767092"
-    jarJar(api("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:[${sable_companion_version},)")) {
-        version {
-            prefer sable_companion_version
-        }
-    }
+    // Team Reborn Energy: общая шина энергии на сервере (её же использует Create Addition, jar-in-jar).
+    // Заменяет Forge Energy из NeoForge-версии. include - чтобы мод работал и без Create Addition.
+    implementation "teamreborn:energy:${team_reborn_energy_version}"
+    include "teamreborn:energy:${team_reborn_energy_version}"
 }
 
-var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
-    var replaceProperties = [
-            minecraft_version      : minecraft_version,
-            minecraft_version_range: minecraft_version_range,
-            neo_version            : neo_version,
-            neo_version_range      : neo_version_range,
-            loader_version_range   : loader_version_range,
-            mod_id                 : mod_id,
-            mod_name               : mod_name,
-            mod_license            : mod_license,
-            mod_version            : mod_version,
-            mod_authors            : mod_authors,
-            mod_description        : mod_description,
-            create_version_range   : create_version_range
+processResources {
+    def props = [
+            mod_id         : mod_id,
+            mod_name       : mod_name,
+            mod_license    : mod_license,
+            mod_version    : version,
+            mod_authors    : mod_authors,
+            mod_description: mod_description,
+            minecraft_version: minecraft_version,
+            fabric_loader_version: fabric_loader_version,
     ]
-    inputs.properties replaceProperties
-    expand replaceProperties
-    from "src/main/templates"
-    into "build/generated/sources/modMetadata"
+    inputs.properties props
+    filesMatching('fabric.mod.json') { expand props }
 }
 
-sourceSets.main.resources.srcDir generateModMetadata
-neoForge.ideSyncTask generateModMetadata
-
-
-publishing {
-    publications {
-        register('mavenJava', MavenPublication) {
-            from components.java
-        }
-    }
-    repositories {
-        maven {
-            url "file://${project.projectDir}/repo"
-        }
-    }
-}
+sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    options.release = 25
+    options.compilerArgs += ['-Xmaxerrs', '100000', '-Xmaxwarns', '0']
 }
 
-jar {
-    manifest.attributes([
-            "MixinConfigs": "electroenergetics.mixins.json",
-    ])
-}
-
-idea {
-    module {
-        downloadSources = true
-        downloadJavadoc = true
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) { from components.java }
+    }
+    repositories {
+        maven { url "file://${project.projectDir}/repo" }
     }
 }
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "electroenergetics-test"
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+    }
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    testLogging { events 'passed', 'failed'; exceptionFormat 'full' }
+}
+
+// Полная автоматическая проверка: property/паритет-тесты + клиентский gametest (мир, цепь, GUI, CC, ресурспак)
+tasks.register('verifyAll') {
+    group = 'verification'
+    description = 'Запускает все автоматические тесты, включая клиентский gametest со скриншотами'
+    dependsOn 'test', 'runClientGameTest'
+}
+tasks.matching { it.name == 'runClientGameTest' }.configureEach { mustRunAfter 'test' }

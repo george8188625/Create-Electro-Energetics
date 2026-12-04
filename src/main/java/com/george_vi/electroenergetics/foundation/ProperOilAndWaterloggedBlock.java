@@ -1,7 +1,13 @@
 package com.george_vi.electroenergetics.foundation;
 
+import net.minecraft.world.level.ScheduledTickAccess;
+
+import net.minecraft.world.level.LevelReader;
+
+import net.minecraft.world.entity.LivingEntity;
+
 import com.george_vi.electroenergetics.CEEFluids;
-import net.createmod.catnip.lang.Lang;
+import com.zurrtum.create.client.catnip.lang.Lang;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.StringRepresentable;
@@ -20,7 +26,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 
 public interface ProperOilAndWaterloggedBlock extends BucketPickup, LiquidBlockContainer {
@@ -31,11 +37,11 @@ public interface ProperOilAndWaterloggedBlock extends BucketPickup, LiquidBlockC
         return state.getValue(LOGGED_STATE).getFluidState();
     }
 
-    default void updateWater(LevelAccessor level, BlockState state, BlockPos pos) {
+    default void updateWater(LevelReader level, ScheduledTickAccess tickAccess, BlockState state, BlockPos pos) {
         LoggedState loggedState = state.getValue(LOGGED_STATE);
         if (loggedState.isWet()) {
             Fluid fluid = loggedState.getFluid();
-            level.scheduleTick(pos, fluid, fluid.getTickDelay(level));
+            tickAccess.scheduleTick(pos, fluid, fluid.getTickDelay(level));
         }
     }
 
@@ -53,14 +59,14 @@ public interface ProperOilAndWaterloggedBlock extends BucketPickup, LiquidBlockC
             return placementState;
         return placementState.setValue(LOGGED_STATE,
                 ifluidstate.getType() == Fluids.WATER ? LoggedState.WATERLOGGED :
-                ifluidstate.getType() == CEEFluids.TRANSFORMER_OIL.getSource() ? LoggedState.OILLOGGED :
+                ifluidstate.getType() == CEEFluids.TRANSFORMER_OIL.still ? LoggedState.OILLOGGED :
                 LoggedState.DRY
         );
     }
 
     @Override
-    default boolean canPlaceLiquid(@Nullable Player player, BlockGetter level, BlockPos pos, BlockState state, Fluid fluid) {
-        return fluid == Fluids.WATER || fluid == CEEFluids.TRANSFORMER_OIL.getSource();
+    default boolean canPlaceLiquid(@Nullable LivingEntity player, BlockGetter level, BlockPos pos, BlockState state, Fluid fluid) {
+        return fluid == Fluids.WATER || fluid == CEEFluids.TRANSFORMER_OIL.still;
     }
 
     @Override
@@ -73,7 +79,7 @@ public interface ProperOilAndWaterloggedBlock extends BucketPickup, LiquidBlockC
             }
 
             return true;
-        } else if (loggedState != LoggedState.OILLOGGED && fluidState.getType() == CEEFluids.TRANSFORMER_OIL.getSource()) {
+        } else if (loggedState != LoggedState.OILLOGGED && fluidState.getType() == CEEFluids.TRANSFORMER_OIL.still) {
             if (!level.isClientSide()) {
                 level.setBlock(pos, state.setValue(LOGGED_STATE, LoggedState.OILLOGGED), 3);
                 level.scheduleTick(pos, fluidState.getType(), fluidState.getType().getTickDelay(level));
@@ -86,7 +92,7 @@ public interface ProperOilAndWaterloggedBlock extends BucketPickup, LiquidBlockC
 
 
     @Override
-    default ItemStack pickupBlock(@Nullable Player player, LevelAccessor level, BlockPos pos, BlockState state) {
+    default ItemStack pickupBlock(@Nullable LivingEntity player, LevelAccessor level, BlockPos pos, BlockState state) {
         LoggedState loggedState = state.getValue(LOGGED_STATE);
         if (loggedState == LoggedState.DRY)
             return ItemStack.EMPTY;
@@ -95,7 +101,7 @@ public interface ProperOilAndWaterloggedBlock extends BucketPickup, LiquidBlockC
         if (loggedState == LoggedState.WATERLOGGED) {
             return new ItemStack(Items.WATER_BUCKET);
         } else if (loggedState == LoggedState.OILLOGGED) {
-            return new ItemStack(CEEFluids.TRANSFORMER_OIL.getBucket().orElseThrow());
+            return new ItemStack(CEEFluids.TRANSFORMER_OIL.bucket);
         }
         return ItemStack.EMPTY;
     }
@@ -122,7 +128,7 @@ public interface ProperOilAndWaterloggedBlock extends BucketPickup, LiquidBlockC
 
         public FluidState getFluidState() {
             return switch (this) {
-                case OILLOGGED -> CEEFluids.TRANSFORMER_OIL.getSource().defaultFluidState();
+                case OILLOGGED -> CEEFluids.TRANSFORMER_OIL.still.defaultFluidState();
                 case WATERLOGGED -> Fluids.WATER.getSource(false);
                 default -> Fluids.EMPTY.defaultFluidState();
             };
@@ -130,7 +136,7 @@ public interface ProperOilAndWaterloggedBlock extends BucketPickup, LiquidBlockC
 
         public Fluid getFluid() {
             return switch (this) {
-                case OILLOGGED -> CEEFluids.TRANSFORMER_OIL.getSource();
+                case OILLOGGED -> CEEFluids.TRANSFORMER_OIL.still;
                 case WATERLOGGED -> Fluids.WATER;
                 default -> Fluids.EMPTY;
             };

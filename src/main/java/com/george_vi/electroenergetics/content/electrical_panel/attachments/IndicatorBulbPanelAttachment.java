@@ -1,5 +1,8 @@
 package com.george_vi.electroenergetics.content.electrical_panel.attachments;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlockEntity;
 import com.george_vi.electroenergetics.content.wire_spool.EmptySpoolItem;
@@ -8,19 +11,18 @@ import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.george_vi.electroenergetics.simulation.electrical_properties.ElectricalProperties;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.AllItems;
-import com.simibubi.create.foundation.render.RenderTypes;
-import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import net.createmod.catnip.animation.LerpedFloat;
-import net.createmod.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import com.zurrtum.create.AllItems;
+import com.zurrtum.create.client.foundation.render.CreateRenderTypes;
+import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
+import com.zurrtum.create.catnip.animation.LerpedFloat;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
@@ -37,9 +39,10 @@ public class IndicatorBulbPanelAttachment extends PanelAttachment {
         super(type);
     }
 
+    @net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
     @Override
     public void render(ElectricalPanelBlockEntity be, float partialTicks, PoseStack ms,
-                       MultiBufferSource buffer, int light, int overlay) {
+                       SubmitNodeCollector queue, int light, int overlay) {
         transformPose(ms, be);
 
         PartialModel partial = miniature() ? CEEPartialModels.PANEL_ATTACHMENT_SMOL_INDICATOR_BULB : CEEPartialModels.PANEL_ATTACHMENT_INDICATOR_BULB;
@@ -49,10 +52,9 @@ public class IndicatorBulbPanelAttachment extends PanelAttachment {
 
         CachedBuffers.partial(partial, be.getBlockState())
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                .submit(ms, queue);
         float lightStrength = smoothLight.getValue(partialTicks);
 
-        RenderType renderType = lightStrength > 0.05f ? RenderTypes.additive() : RenderType.translucent();
         if (miniature()) {
             CachedBuffers.partial(CEEPartialModels.INDICATOR_BULB_TUBE, be.getBlockState())
                     .color(color.getTextColor())
@@ -61,7 +63,7 @@ public class IndicatorBulbPanelAttachment extends PanelAttachment {
                     .translate(4/16f, 16/16f, 8/16f)
                     .light(light)
                     .disableDiffuse()
-                    .renderInto(ms, buffer.getBuffer(renderType));
+                    .submit(CreateRenderTypes.translucent(), ms, queue);
 
             if (lightStrength > 0.05f) {
                 int newColor = ((int)(((color.getMapColor().col >> 16) & 0xFF) * lightStrength) << 16)
@@ -75,7 +77,7 @@ public class IndicatorBulbPanelAttachment extends PanelAttachment {
                         .translate(4/16f, 5/16f + 3/16f, 8/16f + 1/16f)
                         .scale(1f, 1f, 1.5f)
                         .translate(-4/16f, -5/16f, -8/16f)
-                        .renderInto(ms, buffer.getBuffer(RenderTypes.additive()));
+                        .submit(CreateRenderTypes.additive(), ms, queue.order(1));
 
                 int cubeColor = ((int)(((0xffffff >> 16) & 0xFF) * lightStrength) << 16)
                         | ((int)(((0xffffff >> 8) & 0xFF) * lightStrength) << 8)
@@ -88,7 +90,7 @@ public class IndicatorBulbPanelAttachment extends PanelAttachment {
                         .translate(4/16f, 5/16f + 3/16f, 8/16f + 1/16f)
                         .scale(0.75f, 0.75f, 1f)
                         .translate(-4/16f, -5/16f, -8/16f)
-                        .renderInto(ms, buffer.getBuffer(RenderTypes.additive()));
+                        .submit(CreateRenderTypes.additive(), ms, queue.order(1));
                 }
         } else {
 
@@ -99,7 +101,7 @@ public class IndicatorBulbPanelAttachment extends PanelAttachment {
                     .translate(3.5/16f, 16/16f, 4/16f)
                     .light(light)
                     .disableDiffuse()
-                    .renderInto(ms, buffer.getBuffer(renderType));
+                    .submit(CreateRenderTypes.translucent(), ms, queue);
 
 
             if (lightStrength > 0.05f) {
@@ -114,7 +116,7 @@ public class IndicatorBulbPanelAttachment extends PanelAttachment {
                         .translate(4/16f + 1/16f, 5/16f + 3/16f, 8/16f + 1/16f)
                         .scale(1.5f, 1.5f, 1.5f)
                         .translate(-4/16f, -5/16f, -8/16f)
-                        .renderInto(ms, buffer.getBuffer(RenderTypes.additive()));
+                        .submit(CreateRenderTypes.additive(), ms, queue.order(1));
 
                 int cubeColor = ((int)(((0xffffff >> 16) & 0xFF) * lightStrength) << 16)
                         | ((int)(((0xffffff >> 8) & 0xFF) * lightStrength) << 8)
@@ -127,7 +129,7 @@ public class IndicatorBulbPanelAttachment extends PanelAttachment {
                         .translate(4/16f + 1/16f, 5/16f + 3/16f, 8/16f + 1/16f)
                         .scale(1f, 1f, 1f)
                         .translate(-4/16f, -5/16f, -8/16f)
-                        .renderInto(ms, buffer.getBuffer(RenderTypes.additive()));
+                        .submit(CreateRenderTypes.additive(), ms, queue.order(1));
             }
         }
     }
@@ -153,25 +155,25 @@ public class IndicatorBulbPanelAttachment extends PanelAttachment {
     }
 
     @Override
-    public ItemInteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    public InteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (stack.getItem() instanceof WireSpoolItem ||
                 stack.getItem() instanceof EmptySpoolItem ||
-                AllItems.WRENCH.isIn(stack))
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                stack.is(AllItems.WRENCH))
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
 
-        if (stack.getItem() instanceof DyeItem di) {
-            color = di.getDyeColor();
+        if (stack.has(DataComponents.DYE)) {
+            color = stack.get(DataComponents.DYE);
             level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS);
             sendData();
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     @Override
     public void read(CompoundTag tag, boolean clientPacket, HolderLookup.Provider registries) {
-        color = DyeColor.byName(tag.getString("Color"), DyeColor.WHITE);
-        light = tag.getFloat("Light");
+        color = DyeColor.byName(tag.getStringOr("Color", ""), DyeColor.WHITE);
+        light = tag.getFloatOr("Light", 0f);
 
         if (clientPacket)
             smoothLight.chase(light, 0.75, LerpedFloat.Chaser.EXP);

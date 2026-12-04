@@ -9,8 +9,8 @@ import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
 import com.george_vi.electroenergetics.foundation.nodes.NodeConnectionPoint;
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
-import com.simibubi.create.AllSoundEvents;
-import net.createmod.catnip.data.Pair;
+import com.zurrtum.create.AllSoundEvents;
+import com.zurrtum.create.catnip.data.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Containers;
@@ -36,8 +36,8 @@ public class AttachmentRemovalWireInteractionBehaviour extends WireInteractionBe
         Vec3 pos2 = connection.node2().getPosition(level);
 
         if (pos1 == null || pos2 == null) {
-            pos1 = connection.node1().sourcePos().getCenter();
-            pos2 = connection.node2().sourcePos().getCenter();
+            pos1 = Vec3.atCenterOf(connection.node1().sourcePos());
+            pos2 = Vec3.atCenterOf(connection.node2().sourcePos());
         }
 
         double distance = pos1.distanceTo(pos2);
@@ -74,8 +74,8 @@ public class AttachmentRemovalWireInteractionBehaviour extends WireInteractionBe
         Vec3 pos2 = connection.node2().getPosition(level);
 
         if (pos1 == null || pos2 == null) {
-            pos1 = connection.node1().sourcePos().getCenter();
-            pos2 = connection.node2().sourcePos().getCenter();
+            pos1 = Vec3.atCenterOf(connection.node1().sourcePos());
+            pos2 = Vec3.atCenterOf(connection.node2().sourcePos());
         }
 
         double distance = pos1.distanceTo(pos2);
@@ -99,8 +99,8 @@ public class AttachmentRemovalWireInteractionBehaviour extends WireInteractionBe
         Vec3 pos2 = connection.node2().getPosition(level);
 
         if (pos1 == null || pos2 == null) {
-            pos1 = connection.node1().sourcePos().getCenter();
-            pos2 = connection.node2().sourcePos().getCenter();
+            pos1 = Vec3.atCenterOf(connection.node1().sourcePos());
+            pos2 = Vec3.atCenterOf(connection.node2().sourcePos());
         }
 
         double distance = pos1.distanceTo(pos2);

@@ -5,20 +5,17 @@ import com.george_vi.electroenergetics.content.railway_electrification.ElectricT
 import com.george_vi.electroenergetics.content.railway_electrification.gauges.ClientTrainGaugeData;
 import com.george_vi.electroenergetics.mixin_interfaces.ICEETrainExtension;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.AllPartialModels;
-import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
-import com.simibubi.create.content.contraptions.behaviour.MovementContext;
-import com.simibubi.create.content.contraptions.render.ContraptionMatrices;
-import com.simibubi.create.content.kinetics.gauge.GaugeBlock;
-import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
-import com.simibubi.create.foundation.virtualWorld.VirtualRenderWorld;
-import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import net.createmod.catnip.animation.AnimationTickHolder;
-import net.createmod.catnip.data.Iterate;
-import net.createmod.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import com.zurrtum.create.client.AllPartialModels;
+import com.zurrtum.create.api.behaviour.movement.MovementBehaviour;
+import com.zurrtum.create.content.contraptions.behaviour.MovementContext;
+import com.zurrtum.create.content.kinetics.gauge.GaugeBlock;
+import com.zurrtum.create.content.trains.entity.CarriageContraptionEntity;
+import com.zurrtum.create.client.foundation.virtualWorld.VirtualRenderWorld;
+import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
+import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
+import com.zurrtum.create.catnip.data.Iterate;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,7 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * Movement behaviour for electric gauges (voltmeters and ammeters) on train contraptions.
  * Reads voltage and current data from the train and displays it on the gauge dial.
  */
-public class ElectricGaugeMovementBehaviour implements MovementBehaviour {
+public class ElectricGaugeMovementBehaviour extends MovementBehaviour {
     private static final float DIAL_SMOOTHING_FACTOR = 0.25f;
 
     private final boolean voltmeter;
@@ -88,7 +85,7 @@ public class ElectricGaugeMovementBehaviour implements MovementBehaviour {
         boolean firstTick = !context.data.contains("Initialized");
 
         // Get previous frame's state for interpolation
-        float prevDialState = firstTick ? dialTarget : context.data.getFloat("DialState");
+        float prevDialState = firstTick ? dialTarget : context.data.getFloatOr("DialState", 0f);
         float currentDialState;
 
         if (firstTick) {
@@ -106,53 +103,7 @@ public class ElectricGaugeMovementBehaviour implements MovementBehaviour {
         context.data.putFloat("DialTarget", dialTarget);
     }
 
-    @Override
-    public void renderInContraption(MovementContext context, VirtualRenderWorld renderWorld,
-                                     ContraptionMatrices matrices, MultiBufferSource buffer) {
-        PoseStack ms = matrices.getViewProjection();
-        BlockState state = context.state;
-
-        // Interpolate dial state for smooth animation
-        float partialTicks = AnimationTickHolder.getPartialTicks();
-        float progress = Mth.lerp(partialTicks,
-                context.data.getFloat("PrevDialState"),
-                context.data.getFloat("DialState"));
-
-        // Get gauge properties
-        Direction facing = state.getValue(ElectricGaugeBlock.FACING);
-        boolean axisAlongFirst = state.getValue(GaugeBlock.AXIS_ALONG_FIRST_COORDINATE);
-
-        // Determine which model to use
-        PartialModel headModel = voltmeter
-                ? AllPartialModels.GAUGE_HEAD_SPEED
-                : AllPartialModels.GAUGE_HEAD_STRESS;
-
-        int light = LevelRenderer.getLightColor(renderWorld, context.localPos);
-
-        // Render on the correct face
-        for (Direction direction : Iterate.directions) {
-            if (!shouldRenderHeadOnFace(state, facing, axisAlongFirst, direction))
-                continue;
-
-            float dialPivot = 5.75f / 16f;
-            CachedBuffers.partial(AllPartialModels.GAUGE_DIAL, state)
-                    .transform(matrices.getModel())
-                    .rotateCentered((float) ((-direction.toYRot() - 90) / 180 * Math.PI), Direction.UP)
-                    .translate(0, dialPivot, dialPivot)
-                    .rotate((float) (Math.PI / 2 * -progress), Direction.EAST)
-                    .translate(0, -dialPivot, -dialPivot)
-                    .light(light)
-                    .useLevelLight(context.world, matrices.getWorld())
-                    .renderInto(ms, buffer.getBuffer(RenderType.solid()));
-
-            CachedBuffers.partial(headModel, state)
-                    .transform(matrices.getModel())
-                    .rotateCentered((float) ((-direction.toYRot() - 90) / 180 * Math.PI), Direction.UP)
-                    .light(light)
-                    .useLevelLight(context.world, matrices.getWorld())
-                    .renderInto(ms, buffer.getBuffer(RenderType.solid()));
-        }
-    }
+    // TODO(26.2, рендер): renderInContraption перенесён в todo-render/ElectricGaugeMovementBehaviour.txt
 
     /**
      * Determines if the gauge head should render on a given face.

@@ -1,25 +1,28 @@
 package com.george_vi.electroenergetics.content.pole;
 
+import net.minecraft.world.level.ScheduledTickAccess;
+
+import net.minecraft.world.level.LevelReader;
+
 import com.george_vi.electroenergetics.CEEBlocks;
 import com.george_vi.electroenergetics.CEENodeConfigurations;
 import com.george_vi.electroenergetics.CEESimulatedDevices;
 import com.george_vi.electroenergetics.foundation.base.SimpleElectricalDeviceBlock;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
-import com.simibubi.create.AllShapes;
-import com.simibubi.create.content.equipment.extendoGrip.ExtendoGripItem;
-import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
-import com.simibubi.create.infrastructure.config.AllConfigs;
-import net.createmod.catnip.placement.IPlacementHelper;
-import net.createmod.catnip.placement.PlacementHelpers;
-import net.createmod.catnip.placement.PlacementOffset;
-import net.minecraft.MethodsReturnNonnullByDefault;
+import com.zurrtum.create.AllShapes;
+import com.zurrtum.create.content.equipment.extendoGrip.ExtendoGripItem;
+import com.zurrtum.create.foundation.block.ProperWaterloggedBlock;
+import com.zurrtum.create.infrastructure.config.AllConfigs;
+import com.zurrtum.create.catnip.placement.IPlacementHelper;
+import com.zurrtum.create.catnip.placement.PlacementHelpers;
+import com.zurrtum.create.catnip.placement.PlacementOffset;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -41,7 +44,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraft.world.ticks.LevelTickAccess;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
@@ -87,12 +89,12 @@ public class ConcretePoleBlock extends SimpleElectricalDeviceBlock<ConcretePoleD
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         IPlacementHelper placementHelper = PlacementHelpers.get(placementHelperId);
         if (placementHelper.matchesItem(stack) && !player.isShiftKeyDown())
-            return placementHelper.getOffset(player, level, state, pos, hitResult).placeInWorld(level, (BlockItem) stack.getItem(), player, hand, hitResult);
+            return placementHelper.getOffset(player, level, state, pos, hitResult).placeInWorld(level, (BlockItem) stack.getItem(), player, hand);
 
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     @Override
@@ -110,18 +112,16 @@ public class ConcretePoleBlock extends SimpleElectricalDeviceBlock<ConcretePoleD
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
         BlockState below = level.getBlockState(pos.below());
         BlockState above = level.getBlockState(pos.above());
 
         if (CEEBlocks.CONCRETE_POLE.has(below) == state.getValue(BOTTOM) ||
                 CEEBlocks.CONCRETE_POLE.has(above) == state.getValue(TOP)) {
-            LevelTickAccess<Block> blockTicks = level.getBlockTicks();
-            if (!blockTicks.hasScheduledTick(pos, this))
-                level.scheduleTick(pos, this, 1);
+                scheduledTickAccess.scheduleTick(pos, this, 1);
         }
 
-        updateWater(level, state, pos);
+        updateWater(level, scheduledTickAccess, state, pos);
 
         boolean bottom = !CEEBlocks.CONCRETE_POLE.has(below);
         boolean top = !CEEBlocks.CONCRETE_POLE.has(above);
@@ -135,10 +135,10 @@ public class ConcretePoleBlock extends SimpleElectricalDeviceBlock<ConcretePoleD
 
         if (!bottom && direction == Direction.DOWN &&
                 below.getValue(AXIS) != state.getValue(AXIS))
-                level.setBlock(pos, state.cycle(AXIS), 3);
+                ((net.minecraft.world.level.LevelAccessor) level).setBlock(pos, state.cycle(AXIS), 3);
         if (!top && direction == Direction.UP &&
                 above.getValue(AXIS) != state.getValue(AXIS))
-            level.setBlock(pos, state.cycle(AXIS), 3);
+            ((net.minecraft.world.level.LevelAccessor) level).setBlock(pos, state.cycle(AXIS), 3);
 
         return state.setValue(BOTTOM, bottom)
                 .setValue(TOP, top);
@@ -175,8 +175,7 @@ public class ConcretePoleBlock extends SimpleElectricalDeviceBlock<ConcretePoleD
         return rotation == Rotation.CLOCKWISE_90 || rotation == Rotation.COUNTERCLOCKWISE_90 ? state.cycle(AXIS) : state;
     }
 
-    @MethodsReturnNonnullByDefault
-    public static class PlacementHelper implements IPlacementHelper {
+        public static class PlacementHelper implements IPlacementHelper {
         @Override
         public Predicate<ItemStack> getItemPredicate() {
             return CEEBlocks.CONCRETE_POLE::isIn;

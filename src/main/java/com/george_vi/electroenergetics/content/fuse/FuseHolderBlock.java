@@ -3,19 +3,18 @@ package com.george_vi.electroenergetics.content.fuse;
 import com.george_vi.electroenergetics.*;
 import com.george_vi.electroenergetics.content.fuse.fuse_held.FuseHoldable;
 import com.george_vi.electroenergetics.content.wire_spool.WireSpoolItem;
-import com.george_vi.electroenergetics.events.datagen.CEEAdvancement;
-import com.george_vi.electroenergetics.events.datagen.CEEAdvancements;
+import com.george_vi.electroenergetics.events.advancement.CEEAdvancements;
 import com.george_vi.electroenergetics.foundation.base.DirectionalRolledDeviceBlock;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
-import com.simibubi.create.AllSoundEvents;
-import com.simibubi.create.foundation.block.IBE;
-import net.createmod.catnip.data.Pair;
+import com.zurrtum.create.AllSoundEvents;
+import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.catnip.data.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -40,9 +39,9 @@ public class FuseHolderBlock extends DirectionalRolledDeviceBlock<FuseHolderDevi
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (stack.getItem() instanceof WireSpoolItem || CEEItems.EMPTY_SPOOL.isIn(stack))
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
 
         boolean firstSlot = false;
         Vec3 position = hitResult.getLocation().subtract(Vec3.atLowerCornerOf(pos));
@@ -84,7 +83,7 @@ public class FuseHolderBlock extends DirectionalRolledDeviceBlock<FuseHolderDevi
                         AllSoundEvents.CRAFTER_CLICK.playOnServer(level, pos);
                     }
                     be.updateFuses();
-                    return ItemInteractionResult.SUCCESS;
+                    return InteractionResult.SUCCESS;
                 }
             }
         }
@@ -92,7 +91,7 @@ public class FuseHolderBlock extends DirectionalRolledDeviceBlock<FuseHolderDevi
             if (type.isValid(stack)) {
                 if (level.getBlockEntity(pos) instanceof FuseHolderBlockEntity be) {
                     if ((firstSlot ? be.firstFuse : be.secondFuse) != null)
-                        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                        return InteractionResult.TRY_WITH_EMPTY_HAND;
                     CompoundTag tag = new CompoundTag();
                     if (firstSlot)
                         be.firstFuse = Pair.of(type, tag);
@@ -105,23 +104,12 @@ public class FuseHolderBlock extends DirectionalRolledDeviceBlock<FuseHolderDevi
                     stack.shrink(1);
                     AllSoundEvents.CRAFTER_CLICK.playOnServer(level, pos);
                 }
-                return ItemInteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             }
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
-    @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!newState.is(state.getBlock()))
-            if (level.getBlockEntity(pos) instanceof FuseHolderBlockEntity be) {
-                if (be.firstFuse != null)
-                    Containers.dropContents(level, pos, be.firstFuse.getFirst().getDrops(be.firstFuse.getSecond()));
-                if (be.secondFuse != null)
-                    Containers.dropContents(level, pos, be.secondFuse.getFirst().getDrops(be.secondFuse.getSecond()));
-            }
-        super.onRemove(state, level, pos, newState, movedByPiston);
-    }
 
     @Override
     public SimulatedDeviceType<FuseHolderDevice> getDevice() {

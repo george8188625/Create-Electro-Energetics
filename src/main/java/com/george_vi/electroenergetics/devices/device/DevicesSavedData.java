@@ -1,11 +1,16 @@
 package com.george_vi.electroenergetics.devices.device;
 
+import com.george_vi.electroenergetics.CreateElectroEnergetics;
+
+import net.minecraft.world.level.saveddata.SavedDataType;
+
+import com.mojang.serialization.Codec;
+
 import com.george_vi.electroenergetics.CEERegistries;
 import com.mojang.logging.LogUtils;
-import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import net.createmod.catnip.data.Pair;
+import com.zurrtum.create.catnip.data.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -13,7 +18,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 import org.jetbrains.annotations.NotNull;
@@ -35,8 +40,20 @@ public class DevicesSavedData extends SavedData {
         this.DEVICES_BY_FEATURE_TYPE = new ArrayList[DeviceFeatureType.globalID];
     }
 
-    @Override
-    public @NotNull CompoundTag save(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
+    /** Уровень, для которого сейчас создаётся/читается SavedData (в 26.2 конструктор данных не получает уровень). */
+    private static final ThreadLocal<ServerLevel> CURRENT_LEVEL = new ThreadLocal<>();
+
+    private static final Codec<DevicesSavedData> CODEC = CompoundTag.CODEC.xmap(
+            tag -> DevicesSavedData.load(CURRENT_LEVEL.get(), tag),
+            sd -> sd.save(new CompoundTag()));
+
+    private static final SavedDataType<DevicesSavedData> TYPE = new SavedDataType<>(
+            CreateElectroEnergetics.rl("simulated_devices"),
+            () -> new DevicesSavedData(CURRENT_LEVEL.get()),
+            CODEC,
+            null);
+
+    public CompoundTag save(CompoundTag tag) {
         ListTag deviceList = new ListTag();
 
         for (Long2ObjectMap.Entry<SimulatedDevice> e : DEVICES_BY_POS.long2ObjectEntrySet()) {
@@ -44,7 +61,7 @@ public class DevicesSavedData extends SavedData {
             SimulatedDevice device = e.getValue();
             CompoundTag deviceTag = new CompoundTag();
 
-            deviceTag.put("Pos", NbtUtils.writeBlockPos(pos));
+            deviceTag.store("Pos", BlockPos.CODEC, pos);
             deviceTag.putString("ID", device.type.id().toString());
             CompoundTag deviceDataTag = new CompoundTag();
             device.write(deviceDataTag);
@@ -56,20 +73,20 @@ public class DevicesSavedData extends SavedData {
         return tag;
     }
 
-    private static DevicesSavedData load(ServerLevel level, CompoundTag tag, HolderLookup.Provider provider) {
+    private static DevicesSavedData load(ServerLevel level, CompoundTag tag) {
         DevicesSavedData sd = new DevicesSavedData(level);
         sd.DEVICES_BY_POS.clear();
         //noinspection unchecked
         sd.DEVICES_BY_FEATURE_TYPE = new ArrayList[DeviceFeatureType.globalID];
 
-        tag.getList("Devices", Tag.TAG_COMPOUND).forEach(tg -> {
+        tag.getListOrEmpty("Devices").forEach(tg -> {
             CompoundTag deviceTag = (CompoundTag) tg;
             BlockPos pos = readBlockPos(deviceTag, "Pos");
-            ResourceLocation id = null;
+            Identifier id = null;
             try {
-                id = ResourceLocation.parse(deviceTag.getString("ID"));
+                id = Identifier.parse(deviceTag.getStringOr("ID", ""));
 
-                SimulatedDeviceType<?> deviceType = CEERegistries.SIMULATED_DEVICE_TYPE.get(id);
+                SimulatedDeviceType<?> deviceType = CEERegistries.SIMULATED_DEVICE_TYPE.getValue(id);
                 if (deviceType == null)
                     throw new IllegalStateException("No device with id: " + id);
                 if (sd.DEVICES_BY_POS.containsKey(pos.asLong()))
@@ -77,7 +94,7 @@ public class DevicesSavedData extends SavedData {
 
                 SimulatedDevice device = deviceType.create(level, pos, sd);
 
-                device.read(deviceTag.getCompound("Data"));
+                device.read(deviceTag.getCompoundOrEmpty("Data"));
                 sd.DEVICES_BY_POS.put(pos.asLong(), device);
 
                 for (DeviceFeatureType featureType : getFeatureTypesOf(device)) {
@@ -98,8 +115,12 @@ public class DevicesSavedData extends SavedData {
     }
 
     public static DevicesSavedData load(ServerLevel level) {
-        return level.getDataStorage()
-                .computeIfAbsent(new Factory<>(() -> new DevicesSavedData(level), (tag, provider) -> DevicesSavedData.load(level, tag, provider)), "simulated_devices");
+        CURRENT_LEVEL.set(level);
+        try {
+            return level.getDataStorage().computeIfAbsent(TYPE);
+        } finally {
+            CURRENT_LEVEL.remove();
+        }
     }
 
     public Deque<Pair<BlockPos, SimulatedDevice>> devicesToAddSable = new ArrayDeque<>();
@@ -219,25 +240,15 @@ public class DevicesSavedData extends SavedData {
         return new ArrayList<>(collection);
     }
 
-    public static void moveSubLevelDevices(SubLevelAssemblyHelper.AssemblyTransform transform,
-                                           Iterable<BlockPos> blocks, DevicesSavedData devicesSD) {
-        for (BlockPos originalPos : blocks) {
-            BlockPos destinationPos = transform.apply(originalPos);
-            SimulatedDevice device = devicesSD.getDevice(originalPos);
-
-            // It's deferred to make sure the device addition doesn't cause the wires to break.
-            if (device != null)
-                devicesSD.devicesToAddSable.add(Pair.of(destinationPos, device));
-        }
-    }
+    // TODO(после релиза): moveSubLevelDevices (Sable SubLevelAssemblyHelper) вернётся вместе с интеграцией Sable.
 
     // Backwards compatible with 1.20
     // Credit: Taken from Create
     public static BlockPos readBlockPos(CompoundTag nbt, String key) {
-        Optional<BlockPos> pos = NbtUtils.readBlockPos(nbt, key);
+        Optional<BlockPos> pos = nbt.read(key, BlockPos.CODEC);
         if (pos.isPresent())
             return pos.get();
-        CompoundTag oldTag = nbt.getCompound(key);
-        return new BlockPos(oldTag.getInt("X"), oldTag.getInt("Y"), oldTag.getInt("Z"));
+        CompoundTag oldTag = nbt.getCompoundOrEmpty(key);
+        return new BlockPos(oldTag.getIntOr("X", 0), oldTag.getIntOr("Y", 0), oldTag.getIntOr("Z", 0));
     }
 }

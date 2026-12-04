@@ -1,16 +1,18 @@
 package com.george_vi.electroenergetics.ponder;
 
+import net.minecraft.util.LightCoordsUtil;
+
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.foundation.QuadraticWireHelper;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
-import net.createmod.catnip.animation.AnimationTickHolder;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.ponder.api.level.PonderLevel;
-import net.createmod.ponder.foundation.element.AnimatedSceneElementBase;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
+import com.zurrtum.create.catnip.math.VecHelper;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
+import com.zurrtum.create.client.ponder.api.level.PonderLevel;
+import com.zurrtum.create.client.ponder.foundation.element.AnimatedSceneElementBase;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -33,14 +35,14 @@ public class CurrentVisualizationPonderElement extends AnimatedSceneElementBase 
     }
 
     @Override
-    protected void renderLast(PonderLevel world, MultiBufferSource buffer, GuiGraphics graphics, float fade, float pt) {
+    protected void renderLast(net.minecraft.client.renderer.entity.EntityRenderDispatcher entityRenderManager, net.minecraft.client.renderer.item.ItemModelResolver itemModelManager, PonderLevel world, SubmitNodeCollector queue, net.minecraft.client.renderer.state.level.CameraRenderState cameraRenderState, com.mojang.blaze3d.vertex.PoseStack ms, float fade, float pt) {
         Vec3 pos1 = node1.getPosition(world);
         Vec3 pos2 = node2.getPosition(world);
 
         if (pos1 == null)
-            pos1 = node1.sourcePos().getCenter();
+            pos1 = Vec3.atCenterOf(node1.sourcePos());
         if (pos2 == null)
-            pos2 = node2.sourcePos().getCenter();
+            pos2 = Vec3.atCenterOf(node2.sourcePos());
 
         float progress = speed == 0 ? 0 : (AnimationTickHolder.getRenderTime(world) % (1 / (speed / 10)) + offset) * (speed / 10);
 
@@ -52,13 +54,13 @@ public class CurrentVisualizationPonderElement extends AnimatedSceneElementBase 
             Vec3 nextPoint = i == points.size() - 1 ? pos2 : points.get(i + 1);
             Vec3 position = VecHelper.lerp(progress, point, nextPoint);
 
-            CachedBuffers.block(valid ? Blocks.YELLOW_CONCRETE.defaultBlockState() : Blocks.RED_CONCRETE.defaultBlockState())
+            CachedBuffers.block(valid ? Blocks.CONCRETE.yellow().defaultBlockState() : Blocks.CONCRETE.red().defaultBlockState())
                     .translate(position)
                     .scale(0.1875f + 0.0001f)
                     .uncenter()
                     .disableDiffuse()
-                    .light(LightTexture.FULL_BRIGHT)
-                    .renderInto(graphics.pose(), buffer.getBuffer(RenderType.solid()));
+                    .light(LightCoordsUtil.FULL_BRIGHT)
+                    .submit(ms, queue);
         }
     }
 }

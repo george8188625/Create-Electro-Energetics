@@ -8,8 +8,8 @@ import com.george_vi.electroenergetics.foundation.nodes.NodeConnectionPoint;
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
 import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.net.base.ServerboundPacketPayload;
+import com.zurrtum.create.catnip.math.VecHelper;
+import com.george_vi.electroenergetics.foundation.net.ServerboundPacketPayload;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -51,10 +51,10 @@ public record ChangeLengthWirePacket(NodeConnectionPoint point, byte delta) impl
         Vec3 pos2 = connection.node2().getPosition(level);
 
         if (pos1 == null)
-            pos1 = connection.node1().sableSourcePos(level).getCenter();
+            pos1 = Vec3.atCenterOf(connection.node1().sableSourcePos(level));
 
         if (pos2 == null)
-            pos2 = connection.node1().sableSourcePos(level).getCenter();
+            pos2 = Vec3.atCenterOf(connection.node1().sableSourcePos(level));
 
         double distance = pos1.distanceTo(pos2);
 
@@ -81,7 +81,7 @@ public record ChangeLengthWirePacket(NodeConnectionPoint point, byte delta) impl
         }
 
         if (sd.wireSimulationState.relocateConnection(connection, connectionData)) {
-            Vec3 pos = VecHelper.lerp(0.5f, connection.node1().sableSourcePos(level).getCenter(), connection.node2().sableSourcePos(level).getCenter());
+            Vec3 pos = VecHelper.lerp(0.5f, Vec3.atCenterOf(connection.node1().sableSourcePos(level)), Vec3.atCenterOf(connection.node2().sableSourcePos(level)));
             Containers.dropItemStack(level, pos.x, pos.y, pos.z, new ItemStack(sd.removeConnection(connection).wireType().getDrops(), CEEConfigs.server().wiresPerSpool.get()));
         } else
             sd.wireSync.handleWireAdded(connection, connectionData);

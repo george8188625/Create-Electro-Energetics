@@ -1,5 +1,13 @@
 package com.george_vi.electroenergetics.foundation;
 
+import java.util.List;
+
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.mojang.serialization.Codec;
+
 import net.minecraft.nbt.CompoundTag;
 
 import java.util.Arrays;
@@ -33,13 +41,13 @@ public class RMSHolder {
         return rms;
     }
 
-    public void read(CompoundTag tag, String key) {
-        long[] arr = tag.getLongArray(key);
+    public void read(ValueInput tag, String key) {
+        List<Long> arr = tag.read(key, Codec.LONG.listOf()).orElse(List.of());
 
-        for (int i = 0; i < Math.min(arr.length, windowSize); i++)
-            values[i] = Double.longBitsToDouble(arr[i]);
+        for (int i = 0; i < Math.min(arr.size(), windowSize); i++)
+            values[i] = Double.longBitsToDouble(arr.get(i));
 
-        pointer = tag.getInt(key + "Pointer") % windowSize;
+        pointer = tag.getIntOr(key + "Pointer", 0) % windowSize;
 
         double sum = 0;
         for (int i = 0; i < windowSize; i++)
@@ -48,9 +56,32 @@ public class RMSHolder {
         rms = Math.sqrt(sum);
     }
 
+    public void write(ValueOutput tag, String key) {
+        tag.store(key, Codec.LONG.listOf(), Arrays.stream(values).mapToLong(Double::doubleToRawLongBits).boxed().toList());
+        tag.putInt(key + "Pointer", pointer);
+    }
+
+    public void read(CompoundTag tag, String key) {
+        long[] arr = tag.getLongArray(key).orElse(new long[0]);
+
+        for (int i = 0; i < Math.min(arr.length, windowSize); i++)
+            values[i] = Double.longBitsToDouble(arr[i]);
+
+        pointer = tag.getIntOr(key + "Pointer", 0) % windowSize;
+        recompute();
+    }
+
     public void write(CompoundTag tag, String key) {
         tag.putLongArray(key, Arrays.stream(values).mapToLong(Double::doubleToRawLongBits).toArray());
         tag.putInt(key + "Pointer", pointer);
+    }
+
+    private void recompute() {
+        double sum = 0;
+        for (int i = 0; i < windowSize; i++)
+            sum += values[i] * values[i];
+        sum /= windowSize;
+        rms = Math.sqrt(sum);
     }
 
     public double getSigned() {

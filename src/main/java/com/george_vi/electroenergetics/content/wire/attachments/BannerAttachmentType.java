@@ -1,16 +1,17 @@
 package com.george_vi.electroenergetics.content.wire.attachments;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.content.wire.WireAttachment;
 import com.george_vi.electroenergetics.content.wire.WireAttachmentType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
-import dev.engine_room.flywheel.lib.transform.PoseTransformStack;
-import dev.engine_room.flywheel.lib.transform.TransformStack;
+import com.zurrtum.create.client.flywheel.lib.transform.PoseTransformStack;
+import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BannerRenderer;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -24,8 +25,8 @@ import net.minecraft.world.level.block.BannerBlock;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.List;
 
@@ -40,9 +41,9 @@ public class BannerAttachmentType extends WireAttachmentType {
         return 2f;
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     @Override
-    public void render(PoseStack pose, MultiBufferSource buffer, WireAttachment attachment, Vec3 pos, int light, float pitch) {
+    public void render(PoseStack pose, SubmitNodeCollector queue, WireAttachment attachment, Vec3 pos, int light, float pitch) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null)
             return;
@@ -56,33 +57,34 @@ public class BannerAttachmentType extends WireAttachmentType {
 
         if (pattern == null)
             pattern = BannerPatternLayers.EMPTY;
-        ModelPart flag = mc.getEntityModels().bakeLayer(ModelLayers.BANNER).getChild("flag");
-        DyeColor color = DyeColor.byName(attachment.data.getString("BaseColor"), DyeColor.WHITE);
+        net.minecraft.client.model.object.banner.BannerFlagModel flag = new net.minecraft.client.model.object.banner.BannerFlagModel(mc.getEntityModels().bakeLayer(ModelLayers.STANDING_BANNER_FLAG));
+        DyeColor color = DyeColor.byName(attachment.data.getStringOr("BaseColor", ""), DyeColor.WHITE);
 
         PoseTransformStack msr = TransformStack.of(pose);
         msr.pushPose();
         msr.rotateXDegrees(180);
         msr.rotateYDegrees(90.1f);
-        renderChain(pose, buffer, light);
+        renderChain(pose, queue, light);
         msr.popPose();
         msr.scale(0.66f);
 
         msr.translate(0, 0.375, 0.07);
-        BannerRenderer.renderPatterns(pose, buffer, light, OverlayTexture.NO_OVERLAY, flag, ModelBakery.BANNER_BASE, true, color, pattern);
+        BannerRenderer.submitPatterns(mc.getAtlasManager(), pose, queue, light, OverlayTexture.NO_OVERLAY, flag, 0f, true, color, pattern, null);
         msr.translate(0, 0, -0.07);
         msr.rotateYDegrees(180);
         msr.translate(0, 0, 0.07);
-        BannerRenderer.renderPatterns(pose, buffer, light, OverlayTexture.NO_OVERLAY, flag, ModelBakery.BANNER_BASE, true, color, pattern);
+        BannerRenderer.submitPatterns(mc.getAtlasManager(), pose, queue, light, OverlayTexture.NO_OVERLAY, flag, 0f, true, color, pattern, null);
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     @Override
-    public void render(PoseStack pose, MultiBufferSource buffer, LevelRenderer levelRenderer, WireAttachment attachment, Vec3 pos, int light, float pitch) {
-        Frustum frustum = levelRenderer.getFrustum();
+    public void render(PoseStack pose, SubmitNodeCollector queue, LevelRenderer levelRenderer, WireAttachment attachment, Vec3 pos, int light, float pitch) {
+        Frustum frustum = com.george_vi.electroenergetics.client.WireRenderer.frustum();
+        if (frustum == null) return;
         if (!frustum.isVisible(AABB.ofSize(pos, 1.2f, 4, 1.2f).setMaxY(pos.y())))
             return;
 
-        render(pose, buffer, attachment, pos, light, pitch);
+        render(pose, queue, attachment, pos, light, pitch);
     }
 
     @Override
@@ -96,8 +98,8 @@ public class BannerAttachmentType extends WireAttachmentType {
         if (pattern == null)
             pattern = BannerPatternLayers.EMPTY;
 
-        DyeColor color = DyeColor.byName(attachment.data.getString("BaseColor"), DyeColor.WHITE);
-        ItemStack stack = BannerBlock.byColor(color).asItem().getDefaultInstance();
+        DyeColor color = DyeColor.byName(attachment.data.getStringOr("BaseColor", ""), DyeColor.WHITE);
+        ItemStack stack = net.minecraft.world.level.block.Blocks.BANNER.pick(color).asItem().getDefaultInstance();
         stack.set(DataComponents.BANNER_PATTERNS, pattern);
         return List.of(stack);
     }
@@ -113,8 +115,8 @@ public class BannerAttachmentType extends WireAttachmentType {
         if (pattern == null)
             pattern = BannerPatternLayers.EMPTY;
 
-        DyeColor color = DyeColor.byName(attachment.data.getString("BaseColor"), DyeColor.WHITE);
-        ItemStack stack = BannerBlock.byColor(color).asItem().getDefaultInstance();
+        DyeColor color = DyeColor.byName(attachment.data.getStringOr("BaseColor", ""), DyeColor.WHITE);
+        ItemStack stack = net.minecraft.world.level.block.Blocks.BANNER.pick(color).asItem().getDefaultInstance();
         stack.set(DataComponents.BANNER_PATTERNS, pattern);
         return List.of(stack);
     }

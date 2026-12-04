@@ -8,12 +8,12 @@ import com.george_vi.electroenergetics.content.railway_electrification.sound_eff
 import com.george_vi.electroenergetics.mixin_interfaces.ICEETrainExtension;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.simibubi.create.content.trains.entity.Train;
-import com.simibubi.create.content.trains.graph.DimensionPalette;
-import com.simibubi.create.content.trains.graph.TrackGraph;
+import com.zurrtum.create.content.trains.entity.Train;
+import com.zurrtum.create.content.trains.graph.DimensionPalette;
+import com.zurrtum.create.content.trains.graph.TrackGraph;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -54,38 +54,34 @@ public class TrainMixin implements ICEETrainExtension {
         return electroenergetics$electricTrainData;
     }
 
-    // Wrap method so its compatible with Create: Power Loader
-    @WrapMethod(method = "write")
-    public CompoundTag electroEnergetics$write(DimensionPalette dimensions, HolderLookup.Provider registries, @NotNull Operation<CompoundTag> original) {
-        CompoundTag tag = original.call(dimensions, registries);
-        ResourceLocation id = CEERegistries.ELECTRIC_TRAIN_SOUND_TYPE.getKey(electroenergetics$soundType);
+    @org.spongepowered.asm.mixin.injection.Inject(method = "write", at = @org.spongepowered.asm.mixin.injection.At("TAIL"))
+    public void electroEnergetics$write(net.minecraft.world.level.storage.ValueOutput view, DimensionPalette dimensions, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        Identifier id = CEERegistries.ELECTRIC_TRAIN_SOUND_TYPE.getKey(electroenergetics$soundType);
         if (id != null)
-            tag.putString("CEETrainSoundType", id.toString());
-        tag.putInt("CEEAccumulators", electroenergetics$electricTrainData.accumulators);
-        tag.putDouble("CEEAccumulatorCharge", electroenergetics$electricTrainData.accumulatorCharge);
-        tag.putBoolean("CEECreativeSource", electroenergetics$electricTrainData.hasCreativeSource);
-        tag.putDouble("CEELastVoltage", electroenergetics$electricTrainData.lastVoltage);
-        return tag;
+            view.putString("CEETrainSoundType", id.toString());
+        view.putInt("CEEAccumulators", electroenergetics$electricTrainData.accumulators);
+        view.putDouble("CEEAccumulatorCharge", electroenergetics$electricTrainData.accumulatorCharge);
+        view.putBoolean("CEECreativeSource", electroenergetics$electricTrainData.hasCreativeSource);
+        view.putDouble("CEELastVoltage", electroenergetics$electricTrainData.lastVoltage);
     }
 
-    // Wrap method so its compatible with Create: Power Loader
     @WrapMethod(method = "read")
-    private static Train electroEnergetics$read(CompoundTag tag, HolderLookup.Provider registries, Map<UUID, TrackGraph> trackNetworks, DimensionPalette dimensions, Operation<Train> original) {
-        Train originalTrain = original.call(tag, registries, trackNetworks, dimensions);
-        String id = tag.getString("CEETrainSoundType");
-        ResourceLocation location = ResourceLocation.tryParse(id);
+    private static Train electroEnergetics$read(net.minecraft.world.level.storage.ValueInput tag, Map<UUID, TrackGraph> trackNetworks, DimensionPalette dimensions, Operation<Train> original) {
+        Train originalTrain = original.call(tag, trackNetworks, dimensions);
+        String id = tag.getStringOr("CEETrainSoundType", "");
+        Identifier location = Identifier.tryParse(id);
         ElectricTrainSoundType soundType = null;
         if (location != null)
-            soundType = CEERegistries.ELECTRIC_TRAIN_SOUND_TYPE.get(location);
+            soundType = CEERegistries.ELECTRIC_TRAIN_SOUND_TYPE.getValue(location);
         if (soundType == null)
             soundType = CEEElectricTrainSoundTypes.MODERN.get();
         ICEETrainExtension train = (ICEETrainExtension) originalTrain;
         train.setSoundType(soundType);
         ElectricTrainData electricTrainData = train.getElectricTrainData();
-        electricTrainData.accumulators = tag.getInt("CEEAccumulators");
-        electricTrainData.accumulatorCharge = tag.getDouble("CEEAccumulatorCharge");
-        electricTrainData.hasCreativeSource = tag.getBoolean("CEECreativeSource");
-        electricTrainData.lastVoltage = tag.getDouble("CEELastVoltage");
+        electricTrainData.accumulators = tag.getIntOr("CEEAccumulators", 0);
+        electricTrainData.accumulatorCharge = tag.getDoubleOr("CEEAccumulatorCharge", 0.0);
+        electricTrainData.hasCreativeSource = tag.getBooleanOr("CEECreativeSource", false);
+        electricTrainData.lastVoltage = tag.getDoubleOr("CEELastVoltage", 0.0);
         return originalTrain;
     }
 }

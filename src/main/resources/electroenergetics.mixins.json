@@ -3,11 +3,10 @@
   "minVersion": "0.8",
   "priority": 1234,
   "package": "com.george_vi.electroenergetics.mixins",
-  "refmap": "electroenergetics.refmap.json",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "plugin": "com.george_vi.electroenergetics.CEEMixinPlugin",
   "client": [
-    "CarriageSoundsMixin",
+    "CarriageAudioBehaviourMixin",
     "HumanoidModelMixin",
     "ItemInHandRendererMixin",
     "LevelRendererAccessor",
@@ -19,10 +18,10 @@
     "defaultRequire": 1
   },
   "mixins": [
+    "BlockEntityTypeAccessor",
     "BlockStateBaseMixin",
     "CarriageContraptionMixin",
     "CarriageMixin",
-    "ComparatorBlockMixin",
     "FluidPropagatorMixin",
     "LevelChunkMixin",
     "LivingEntityMixin",
@@ -30,8 +29,6 @@
     "SchematicLevelMixin",
     "SchematicPrinterMixin",
     "StructureTemplateMixin",
-    "SubLevelAssemblyHelperMixin",
-    "TrainMixin",
-    "compat.ElectricFanBlockEntityMixin"
+    "TrainMixin"
   ]
 }

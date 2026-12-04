@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.simulation.infrastructure.detached_nodes;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.simulation.infrastructure.InWorldNodeData;
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
@@ -10,7 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -22,6 +26,11 @@ public class DetachedNodeEntity extends Entity {
 
     public DetachedNodeEntity(EntityType<?> entityType, Level level) {
         super(entityType, level);
+    }
+
+    @Override
+    public boolean hurtServer(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        return false;
     }
 
     @Override
@@ -90,7 +99,7 @@ public class DetachedNodeEntity extends Entity {
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(@org.jetbrains.annotations.Nullable net.minecraft.world.entity.Entity entity) {
         return true;
     }
 
@@ -101,7 +110,7 @@ public class DetachedNodeEntity extends Entity {
 
     // from Boat
     public static boolean canVehicleCollide(Entity vehicle, Entity entity) {
-        return (entity.canBeCollidedWith() || entity.isPushable()) && !vehicle.isPassengerOfSameVehicle(entity);
+        return (entity.canBeCollidedWith(vehicle) || entity.isPushable()) && !vehicle.isPassengerOfSameVehicle(entity);
     }
 
     @Override
@@ -132,12 +141,12 @@ public class DetachedNodeEntity extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
-        detachedNodeID = tag.getInt("DetachedNodeID");
+    protected void readAdditionalSaveData(@NotNull ValueInput tag) {
+        detachedNodeID = tag.getIntOr("DetachedNodeID", 0);
     }
 
     @Override
-    protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
+    protected void addAdditionalSaveData(@NotNull ValueOutput tag) {
         tag.putInt("DetachedNodeID", detachedNodeID);
     }
 }

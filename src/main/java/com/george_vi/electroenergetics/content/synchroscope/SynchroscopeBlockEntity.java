@@ -1,13 +1,17 @@
 package com.george_vi.electroenergetics.content.synchroscope;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.simibubi.create.api.equipment.goggles.IHaveHoveringInformation;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.item.TooltipHelper;
-import com.simibubi.create.foundation.utility.CreateLang;
-import net.createmod.catnip.animation.LerpedFloat;
-import net.createmod.catnip.lang.FontHelper;
+import com.zurrtum.create.client.api.goggles.IHaveHoveringInformation;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.item.TooltipHelper;
+import com.zurrtum.create.client.foundation.utility.CreateLang;
+import com.zurrtum.create.catnip.animation.LerpedFloat;
+import com.zurrtum.create.client.catnip.lang.FontHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -36,7 +40,7 @@ public class SynchroscopeBlockEntity extends SmartBlockEntity implements IHaveHo
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
 
     }
 
@@ -67,23 +71,23 @@ public class SynchroscopeBlockEntity extends SmartBlockEntity implements IHaveHo
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
 
         if (clientPacket) {
             prevPhaseOffset = phaseOffset;
             tickLength = Math.max(1, counter);
             counter = 0;
         }
-        phaseOffset = tag.getFloat("PhaseOffset");
-        validConnection = tag.getBoolean("ValidConnection");
+        phaseOffset = tag.getFloatOr("PhaseOffset", 0f);
+        validConnection = tag.getBooleanOr("ValidConnection", false);
 
         smoothPhase.chase(phaseOffset, 0.2f, LerpedFloat.Chaser.EXP);
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putFloat("PhaseOffset", phaseOffset);
         tag.putBoolean("ValidConnection", validConnection);
     }

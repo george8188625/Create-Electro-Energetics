@@ -97,15 +97,15 @@ public class VariacDevice extends SimpleElectricalDevice {
     public void update() {
         super.update();
 
-        oilLogged = level.getFluidState(pos).is(CEEFluids.TRANSFORMER_OIL.get().getSource());
+        oilLogged = level.getFluidState(pos).is(CEEFluids.TRANSFORMER_OIL.still);
     }
 
     @Override
     public void read(CompoundTag tag) {
-        this.ratio = tag.getDouble("Ratio");
-        this.temp = tag.getFloat("Temp");
-        this.progress = tag.getFloat("Progress");
-        this.oilLogged = tag.getBoolean("OilLogged");
+        this.ratio = tag.getDoubleOr("Ratio", 0.0);
+        this.temp = tag.getFloatOr("Temp", 0f);
+        this.progress = tag.getFloatOr("Progress", 0f);
+        this.oilLogged = tag.getBooleanOr("OilLogged", false);
     }
 
     @Override

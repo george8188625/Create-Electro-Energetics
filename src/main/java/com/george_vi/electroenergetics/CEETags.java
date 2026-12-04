@@ -2,7 +2,7 @@ package com.george_vi.electroenergetics;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -11,18 +11,18 @@ import net.minecraft.world.level.material.Fluid;
 import org.jetbrains.annotations.NotNull;
 
 public class CEETags {
-    public static final TagKey<Item> ELECTRUM_WIRE = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "wires/electrum"));
-    public static final TagKey<Item> ELECTRUM_NUGGET = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "nuggets/electrum"));
-    public static final TagKey<Item> COPPER_WIRE = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "wires/copper"));
-    public static final TagKey<Item> COPPER_NUGGET = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "nuggets/copper"));
-    public static final TagKey<Item> COPPER_PLATE = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "plates/copper"));
-    public static final TagKey<Item> ZINC_INGOT = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "ingots/zinc"));
-    public static final TagKey<Item> IRON_WIRE = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "wires/iron"));
-    public static final TagKey<Item> IRON_NUGGET = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "nuggets/iron"));
-    public static final TagKey<Item> IRON_INGOT = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "ingots/iron"));
-    public static final TagKey<Item> IRON_PLATE = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "plates/iron"));
+    public static final TagKey<Item> ELECTRUM_WIRE = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "wires/electrum"));
+    public static final TagKey<Item> ELECTRUM_NUGGET = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "nuggets/electrum"));
+    public static final TagKey<Item> COPPER_WIRE = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "wires/copper"));
+    public static final TagKey<Item> COPPER_NUGGET = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "nuggets/copper"));
+    public static final TagKey<Item> COPPER_PLATE = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "plates/copper"));
+    public static final TagKey<Item> ZINC_INGOT = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "ingots/zinc"));
+    public static final TagKey<Item> IRON_WIRE = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "wires/iron"));
+    public static final TagKey<Item> IRON_NUGGET = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "nuggets/iron"));
+    public static final TagKey<Item> IRON_INGOT = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "ingots/iron"));
+    public static final TagKey<Item> IRON_PLATE = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "plates/iron"));
     public static final TagKey<Item> ELECTRIC_MOTORS = TagKey.create(Registries.ITEM, CreateElectroEnergetics.rl("electric_motors"));
-    public static final TagKey<Fluid> PLANT_OIL = TagKey.create(Registries.FLUID, ResourceLocation.fromNamespaceAndPath("c", "plantoil"));
+    public static final TagKey<Fluid> PLANT_OIL = TagKey.create(Registries.FLUID, Identifier.fromNamespaceAndPath("c", "plantoil"));
     public static final TagKey<Item> WIRE_ATTACHMENT = TagKey.create(Registries.ITEM, CreateElectroEnergetics.rl("wire_attachment"));
     public static final TagKey<Item> HIDE_ON_LINEMANS_STICK = TagKey.create(Registries.ITEM, CreateElectroEnergetics.rl("hide_on_linemans_stick"));
     public static final TagKey<Item> ELECTRICAL_PANEL_ATTACHMENT = TagKey.create(Registries.ITEM, CreateElectroEnergetics.rl("electrical_panel_attachment"));
@@ -85,11 +85,11 @@ public class CEETags {
     public static final TagKey<Item> SEE_NODE_DATA = TagKey.create(Registries.ITEM, CreateElectroEnergetics.rl("see_node_data"));
 
     // Tags for sable compatibility:
-    public static final TagKey<Block> SUPER_LIGHT = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("sable", "super_light"));
-    public static final TagKey<Block> LIGHT = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("sable", "light"));
+    public static final TagKey<Block> SUPER_LIGHT = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("sable", "super_light"));
+    public static final TagKey<Block> LIGHT = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("sable", "light"));
 
     // Tags for Farmer's Delight compatibility
-    public static final TagKey<Block> FD_HEAT_SOURCES = TagKey.create(BuiltInRegistries.BLOCK.key(), ResourceLocation.fromNamespaceAndPath("farmersdelight", "heat_sources"));
+    public static final TagKey<Block> FD_HEAT_SOURCES = TagKey.create(BuiltInRegistries.BLOCK.key(), Identifier.fromNamespaceAndPath("farmersdelight", "heat_sources"));
 
     public static @NotNull Item itemFromTag(TagKey<Item> tag) {
         var it = BuiltInRegistries.ITEM.getTagOrEmpty(tag).iterator();

@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
-      "item": "electroenergetics:connector"
-    },
-    "S": {
-      "tag": "c:plates/iron"
-    },
-    "c": {
-      "item": "electroenergetics:copper_wire_spool"
-    }
+    "C": "electroenergetics:connector",
+    "S": "#c:plates/iron",
+    "c": "electroenergetics:copper_wire_spool"
   },
   "pattern": [
     " S ",

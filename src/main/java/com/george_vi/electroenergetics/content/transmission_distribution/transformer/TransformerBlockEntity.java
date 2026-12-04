@@ -1,22 +1,27 @@
 package com.george_vi.electroenergetics.content.transmission_distribution.transformer;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.CreateElectroEnergetics;
 import com.george_vi.electroenergetics.content.ElectricHumSoundInstance;
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.google.common.collect.ImmutableList;
-import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsFormatter;
-import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
-import net.createmod.catnip.data.Couple;
-import net.createmod.catnip.lang.Lang;
-import net.createmod.catnip.lang.LangNumberFormat;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.platform.CatnipServices;
+import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
+import com.george_vi.electroenergetics.foundation.scroll_value.IntServerScrollValueBehaviour;
+import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollValueBehaviour;
+import com.zurrtum.create.catnip.data.Couple;
+import com.zurrtum.create.client.catnip.lang.Lang;
+import com.zurrtum.create.client.catnip.lang.LangNumberFormat;
+import com.zurrtum.create.catnip.math.VecHelper;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -32,8 +37,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.List;
 
@@ -44,14 +49,14 @@ public class TransformerBlockEntity extends SmartBlockEntity implements IHaveGog
         setLazyTickRate(20);
     }
 
-    protected ScrollValueBehaviour ratio;
+    protected ServerScrollValueBehaviour ratio;
     protected double power;
     protected double lastSentPower = -1;
     protected double primaryVoltage;
     protected double secondaryVoltage;
 
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected ElectricHumSoundInstance soundInstance;
 
     @Override
@@ -95,27 +100,28 @@ public class TransformerBlockEntity extends SmartBlockEntity implements IHaveGog
     @Override
     public void tick() {
         super.tick();
-        if (!level.isClientSide)
+        if (!level.isClientSide())
             if (Math.abs(lastSentPower - power) > 100) {
                 lastSentPower = power;
                 sendData();
             }
 
-        if (!level.isClientSide)
+        if (!level.isClientSide())
             return;
 
-        CatnipServices.PLATFORM.executeOnClientOnly(() -> this::tickAudio);
+        if (level != null && level.isClientSide())
+            tickAudio();
     }
 
     @Override
     public void lazyTick() {
-        if (level.isClientSide)
+        if (level.isClientSide())
             return;
         lastSentPower = power;
         sendData();
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected void tickAudio() {
 
         if (power > 100) {
@@ -131,24 +137,14 @@ public class TransformerBlockEntity extends SmartBlockEntity implements IHaveGog
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
 
-        ratio = new ScrollValueBehaviour(CEELang.translate("transformer.ratio").component(),
-                this, new ValueBox()) {
-            @Override
-            public ValueSettingsBoard createBoard(Player player, BlockHitResult hitResult) {
-                return new ValueSettingsBoard(label, max, ratios.length / 11, ImmutableList.of(CEELang.translate("transformer.ratio_symbol").component()),
-                        new ValueSettingsFormatter(valueSettings -> Component.literal(indexToRatioString(valueSettings.value()))));
-            }
-        };
-        ratio.between(0, ratios.length * 2);
-        ratio.value = ratios.length;
-        ratio.withFormatter(TransformerBlockEntity::indexToRatioString);
+        ratio = new IntServerScrollValueBehaviour(this, 0, ratios.length * 2, ratios.length);
         ratio.withCallback(i -> this.updateRatio());
         behaviours.add(ratio);
     }
 
-    static String indexToRatioString(int i) {
+    public static String indexToRatioString(int i) {
         if (i == ratios.length)
             return "1 / 1";
         if (i > ratios.length) {
@@ -160,7 +156,7 @@ public class TransformerBlockEntity extends SmartBlockEntity implements IHaveGog
         }
     }
 
-    static double indexToRatio(int i) {
+    public static double indexToRatio(int i) {
         if (i == ratios.length)
             return 1;
         if (i > ratios.length) {
@@ -178,12 +174,12 @@ public class TransformerBlockEntity extends SmartBlockEntity implements IHaveGog
         TransformerDevice device = DevicesSavedData.load(sl).getDevice(worldPosition, TransformerDevice.class);
 
         if (device != null)
-            device.ratio = indexToRatio(ratio.value);
+            device.ratio = indexToRatio(ratio.getValue());
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         if (clientPacket) {
             tag.putDouble("Power", power);
             tag.putDouble("PV", primaryVoltage);
@@ -192,16 +188,16 @@ public class TransformerBlockEntity extends SmartBlockEntity implements IHaveGog
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         if (clientPacket) {
-            power = tag.getDouble("Power");
-            primaryVoltage = tag.getDouble("PV");
-            secondaryVoltage = tag.getDouble("SV");
+            power = tag.getDoubleOr("Power", 0.0);
+            primaryVoltage = tag.getDoubleOr("PV", 0.0);
+            secondaryVoltage = tag.getDoubleOr("SV", 0.0);
         }
     }
 
-    static class ValueBox extends ValueBoxTransform.Sided {
+    public static class ValueBox extends ValueBoxTransform.Sided {
 
         @Override
         protected Vec3 getSouthLocation() {
@@ -209,8 +205,8 @@ public class TransformerBlockEntity extends SmartBlockEntity implements IHaveGog
         }
 
         @Override
-        public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-            return super.getLocalOffset(level, pos, state);
+        public Vec3 getLocalOffset(BlockState state) {
+            return super.getLocalOffset(state);
         }
 
         @Override
@@ -220,7 +216,7 @@ public class TransformerBlockEntity extends SmartBlockEntity implements IHaveGog
     }
 
     @SuppressWarnings("unchecked")
-    static Couple<Integer>[] ratios = new Couple[]{
+    public static Couple<Integer>[] ratios = new Couple[]{
             Couple.create(9, 10),
             Couple.create(8, 9),
             Couple.create(7, 8),

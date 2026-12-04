@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.electrical_panel.attachments;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEDataComponents;
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.CEESoundEvents;
@@ -13,16 +15,15 @@ import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.george_vi.electroenergetics.simulation.electrical_properties.ElectricalProperties;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.AllItems;
-import net.createmod.catnip.platform.CatnipServices;
-import net.createmod.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import com.zurrtum.create.AllItems;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
@@ -40,9 +41,10 @@ public class MCBPanelAttachment extends PanelAttachment {
         super(type);
     }
 
+    @net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
     @Override
     public void render(ElectricalPanelBlockEntity be, float partialTicks, PoseStack ms,
-                       MultiBufferSource buffer, int light, int overlay) {
+                       SubmitNodeCollector queue, int light, int overlay) {
         transformPose(ms, be);
 
         CachedBuffers.partial(isClosed ?
@@ -50,7 +52,7 @@ public class MCBPanelAttachment extends PanelAttachment {
                                 CEEPartialModels.PANEL_ATTACHMENT_MCB_OPEN,
                         be.getBlockState())
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                .submit(ms, queue);
     }
 
     @Override
@@ -77,12 +79,12 @@ public class MCBPanelAttachment extends PanelAttachment {
 
             if (level.isLoaded(pos)) {
                 sendData();
-                CatnipServices.NETWORK.sendToClientsAround((ServerLevel) level, sparkPos, 40, new SendSparkPacket(sparkPos, SendSparkPacket.SparkSize.MEDIUM));
+                CEENetwork.sendToClientsAround((ServerLevel) level, sparkPos, 40, new SendSparkPacket(sparkPos, SendSparkPacket.SparkSize.MEDIUM));
             }
         }
 
         if (current > 30 && !isClosed) {
-            CatnipServices.NETWORK.sendToClientsAround((ServerLevel) level, sparkPos, 40, new SendSparkPacket(sparkPos, SendSparkPacket.SparkSize.SMALL));
+            CEENetwork.sendToClientsAround((ServerLevel) level, sparkPos, 40, new SendSparkPacket(sparkPos, SendSparkPacket.SparkSize.SMALL));
         }
 
         this.behaviour.isClosed = isClosed;
@@ -90,18 +92,18 @@ public class MCBPanelAttachment extends PanelAttachment {
     }
 
     @Override
-    public ItemInteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    public InteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (stack.getItem() instanceof WireSpoolItem ||
                 stack.getItem() instanceof EmptySpoolItem ||
-                AllItems.WRENCH.isIn(stack))
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                stack.is(AllItems.WRENCH))
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (!level.isClientSide()) {
             CEESoundEvents.playOnServer(level, pos, isClosed ? CEESoundEvents.MCB_TRIP.get() : CEESoundEvents.MCB_CLOSE.get(), 1f, 1f);
 
             isClosed ^= true;
             sendData();
         }
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -121,10 +123,10 @@ public class MCBPanelAttachment extends PanelAttachment {
     @Override
     public void read(CompoundTag tag, boolean clientPacket, HolderLookup.Provider registries) {
         if (!clientPacket)
-            behaviour = new SwitchingBehaviour(tag.getCompound("Behaviour"));
-        isClosed = tag.getBoolean("IsClosed");
-        temp = tag.getFloat("Temp");
-        setAmperage = tag.getInt("SetAmperage");
+            behaviour = new SwitchingBehaviour(tag.getCompoundOrEmpty("Behaviour"));
+        isClosed = tag.getBooleanOr("IsClosed", false);
+        temp = tag.getFloatOr("Temp", 0f);
+        setAmperage = tag.getIntOr("SetAmperage", 0);
     }
 
     @Override

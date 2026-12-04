@@ -1,7 +1,7 @@
 package com.george_vi.electroenergetics.content.voxel_wire;
 
 import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.lang.Lang;
+import com.zurrtum.create.client.catnip.lang.Lang;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;

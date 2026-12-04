@@ -1,14 +1,14 @@
 package com.george_vi.electroenergetics.content.railway_electrification.sound_effects;
 
 import com.george_vi.electroenergetics.content.railway_electrification.sound_effects.sound_types.ElectricTrainSoundBehaviour;
-import com.simibubi.create.CreateClient;
-import com.simibubi.create.content.trains.entity.Carriage;
-import com.simibubi.create.content.trains.entity.Train;
-import net.createmod.catnip.data.Pair;
+import com.zurrtum.create.client.Create;
+import com.zurrtum.create.content.trains.entity.Carriage;
+import com.zurrtum.create.content.trains.entity.Train;
+import com.zurrtum.create.catnip.data.Pair;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -18,16 +18,16 @@ import java.util.UUID;
 public class ElectricTrainSounds {
     public static Map<Pair<UUID, Integer>, ElectricTrainSoundEntry> soundProperties = new HashMap<>();
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     static Map<Pair<UUID, Integer>, ElectricTrainSoundBehaviour> sounds = new HashMap<>();
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static void tick() {
         for (Map.Entry<Pair<UUID, Integer>, ElectricTrainSoundEntry> e : Set.copyOf(soundProperties.entrySet())) {
             Pair<UUID, Integer> carriagePair = e.getKey();
             UUID trainID = carriagePair.getFirst();
             int carriageID = carriagePair.getSecond();
-            Train train = CreateClient.RAILWAYS.trains.get(trainID);
+            Train train = Create.RAILWAYS.trains.get(trainID);
             if (train == null) {
                 sounds.remove(carriagePair);
                 soundProperties.remove(carriagePair);

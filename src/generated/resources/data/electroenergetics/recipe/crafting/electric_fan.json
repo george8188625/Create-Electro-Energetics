@@ -2,21 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "minecraft:iron_bars"
-    },
-    "C": {
-      "item": "electroenergetics:connector"
-    },
-    "M": {
-      "item": "create:propeller"
-    },
-    "R": {
-      "item": "electroenergetics:commutator"
-    },
-    "c": {
-      "item": "electroenergetics:copper_wire_spool"
-    }
+    "B": "minecraft:iron_bars",
+    "C": "electroenergetics:connector",
+    "M": "create:propeller",
+    "R": "electroenergetics:commutator",
+    "c": "electroenergetics:copper_wire_spool"
   },
   "pattern": [
     "Cc ",

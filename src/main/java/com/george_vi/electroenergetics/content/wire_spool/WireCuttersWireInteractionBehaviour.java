@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.wire_spool;
 
+import net.minecraft.world.phys.Vec3;
+
 import com.george_vi.electroenergetics.CEEDataComponents;
 import com.george_vi.electroenergetics.CEEItems;
 import com.george_vi.electroenergetics.CEETags;
@@ -9,7 +11,7 @@ import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
 import com.george_vi.electroenergetics.foundation.nodes.NodeConnectionPoint;
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
-import com.simibubi.create.AllSoundEvents;
+import com.zurrtum.create.AllSoundEvents;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -28,15 +30,15 @@ public class WireCuttersWireInteractionBehaviour extends WireInteractionBehaviou
 
         WireData data = sd.removeConnection(new InWorldNodeConnection(point.node1(), point.node2()));
 
-        AllSoundEvents.WRENCH_REMOVE.playOnServer(level, BlockPos.containing(point.posAt(point.node1().sourcePos().getCenter(), point.node2().sourcePos().getCenter(), data.wireType().getSag())));
+        AllSoundEvents.WRENCH_REMOVE.playOnServer(level, BlockPos.containing(point.posAt(Vec3.atCenterOf(point.node1().sourcePos()), Vec3.atCenterOf(point.node2().sourcePos()), data.wireType().getSag())));
 
         if (!player.isCreative()) {
             if (CEEConfigs.server().alternateWirePlacement.get()) {
                 player.getInventory().placeItemBackInInventory(data.wireType().getSpooledItem().getDefaultInstance());
             } else {
                 boolean found = false;
-                for (int i = 0; i < player.getInventory().items.size(); i++) {
-                    ItemStack stackInSlot = player.getInventory().items.get(i);
+                for (int i = 0; i < player.getInventory().getNonEquipmentItems().size(); i++) {
+                    ItemStack stackInSlot = player.getInventory().getNonEquipmentItems().get(i);
                     if (CEEItems.EMPTY_SPOOL.isIn(stackInSlot)) {
                         stackInSlot.shrink(1);
                         player.getInventory().placeItemBackInInventory(data.wireType().getSpooledItem().getDefaultInstance());

@@ -11,9 +11,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "n": {
-      "tag": "c:nuggets/electrum"
-    }
+    "n": "#c:nuggets/electrum"
   },
   "pattern": [
     "n",

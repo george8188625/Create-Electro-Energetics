@@ -1,10 +1,7 @@
 package com.george_vi.electroenergetics;
 
-import com.simibubi.create.foundation.damageTypes.DamageTypeBuilder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.damagesource.DamageScaling;
 import net.minecraft.world.damagesource.DamageType;
 
 public class CEEDamageTypes {
@@ -16,8 +13,4 @@ public class CEEDamageTypes {
         return ResourceKey.create(Registries.DAMAGE_TYPE, CreateElectroEnergetics.rl(name));
     }
 
-    public static void bootstrap(BootstrapContext<DamageType> ctx) {
-        new DamageTypeBuilder(ELECTROCUTION).scaling(DamageScaling.NEVER).register(ctx);
-        new DamageTypeBuilder(HV_ELECTROCUTION).scaling(DamageScaling.NEVER).register(ctx);
-    }
 }

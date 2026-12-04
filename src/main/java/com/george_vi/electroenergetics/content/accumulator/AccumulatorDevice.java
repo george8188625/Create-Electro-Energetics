@@ -68,7 +68,7 @@ public class AccumulatorDevice extends SimpleElectricalDevice {
 //
 //        if (this.temp > 150000) {
 //            if (level.isLoaded(pos)) {
-//                CatnipServices.NETWORK.sendToClientsAround((ServerLevel) level, pos.getCenter(), 40, new SendSparkPacket(pos.getCenter(), SendSparkPacket.SparkSize.SMALL));
+//                CEENetwork.sendToClientsAround((ServerLevel) level, pos.getCenter(), 40, new SendSparkPacket(pos.getCenter(), SendSparkPacket.SparkSize.SMALL));
 //                ((ServerLevel) level).sendParticles(ParticleTypes.EXPLOSION, pos.getX() + 0.5f, pos.getY() + 0.5f, pos.getZ() + 0.5f, 0, 0, 0,0, 0);
 //            }
 //            deviceSD.removeDevice(pos);
@@ -90,10 +90,10 @@ public class AccumulatorDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        this.cell1Charge = tag.getDouble("Cell1Charge");
-        this.cell2Charge = tag.getDouble("Cell2Charge");
-        this.isDoubleCell = tag.getBoolean("IsDoubleCell");
-        this.temp = tag.getFloat("Temp");
+        this.cell1Charge = tag.getDoubleOr("Cell1Charge", 0.0);
+        this.cell2Charge = tag.getDoubleOr("Cell2Charge", 0.0);
+        this.isDoubleCell = tag.getBooleanOr("IsDoubleCell", false);
+        this.temp = tag.getFloatOr("Temp", 0f);
     }
 
     @Override

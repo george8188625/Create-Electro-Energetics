@@ -3,7 +3,7 @@ package com.george_vi.electroenergetics.foundation.device;
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.foundation.SendSparkPacket;
-import net.createmod.catnip.platform.CatnipServices;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -19,9 +19,9 @@ public interface ElectricalDevice {
     static void showOverheatingParticles(Level level, BlockPos pos) {
         if (!level.isLoaded(pos))
             return;
-        Vec3 pPos = pos.getCenter();
+        Vec3 pPos = Vec3.atCenterOf(pos);
 
-        if (level.random.nextFloat() > 0.5f)
+        if (level.getRandom().nextFloat() > 0.5f)
             ((ServerLevel)level).sendParticles(ParticleTypes.SMOKE, pPos.x, pPos.y, pPos.z, 5, 0.2, 0.2, 0.2, 0);
     }
 
@@ -35,8 +35,8 @@ public interface ElectricalDevice {
 
         if (temp > breakThreshold) {
             if (level.isLoaded(pos)) {
-                CatnipServices.NETWORK.sendToClientsAround((ServerLevel) level, pos.getCenter(), 40,
-                        new SendSparkPacket(pos.getCenter(), SendSparkPacket.SparkSize.SMALL));
+                CEENetwork.sendToClientsAround((ServerLevel) level, Vec3.atCenterOf(pos), 40,
+                        new SendSparkPacket(Vec3.atCenterOf(pos), SendSparkPacket.SparkSize.SMALL));
                 ((ServerLevel) level).sendParticles(ParticleTypes.EXPLOSION,
                         pos.getX() + 0.5f, pos.getY() + 0.5f, pos.getZ() + 0.5f,
                         0, 0, 0,0, 0);

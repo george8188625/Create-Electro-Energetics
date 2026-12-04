@@ -1,0 +1,13 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+[[mods]]
+modId="eeprobe"
+version="1.0"
+displayName="EE Probe"
+[[dependencies.eeprobe]]
+modId="electroenergetics"
+type="required"
+versionRange="[1.0,)"
+ordering="AFTER"
+side="BOTH"

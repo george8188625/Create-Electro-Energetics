@@ -2,12 +2,11 @@ package com.george_vi.electroenergetics.content.voxel_wire;
 
 import com.george_vi.electroenergetics.CEEDataComponents;
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.simibubi.create.AllSoundEvents;
+import com.zurrtum.create.AllSoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -21,16 +20,16 @@ public class VoxelWireItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
+    public InteractionResult use(Level level, Player player, InteractionHand usedHand) {
         ItemStack itemInHand = player.getItemInHand(usedHand);
 
         if (player.isShiftKeyDown()) {
             if (itemInHand.has(CEEDataComponents.SELECTED_VOXEL_NODE_PLACEMENT)) {
                 itemInHand.remove(CEEDataComponents.SELECTED_VOXEL_NODE_PLACEMENT);
-                if (level.isClientSide)
-                    player.displayClientMessage(CEELang.translateDirect("wire_spool.cancelled_connection"), true);
+                if (level.isClientSide())
+                    player.sendOverlayMessage(CEELang.translateDirect("wire_spool.cancelled_connection"));
             }
-            return InteractionResultHolder.success(itemInHand);
+            return InteractionResult.SUCCESS;
         }
 
         return super.use(level, player, usedHand);
@@ -50,8 +49,8 @@ public class VoxelWireItem extends Item {
         if (player.isShiftKeyDown()) {
             if (itemInHand.has(CEEDataComponents.SELECTED_VOXEL_NODE_PLACEMENT)) {
                 itemInHand.remove(CEEDataComponents.SELECTED_VOXEL_NODE_PLACEMENT);
-                if (level.isClientSide)
-                    player.displayClientMessage(CEELang.translateDirect("wire_spool.cancelled_connection"), true);
+                if (level.isClientSide())
+                    player.sendOverlayMessage(CEELang.translateDirect("wire_spool.cancelled_connection"));
             }
             return InteractionResult.SUCCESS;
         }

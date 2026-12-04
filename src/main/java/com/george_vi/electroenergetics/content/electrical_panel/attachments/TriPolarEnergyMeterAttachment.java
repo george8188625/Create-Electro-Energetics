@@ -1,16 +1,17 @@
 package com.george_vi.electroenergetics.content.electrical_panel.attachments;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.content.cut_off_switch.SwitchingBehaviour;
 import com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlockEntity;
-import com.george_vi.electroenergetics.events.datagen.CEEAdvancements;
+import com.george_vi.electroenergetics.events.advancement.CEEAdvancements;
 import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.george_vi.electroenergetics.simulation.electrical_properties.ElectricalProperties;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.createmod.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -32,9 +33,10 @@ public class TriPolarEnergyMeterAttachment extends BaseEnergyMeterAttachment {
         super(type);
     }
 
+    @net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
     @Override
     public void render(ElectricalPanelBlockEntity be, float partialTicks, PoseStack ms,
-                       MultiBufferSource buffer, int light, int overlay) {
+                       SubmitNodeCollector queue, int light, int overlay) {
         transformPose(ms, be);
 
         CachedBuffers.partial(inverted ?
@@ -42,7 +44,7 @@ public class TriPolarEnergyMeterAttachment extends BaseEnergyMeterAttachment {
                                 CEEPartialModels.PANEL_ATTACHMENT_TRI_ENERGY_METER,
                         be.getBlockState())
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.SOLID));
+                .submit(ms, queue);
     }
 
     @Override
@@ -115,7 +117,7 @@ public class TriPolarEnergyMeterAttachment extends BaseEnergyMeterAttachment {
         behaviour1.isClosed = behaviour2.isClosed = behaviour3.isClosed = !disconnected;
 
         boolean loaded = level.isLoaded(pos);
-        Vec3 pPos = loaded ? pos.getCenter() : null;
+        Vec3 pPos = loaded ? Vec3.atCenterOf(pos) : null;
 
         behaviour1.postTickNoParticles(v1, pPos, level);
         behaviour2.postTickNoParticles(v2, pPos, level);
@@ -147,9 +149,9 @@ public class TriPolarEnergyMeterAttachment extends BaseEnergyMeterAttachment {
         super.read(tag, clientPacket, registries);
         if (clientPacket)
             return;
-        behaviour1 = new SwitchingBehaviour(tag.getCompound("Behaviour1"));
-        behaviour2 = new SwitchingBehaviour(tag.getCompound("Behaviour2"));
-        behaviour3 = new SwitchingBehaviour(tag.getCompound("Behaviour3"));
+        behaviour1 = new SwitchingBehaviour(tag.getCompoundOrEmpty("Behaviour1"));
+        behaviour2 = new SwitchingBehaviour(tag.getCompoundOrEmpty("Behaviour2"));
+        behaviour3 = new SwitchingBehaviour(tag.getCompoundOrEmpty("Behaviour3"));
     }
 
     @Override

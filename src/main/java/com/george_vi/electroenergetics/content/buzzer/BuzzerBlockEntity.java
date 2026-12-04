@@ -1,10 +1,14 @@
 package com.george_vi.electroenergetics.content.buzzer;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.CEESoundEvents;
 import com.george_vi.electroenergetics.content.ElectricHumSoundInstance;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import net.createmod.catnip.platform.CatnipServices;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -12,15 +16,15 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.List;
 
 public class BuzzerBlockEntity extends SmartBlockEntity {
     double voltage = 0;
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     private ElectricHumSoundInstance soundInstance;
 
     public BuzzerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -30,10 +34,11 @@ public class BuzzerBlockEntity extends SmartBlockEntity {
     @Override
     public void tick() {
         super.tick();
-        CatnipServices.PLATFORM.executeOnClientOnly(() -> this::tickAudio);
+        if (level != null && level.isClientSide())
+            tickAudio();
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     void tickAudio() {
         if (Math.abs(voltage) < 0.1) {
             if (soundInstance != null) {
@@ -52,20 +57,20 @@ public class BuzzerBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
 
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putDouble("Voltage", voltage);
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        voltage = tag.getDouble("Voltage");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        voltage = tag.getDoubleOr("Voltage", 0.0);
     }
 
     public void setVoltage(double voltage) {

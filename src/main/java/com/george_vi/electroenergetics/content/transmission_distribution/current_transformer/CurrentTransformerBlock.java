@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.transmission_distribution.current_transformer;
 
+import net.minecraft.world.level.ScheduledTickAccess;
+
+import net.minecraft.world.level.LevelReader;
+
 import com.george_vi.electroenergetics.*;
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.foundation.base.SimpleElectricalDeviceBlock;
@@ -9,9 +13,9 @@ import com.george_vi.electroenergetics.simulation.infrastructure.InWorldNodeData
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
-import com.simibubi.create.AllShapes;
-import com.simibubi.create.foundation.block.IBE;
-import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
+import com.zurrtum.create.AllShapes;
+import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.foundation.block.ProperWaterloggedBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -32,7 +36,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
@@ -46,7 +50,7 @@ import java.util.List;
 import java.util.Map;
 
 public class CurrentTransformerBlock extends SimpleElectricalDeviceBlock<CurrentTransformerDevice> implements ProperWaterloggedBlock, IBE<CurrentTransformerBlockEntity> {
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final BooleanProperty TOP = BooleanProperty.create("top");
     public static final BooleanProperty BOTTOM = BooleanProperty.create("bottom");
@@ -88,22 +92,21 @@ public class CurrentTransformerBlock extends SimpleElectricalDeviceBlock<Current
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
-                                     LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
         BlockState below = level.getBlockState(pos.below());
         BlockState above = level.getBlockState(pos.above());
 
         boolean change = false;
         if (CEEBlocks.CURRENT_TRANSFORMER.has(below) == state.getValue(BOTTOM) ||
                 CEEBlocks.CURRENT_TRANSFORMER.has(above) == state.getValue(TOP)) {
-            LevelTickAccess<Block> blockTicks = level.getBlockTicks();
+            LevelTickAccess<Block> blockTicks = ((net.minecraft.world.level.LevelAccessor) level).getBlockTicks();
             if (!blockTicks.hasScheduledTick(pos, this))
-                level.scheduleTick(pos, this, 1);
+                ((net.minecraft.world.level.LevelAccessor) level).scheduleTick(pos, this, 1);
             change = true;
         }
 
 
-        updateWater(level, state, pos);
+        updateWater(level, scheduledTickAccess, state, pos);
 
         boolean bottom = !CEEBlocks.CURRENT_TRANSFORMER.has(below);
         boolean top = !CEEBlocks.CURRENT_TRANSFORMER.has(above);

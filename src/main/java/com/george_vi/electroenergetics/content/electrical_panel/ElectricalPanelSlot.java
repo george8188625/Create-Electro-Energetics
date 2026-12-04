@@ -1,7 +1,7 @@
 package com.george_vi.electroenergetics.content.electrical_panel;
 
 
-import net.createmod.catnip.lang.Lang;
+import com.zurrtum.create.client.catnip.lang.Lang;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;

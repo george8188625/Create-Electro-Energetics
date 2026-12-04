@@ -50,9 +50,8 @@ import com.george_vi.electroenergetics.devices.device.SimulatedDevice;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceFactory;
 import com.george_vi.electroenergetics.foundation.base.TemporaryDevice;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import com.george_vi.electroenergetics.foundation.registry.DeferredHolder;
+import com.george_vi.electroenergetics.foundation.registry.DeferredRegister;
 
 public class CEESimulatedDevices {
 
@@ -261,7 +260,7 @@ public class CEESimulatedDevices {
         return DEVICES.register(name, () -> new SimulatedDeviceType<>(CreateElectroEnergetics.rl(name), factory));
     }
 
-    public static void register(IEventBus bus) {
-        DEVICES.register(bus);
+    public static void register() {
+        DEVICES.register();
     }
 }

@@ -1,5 +1,6 @@
 package com.george_vi.electroenergetics.content.electrical_panel.special_interaction;
 
+import net.minecraft.core.component.DataComponents;
 import com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlockEntity;
 import com.george_vi.electroenergetics.content.electrical_panel.attachments.PanelAttachmentType;
 import com.george_vi.electroenergetics.content.electrical_panel.link.BiDirectionalLinkMenu;
@@ -8,14 +9,14 @@ import com.george_vi.electroenergetics.content.wire_spool.EmptySpoolItem;
 import com.george_vi.electroenergetics.content.wire_spool.WireSpoolItem;
 import com.george_vi.electroenergetics.foundation.CEEHoldInteractionHandler;
 import com.george_vi.electroenergetics.simulation.BridgeCollector;
-import com.simibubi.create.AllBlocks;
-import com.simibubi.create.AllItems;
+import com.zurrtum.create.AllBlocks;
+import com.zurrtum.create.AllItems;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -60,23 +61,23 @@ public class SteeringWheelPanelAttachment extends ThrottleWheelPanelAttachment {
     }
 
     @Override
-    public ItemInteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    public InteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (stack.getItem() instanceof WireSpoolItem ||
                 stack.getItem() instanceof EmptySpoolItem ||
-                AllItems.WRENCH.isIn(stack))
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                stack.is(AllItems.WRENCH))
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
 
-        if (AllBlocks.REDSTONE_LINK.isIn(stack)) {
-            if (!level.isClientSide && player instanceof ServerPlayer && player.mayBuild())
-                player.openMenu(this, this::writeForConfiguration);
-            return ItemInteractionResult.SUCCESS;
+        if (stack.is(AllBlocks.REDSTONE_LINK.asItem())) {
+            if (!level.isClientSide() && player instanceof ServerPlayer && player.mayBuild())
+                openHandledScreen((net.minecraft.server.level.ServerPlayer) player);
+            return InteractionResult.SUCCESS;
         }
 
-        if (stack.getItem() instanceof DyeItem di) {
-            color = di.getDyeColor();
+        if (stack.has(DataComponents.DYE)) {
+            color = stack.get(DataComponents.DYE);
             level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS);
             sendData();
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         if (level.isClientSide()) {
@@ -84,11 +85,12 @@ public class SteeringWheelPanelAttachment extends ThrottleWheelPanelAttachment {
                 CEEHoldInteractionHandler.startInteraction(new SteeringWheelHoldInteraction(pos, slot.ordinal(),
                         redstoneSignal, true));
         }
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
+    public com.zurrtum.create.foundation.gui.menu.MenuBase<?> createMenu(int containerId, Inventory playerInventory, Player player, net.minecraft.network.RegistryFriendlyByteBuf extraData) {
+        writeForConfiguration(extraData);
         return BiDirectionalLinkMenu.create(containerId, playerInventory, this);
     }
 

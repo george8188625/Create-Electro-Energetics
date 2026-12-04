@@ -8,8 +8,8 @@ import com.george_vi.electroenergetics.content.railway_electrification.pantograp
 import com.george_vi.electroenergetics.content.railway_electrification.sound_effects.TrainSoundModifier;
 import com.george_vi.electroenergetics.content.railway_electrification.sound_effects.sound_types.ElectricTrainSoundType;
 import com.george_vi.electroenergetics.mixin_interfaces.IPantographList;
-import com.simibubi.create.content.contraptions.Contraption;
-import com.simibubi.create.content.trains.entity.CarriageContraption;
+import com.zurrtum.create.content.contraptions.Contraption;
+import com.zurrtum.create.content.trains.entity.CarriageContraption;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;

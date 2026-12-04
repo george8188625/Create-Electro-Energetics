@@ -28,11 +28,11 @@ public record CatenaryConnection(BlockPos pos1, BlockPos pos2) {
     }
 
     public Vec3 getStartPos() {
-        return pos1.getBottomCenter();
+        return Vec3.atBottomCenterOf(pos1);
     }
 
     public Vec3 getEndingPos() {
-        return pos2.getBottomCenter();
+        return Vec3.atBottomCenterOf(pos2);
     }
 
     @Override

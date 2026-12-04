@@ -25,9 +25,9 @@ public class LevelChunkMixin {
     @Final
     private Level level;
 
-    @Inject(method = "setBlockState", at = @At("TAIL"), remap = false)
-    public void setBlockState(BlockPos pos, BlockState state, boolean isMoving, CallbackInfoReturnable<BlockState> cir) {
-        if (!(level instanceof ServerLevel level))
+    @Inject(method = "setBlockState", at = @At("RETURN"), remap = false)
+    public void setBlockState(BlockPos pos, BlockState state, int isMoving, CallbackInfoReturnable<BlockState> cir) {
+        if (cir.getReturnValue() == null || !(level instanceof ServerLevel level))
             return;
 
         if (state.getBlock() instanceof DeviceBlock<?> db) {
@@ -54,7 +54,7 @@ public class LevelChunkMixin {
         ChunkPos chunkPos = self.getPos();
         LevelChunkSection[] sections = self.getSections();
 
-        int minY = self.getMinBuildHeight();
+        int minY = self.getMinY();
 
         for (int sectionIndex = 0; sectionIndex < sections.length; sectionIndex++) {
             LevelChunkSection section = sections[sectionIndex];

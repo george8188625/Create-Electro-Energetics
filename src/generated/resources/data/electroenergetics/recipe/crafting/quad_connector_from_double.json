@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "electroenergetics:double_connector"
-    },
-    {
-      "item": "electroenergetics:double_connector"
-    }
+    "electroenergetics:double_connector",
+    "electroenergetics:double_connector"
   ],
   "result": {
     "count": 1,

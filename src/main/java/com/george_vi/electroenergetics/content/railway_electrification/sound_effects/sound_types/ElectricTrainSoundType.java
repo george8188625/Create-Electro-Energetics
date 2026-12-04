@@ -1,22 +1,23 @@
 package com.george_vi.electroenergetics.content.railway_electrification.sound_effects.sound_types;
 
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import net.createmod.catnip.platform.CatnipServices;
-import net.minecraft.resources.ResourceLocation;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.function.Supplier;
 
 public class ElectricTrainSoundType {
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public Supplier<ElectricTrainSoundBehaviour> soundBehaviour;
-    public final ResourceLocation id;
+    public final Identifier id;
     public final Supplier<Object2IntMap<Block>> validBlocks;
-    public ElectricTrainSoundType(Supplier<Supplier<ElectricTrainSoundBehaviour>> soundBehaviour, ResourceLocation id, Supplier<Object2IntMap<Block>> validBlocks) {
+    public ElectricTrainSoundType(Supplier<Supplier<ElectricTrainSoundBehaviour>> soundBehaviour, Identifier id, Supplier<Object2IntMap<Block>> validBlocks) {
         this.validBlocks = validBlocks;
-        CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> this.soundBehaviour = soundBehaviour.get());
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().getEnvironmentType() == net.fabricmc.api.EnvType.CLIENT)
+            this.soundBehaviour = soundBehaviour.get();
         this.id = id;
     }
 

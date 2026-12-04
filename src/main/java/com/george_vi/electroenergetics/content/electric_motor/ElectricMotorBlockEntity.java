@@ -1,21 +1,27 @@
 package com.george_vi.electroenergetics.content.electric_motor;
 
+import net.fabricmc.loader.api.FabricLoader;
+
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.CEESoundEvents;
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.content.ElectricHumSoundInstance;
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.george_vi.electroenergetics.foundation.RMSHolder;
-import com.george_vi.electroenergetics.foundation.scroll_value.KineticUnlockableScrollValueBehaviour;
+import com.george_vi.electroenergetics.foundation.scroll_value.ServerKineticUnlockableScrollValueBehaviour;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
-import com.simibubi.create.content.kinetics.deployer.DeployerBlock;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.simibubi.create.foundation.utility.CreateLang;
-import com.simibubi.create.infrastructure.config.AllConfigs;
-import net.createmod.catnip.animation.LerpedFloat;
-import net.createmod.catnip.math.AngleHelper;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.content.kinetics.base.GeneratingKineticBlockEntity;
+import com.zurrtum.create.content.kinetics.deployer.DeployerBlock;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
+import com.zurrtum.create.client.foundation.utility.CreateLang;
+import com.zurrtum.create.infrastructure.config.AllConfigs;
+import com.zurrtum.create.catnip.animation.LerpedFloat;
+import com.zurrtum.create.catnip.math.AngleHelper;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -28,26 +34,25 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.fml.ModList;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.List;
 
-public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity {
+public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity implements com.zurrtum.create.client.api.goggles.IHaveGoggleInformation {
 
     float load = 0;
     float prevMotorCapacity;
     float prevMotorSpeed;
 
-    protected KineticUnlockableScrollValueBehaviour generatedSpeed;
+    protected ServerKineticUnlockableScrollValueBehaviour generatedSpeed;
 
     RMSHolder averageVoltage;
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected ElectricHumSoundInstance soundInstance;
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected ElectricHumSoundInstance windSoundInstance;
 
     LerpedFloat soundSpeed = LerpedFloat.linear();
@@ -58,7 +63,7 @@ public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity {
     public ElectricMotorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
         averageVoltage = new RMSHolder(3 * CEEConfigs.server().simulationConfig.microTicks.get());
-        speedChangeThreshold = ModList.get().isLoaded("simulated") ? 1 : 12;
+        speedChangeThreshold = FabricLoader.getInstance().isModLoaded("simulated") ? 1 : 12;
     }
 
     @Override
@@ -77,8 +82,8 @@ public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity {
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putFloat("Load", load);
         tag.putFloat("PrevSpeed", prevMotorSpeed);
         tag.putFloat("PrevCapacity", prevMotorCapacity);
@@ -86,11 +91,11 @@ public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity {
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        load = tag.getFloat("Load");
-        prevMotorSpeed = tag.getFloat("PrevSpeed");
-        prevMotorCapacity = tag.getFloat("PrevCapacity");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        load = tag.getFloatOr("Load", 0f);
+        prevMotorSpeed = tag.getFloatOr("PrevSpeed", 0f);
+        prevMotorCapacity = tag.getFloatOr("PrevCapacity", 0f);
         averageVoltage.read(tag, "Voltage");
     }
 
@@ -100,13 +105,12 @@ public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity {
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         int max = 256;
-        generatedSpeed = new KineticUnlockableScrollValueBehaviour(CreateLang.translateDirect("kinetics.creative_motor.rotation_speed"),
-                this, new ValueBox());
+        generatedSpeed = new ServerKineticUnlockableScrollValueBehaviour(this);
         generatedSpeed.between(-max, max);
-        generatedSpeed.value = 32;
+        generatedSpeed.setValue(32);
         behaviours.add(generatedSpeed);
     }
 
@@ -176,7 +180,7 @@ public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity {
         return true;
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public void tickAudio() {
         float speed = isOverStressed() ? 0 : this.speed;
         soundSpeed.chase(speed, Math.abs(soundSpeed.getValue()) > Math.abs(speed) || generatedSpeed.isUnlocked() ? 13 : 1, LerpedFloat.Chaser.LINEAR);
@@ -235,7 +239,7 @@ public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity {
         return 0;
     }
 
-    static class ValueBox extends ValueBoxTransform.Sided {
+    public static class ValueBox extends ValueBoxTransform.Sided {
 
         @Override
         protected Vec3 getSouthLocation() {
@@ -243,21 +247,21 @@ public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity {
         }
 
         @Override
-        public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
+        public Vec3 getLocalOffset(BlockState state) {
             Direction facing = state.getValue(DeployerBlock.FACING);
             Vec3 vec = VecHelper.voxelSpace(8f, 8f, 15f);
 
             vec = VecHelper.rotateCentered(vec, AngleHelper.horizontalAngle(getSide()), Direction.Axis.Y);
             vec = VecHelper.rotateCentered(vec, AngleHelper.verticalAngle(getSide()), Direction.Axis.X);
-            vec = vec.subtract(Vec3.atLowerCornerOf(facing.getNormal())
+            vec = vec.subtract(Vec3.atLowerCornerOf(facing.getUnitVec3i())
                     .scale(2 / 16f));
 
             return vec;
         }
 
         @Override
-        public void rotate(LevelAccessor level, BlockPos pos, BlockState state, PoseStack ms) {
-            super.rotate(level, pos, state, ms);
+        public void rotate(BlockState state, PoseStack ms) {
+            super.rotate(state, ms);
         }
 
         @Override

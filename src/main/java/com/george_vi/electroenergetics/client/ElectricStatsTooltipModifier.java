@@ -1,23 +1,22 @@
 package com.george_vi.electroenergetics.client;
 
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.simibubi.create.api.registry.SimpleRegistry;
-import com.simibubi.create.foundation.item.TooltipHelper;
-import com.simibubi.create.foundation.item.TooltipModifier;
-import com.simibubi.create.foundation.utility.CreateLang;
-import net.createmod.catnip.lang.LangBuilder;
+import com.zurrtum.create.api.registry.SimpleRegistry;
+import com.zurrtum.create.client.foundation.item.TooltipHelper;
+import com.zurrtum.create.client.foundation.utility.CreateLang;
+import com.zurrtum.create.client.catnip.lang.LangBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.minecraft.world.entity.player.Player;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.DoubleSupplier;
 
-public class ElectricStatsTooltipModifier implements TooltipModifier {
+public class ElectricStatsTooltipModifier {
     public static final SimpleRegistry<Item, ElectricStatSet> ALL_ENTRIES = SimpleRegistry.create();
 
     protected final Item item;
@@ -26,9 +25,7 @@ public class ElectricStatsTooltipModifier implements TooltipModifier {
         this.item = item;
     }
 
-    @Override
-    public void modify(ItemTooltipEvent context) {
-        List<Component> tooltip = context.getToolTip();
+    public void modify(List<Component> tooltip, Player player) {
 
         ElectricStatSet entries = ALL_ENTRIES.get(item);
         if (entries == null)

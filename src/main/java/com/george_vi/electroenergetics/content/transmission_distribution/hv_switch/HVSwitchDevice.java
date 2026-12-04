@@ -7,7 +7,7 @@ import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
-import net.createmod.catnip.nbt.NBTHelper;
+import com.zurrtum.create.catnip.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -65,7 +65,7 @@ public class HVSwitchDevice extends SimpleElectricalDevice {
         } else if (state == SwitchState.ARCING) {
             if (!isConnecting) {
                 if (voltage < Mth.lerp(progress, 3000, 1) ||
-                        (progress < 0.1 && level.random.nextFloat() > 0.98)) {
+                        (progress < 0.1 && level.getRandom().nextFloat() > 0.98)) {
                     state = SwitchState.DISCONNECTED;
                 }
             }
@@ -107,11 +107,11 @@ public class HVSwitchDevice extends SimpleElectricalDevice {
     @Override
     public void read(CompoundTag tag) {
 
-        state = SwitchState.values()[tag.getInt("State")];
+        state = SwitchState.values()[tag.getIntOr("State", 0)];
         target = NBTHelper.readBlockPos(tag, "Target");
-        isConnecting = tag.getBoolean("Connected");
-        progress = tag.getFloat("Progress");
-        airResistance = tag.getDouble("AirResistance");
+        isConnecting = tag.getBooleanOr("Connected", false);
+        progress = tag.getFloatOr("Progress", 0f);
+        airResistance = tag.getDoubleOr("AirResistance", 0.0);
     }
 
     @Override
@@ -119,7 +119,7 @@ public class HVSwitchDevice extends SimpleElectricalDevice {
         tag.putInt("State", state.ordinal());
         tag.putDouble("AirResistance", airResistance);
         tag.putFloat("Progress", progress);
-        tag.put("Target", NbtUtils.writeBlockPos(target));
+        tag.store("Target", BlockPos.CODEC, target);
         tag.putBoolean("Connected", isConnecting);
     }
 

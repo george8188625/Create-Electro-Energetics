@@ -5,10 +5,10 @@ import com.george_vi.electroenergetics.content.railway_electrification.sound_eff
 import net.minecraft.client.Minecraft;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
-@OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public abstract class ElectricTrainSoundBehaviour {
     public ElectricTrainSoundInstance windRiseSoundInstance;
     public ElectricTrainSoundInstance windSoundInstance;
@@ -17,7 +17,7 @@ public abstract class ElectricTrainSoundBehaviour {
     public float acceleration;
     public Vec3 pos;
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public void tick() {
         // Wind
 

@@ -1,25 +1,26 @@
 package com.george_vi.electroenergetics.content.electrical_panel.attachments;
 
+import com.george_vi.electroenergetics.foundation.CEEPlayerNames;
+
 import com.george_vi.electroenergetics.CEEDataComponents;
 import com.george_vi.electroenergetics.CEEItems;
 import com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlockEntity;
 import com.george_vi.electroenergetics.content.energy_meter.PanelEnergyMeterScreen;
 import com.george_vi.electroenergetics.content.wire_spool.WireSpoolItem;
-import com.simibubi.create.AllItems;
-import net.createmod.catnip.animation.LerpedFloat;
-import net.createmod.catnip.gui.ScreenOpener;
-import net.createmod.catnip.platform.CatnipServices;
+import com.zurrtum.create.AllItems;
+import com.zurrtum.create.catnip.animation.LerpedFloat;
+import com.zurrtum.create.client.catnip.gui.ScreenOpener;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.common.UsernameCache;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.List;
 import java.util.UUID;
@@ -43,14 +44,15 @@ public abstract class BaseEnergyMeterAttachment extends PanelAttachment {
     }
 
     @Override
-    public ItemInteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (AllItems.WRENCH.isIn(stack) || stack.getItem() instanceof WireSpoolItem || CEEItems.EMPTY_SPOOL.isIn(stack))
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> this.displayScreen(player));
-        return ItemInteractionResult.SUCCESS;
+    public InteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
+        if (stack.is(AllItems.WRENCH) || stack.getItem() instanceof WireSpoolItem || CEEItems.EMPTY_SPOOL.isIn(stack))
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        if (level.isClientSide())
+            this.displayScreen(player);
+        return InteractionResult.SUCCESS;
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected void displayScreen(Player player) {
         if (player instanceof LocalPlayer)
             ScreenOpener.open(new PanelEnergyMeterScreen(this));
@@ -76,7 +78,7 @@ public abstract class BaseEnergyMeterAttachment extends PanelAttachment {
         stack.set(CEEDataComponents.ENERGY, totalEnergy);
         if (owner != null) {
             stack.set(CEEDataComponents.OWNER, owner);
-            String username = UsernameCache.getLastKnownUsername(owner);
+            String username = CEEPlayerNames.getLastKnownUsername(owner);
             stack.set(CEEDataComponents.OWNER_NAME, username == null ? "Unknown Player" : username);
         }
         return List.of(stack);
@@ -85,12 +87,12 @@ public abstract class BaseEnergyMeterAttachment extends PanelAttachment {
     @Override
     public void read(CompoundTag tag, boolean clientPacket, HolderLookup.Provider registries) {
         super.read(tag, clientPacket, registries);
-        totalEnergy = tag.getDouble("TotalEnergy");
-        activePower = tag.getDouble("ActivePower");
-        disconnected = tag.getBoolean("Disconnected");
-        inverted = tag.getBoolean("Inverted");
+        totalEnergy = tag.getDoubleOr("TotalEnergy", 0.0);
+        activePower = tag.getDoubleOr("ActivePower", 0.0);
+        disconnected = tag.getBooleanOr("Disconnected", false);
+        inverted = tag.getBooleanOr("Inverted", false);
         if (tag.contains("Owner"))
-            owner = tag.getUUID("Owner");
+            owner = tag.read("Owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
 
         if (clientPacket)
             smoothTotalEnergy.chase(totalEnergy, 0.5, LerpedFloat.Chaser.EXP);
@@ -104,6 +106,6 @@ public abstract class BaseEnergyMeterAttachment extends PanelAttachment {
         tag.putBoolean("Disconnected", disconnected);
         tag.putBoolean("Inverted", inverted);
         if (owner != null)
-            tag.putUUID("Owner", owner);
+            tag.store("Owner", net.minecraft.core.UUIDUtil.CODEC, owner);
     }
 }

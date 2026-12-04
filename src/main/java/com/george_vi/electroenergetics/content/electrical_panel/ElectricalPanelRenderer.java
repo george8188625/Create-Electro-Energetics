@@ -1,36 +1,39 @@
 package com.george_vi.electroenergetics.content.electrical_panel;
 
+import com.george_vi.electroenergetics.client.render.CEEBlockEntityRenderer;
+
+import net.minecraft.util.LightCoordsUtil;
+
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.content.electrical_panel.attachments.PanelAttachment;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
-import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import net.createmod.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.Mth;
 
-public class ElectricalPanelRenderer extends SmartBlockEntityRenderer<ElectricalPanelBlockEntity> {
+public class ElectricalPanelRenderer extends CEEBlockEntityRenderer<ElectricalPanelBlockEntity> {
     public ElectricalPanelRenderer(BlockEntityRendererProvider.Context context) {
         super(context);
     }
 
     @Override
     protected void renderSafe(ElectricalPanelBlockEntity blockEntity, float partialTicks, PoseStack ms,
-                              MultiBufferSource buffer, int light, int overlay) {
-        super.renderSafe(blockEntity, partialTicks, ms, buffer, light, overlay);
+                              SubmitNodeCollector queue, int light, int overlay) {
 
         PanelAttachment[] attachments = blockEntity.getAttachments();
         for (PanelAttachment attachment : attachments) {
             if (attachment == null)
                 continue;
             ms.pushPose();
-            attachment.render(blockEntity, partialTicks, ms, buffer, light, overlay);
+            attachment.render(blockEntity, partialTicks, ms, queue, light, overlay);
             ms.popPose();
             if (attachment.label != null) {
                 ms.pushPose();
-                attachment.renderLabel(blockEntity, partialTicks, ms, buffer, light, overlay);
+                attachment.renderLabel(blockEntity, partialTicks, ms, queue, light, overlay);
                 ms.popPose();
             }
         }
@@ -47,7 +50,7 @@ public class ElectricalPanelRenderer extends SmartBlockEntityRenderer<Electrical
                     .rotateYCenteredDegrees(-blockEntity.getBlockState().getValue(ElectricalPanelBlock.FACING).toYRot() + 180)
                     .color(255, 255, 255, (int) (coverAlpha * 255))
                     .light(light)
-                    .renderInto(ms, buffer.getBuffer(coverAlpha == 1 ? RenderType.solid() : RenderType.translucent()));
+                    .submit(ms, queue);
         }
     }
 

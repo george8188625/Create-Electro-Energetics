@@ -1,5 +1,11 @@
 package com.george_vi.electroenergetics.content.electrical_panel;
 
+import net.minecraft.util.RandomSource;
+
+import net.minecraft.world.level.ScheduledTickAccess;
+
+import net.minecraft.world.level.LevelReader;
+
 import com.george_vi.electroenergetics.*;
 import com.george_vi.electroenergetics.content.electrical_panel.attachments.PanelAttachment;
 import com.george_vi.electroenergetics.content.electrical_panel.attachments.PanelAttachmentType;
@@ -7,23 +13,22 @@ import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
 import com.george_vi.electroenergetics.foundation.ProperOilAndWaterloggedBlock;
 import com.george_vi.electroenergetics.foundation.base.SimpleElectricalDeviceBlock;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
-import com.simibubi.create.AllSoundEvents;
-import com.simibubi.create.content.equipment.wrench.IWrenchable;
-import com.simibubi.create.foundation.block.IBE;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.AllSoundEvents;
+import com.zurrtum.create.content.equipment.wrench.IWrenchable;
+import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
@@ -41,7 +46,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -56,7 +60,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 public class ElectricalPanelBlock extends SimpleElectricalDeviceBlock<ElectricalPanelDevice> implements ProperOilAndWaterloggedBlock, IBE<ElectricalPanelBlockEntity> {
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<LoggedState> LOGGED_STATE = ProperOilAndWaterloggedBlock.LOGGED_STATE;
     public static final BooleanProperty TOP = BooleanProperty.create("top");
     public static final BooleanProperty BOTTOM = BooleanProperty.create("bottom");
@@ -97,7 +101,7 @@ public class ElectricalPanelBlock extends SimpleElectricalDeviceBlock<Electrical
                 if (attachments[i] == null)
                     continue;
 
-                ResourceLocation id = CEERegistries.PANEL_ATTACHMENT_TYPE.getKey(attachments[i].type);
+                Identifier id = CEERegistries.PANEL_ATTACHMENT_TYPE.getKey(attachments[i].type);
                 if (id == null)
                     continue;
 
@@ -117,12 +121,11 @@ public class ElectricalPanelBlock extends SimpleElectricalDeviceBlock<Electrical
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
-                                     LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
         BlockState below = level.getBlockState(pos.below());
         BlockState above = level.getBlockState(pos.above());
 
-        updateWater(level, state, pos);
+        updateWater(level, scheduledTickAccess, state, pos);
 
         boolean bottom = below.getBlock() != this || below.getValue(FACING) != state.getValue(FACING);
         boolean top = above.getBlock() != this || above.getValue(FACING) != state.getValue(FACING);
@@ -160,7 +163,7 @@ public class ElectricalPanelBlock extends SimpleElectricalDeviceBlock<Electrical
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (hitResult.getDirection() != state.getValue(FACING) ||
                 !(level.getBlockEntity(pos) instanceof ElectricalPanelBlockEntity be))
@@ -185,7 +188,7 @@ public class ElectricalPanelBlock extends SimpleElectricalDeviceBlock<Electrical
 
         if (attachments[slotIndex] == null) {
             if (attachmentType == null)
-                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                return InteractionResult.TRY_WITH_EMPTY_HAND;
             // Insert attachment
             attachments[slotIndex] = attachmentType.createNew(pos,
                     attachmentType.mode.getNodesFor(pos, clickedSlot), level, clickedSlot, facing,
@@ -200,7 +203,7 @@ public class ElectricalPanelBlock extends SimpleElectricalDeviceBlock<Electrical
             if (!player.isCreative())
                 stack.shrink(1);
             be.attachmentUpdate();
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         } else {
             Vec3 rotatedClickPos = VecHelper.rotateCentered(localClickPos, facing.toYRot() + 180, Direction.Axis.Y);
             double clickedX = rotatedClickPos.x;
@@ -220,23 +223,23 @@ public class ElectricalPanelBlock extends SimpleElectricalDeviceBlock<Electrical
                     else
                         AllSoundEvents.CLIPBOARD_CHECKMARK.playOnServer(level, pos);
                     be.sendData();
-                    return ItemInteractionResult.SUCCESS;
+                    return InteractionResult.SUCCESS;
                 }
-                return ItemInteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             }
 
-            ItemInteractionResult result = attachments[slotIndex].onInteract(stack, player, hand, hitResult);
+            InteractionResult result = attachments[slotIndex].onInteract(stack, player, hand, hitResult);
             if (result == null)
-                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                return InteractionResult.TRY_WITH_EMPTY_HAND;
             be.sendData();
             return result;
         }
     }
 
-    private ItemInteractionResult interactOnPanelItself(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    private InteractionResult interactOnPanelItself(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                                         Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (stack.getItem() instanceof DyeItem item) {
-            DyeColor color = item.getDyeColor();
+        if (stack.has(DataComponents.DYE)) {
+            DyeColor color = stack.get(DataComponents.DYE);
 
             level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS);
 
@@ -256,10 +259,10 @@ public class ElectricalPanelBlock extends SimpleElectricalDeviceBlock<Electrical
                 }
             }
 
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     @Override

@@ -1,19 +1,19 @@
 package com.george_vi.electroenergetics.content.accumulator;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.CEEBlockEntityTypes;
 import com.george_vi.electroenergetics.CreateElectroEnergetics;
-import com.george_vi.electroenergetics.compat.computercraft.CCProxy;
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.george_vi.electroenergetics.foundation.electrical_properties.AccumulatorProperties;
-import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.compat.Mods;
-import com.simibubi.create.compat.computercraft.AbstractComputerBehaviour;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.utility.CreateLang;
-import dan200.computercraft.api.peripheral.PeripheralCapability;
-import net.createmod.catnip.lang.Lang;
+import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.utility.CreateLang;
+import com.zurrtum.create.client.catnip.lang.Lang;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -25,7 +25,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
 import java.util.List;
 
@@ -34,7 +33,6 @@ public class AccumulatorBlockEntity extends SmartBlockEntity implements IHaveGog
     public double cell2Charge = 0;
     public boolean isDoubleCell = false;
 
-    public AbstractComputerBehaviour computerBehaviour;
 
     public AccumulatorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -48,8 +46,8 @@ public class AccumulatorBlockEntity extends SmartBlockEntity implements IHaveGog
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putDouble("Cell1Charge", cell1Charge);
         tag.putDouble("Cell2Charge", cell2Charge);
         if (isDoubleCell)
@@ -57,11 +55,11 @@ public class AccumulatorBlockEntity extends SmartBlockEntity implements IHaveGog
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        cell1Charge = tag.getFloat("Cell1Charge");
-        cell2Charge = tag.getFloat("Cell2Charge");
-        isDoubleCell = tag.getBoolean("IsDoubleCell");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        cell1Charge = tag.getFloatOr("Cell1Charge", 0f);
+        cell2Charge = tag.getFloatOr("Cell2Charge", 0f);
+        isDoubleCell = tag.getBooleanOr("IsDoubleCell", false);
     }
 
     @Override
@@ -112,18 +110,8 @@ public class AccumulatorBlockEntity extends SmartBlockEntity implements IHaveGog
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
-        behaviours.add(computerBehaviour = CCProxy.behaviour(this));
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
     }
 
-    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        if (Mods.COMPUTERCRAFT.isLoaded()) {
-            event.registerBlockEntity(
-                    PeripheralCapability.get(),
-                    CEEBlockEntityTypes.ACCUMULATOR.get(),
-                    (be, context) -> be.computerBehaviour.getPeripheralCapability()
-            );
-        }
-    }
 
 }

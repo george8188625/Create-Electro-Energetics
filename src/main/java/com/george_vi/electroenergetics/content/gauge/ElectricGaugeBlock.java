@@ -5,9 +5,9 @@ import com.george_vi.electroenergetics.CEENodeConfigurations;
 import com.george_vi.electroenergetics.CEESimulatedDevices;
 import com.george_vi.electroenergetics.foundation.base.SimpleElectricalDeviceBlock;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
-import com.simibubi.create.content.kinetics.gauge.GaugeBlock;
-import com.simibubi.create.foundation.block.IBE;
-import net.createmod.catnip.levelWrappers.WrappedLevel;
+import com.zurrtum.create.content.kinetics.gauge.GaugeBlock;
+import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.catnip.levelWrappers.WrappedLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -30,7 +30,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Map;
 
 public class ElectricGaugeBlock extends SimpleElectricalDeviceBlock<GaugeDevice> implements IBE<ElectricGaugeBlockEntity> {
-    public static final DirectionProperty FACING = BlockStateProperties.FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     public static final ElectricGaugeShaper SHAPE = ElectricGaugeShaper.make();
     public final boolean voltmeter;
 
@@ -96,7 +96,7 @@ public class ElectricGaugeBlock extends SimpleElectricalDeviceBlock<GaugeDevice>
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
         if (level.getBlockEntity(pos) instanceof ElectricGaugeBlockEntity be)
             return Mth.clamp(be.redstoneSignal, 0, 15);
         return 0;
@@ -135,7 +135,7 @@ public class ElectricGaugeBlock extends SimpleElectricalDeviceBlock<GaugeDevice>
             return false;
         if (getAxis(state) == Direction.Axis.Y && face != state.getValue(FACING))
             return false;
-        return Block.shouldRenderFace(state, level, pos, face, pos.relative(face)) || level instanceof WrappedLevel;
+        return Block.shouldRenderFace(state, level.getBlockState(pos.relative(face)), face) || level instanceof WrappedLevel;
     }
 
     @Override

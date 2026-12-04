@@ -5,7 +5,7 @@ import com.george_vi.electroenergetics.CEEWireTypes;
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.simulation.WireType;
-import com.simibubi.create.AllSoundEvents;
+import com.zurrtum.create.AllSoundEvents;
 import it.unimi.dsi.fastutil.booleans.BooleanBooleanPair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -47,8 +47,8 @@ public class BundledWireItem extends Item {
         if (player.isShiftKeyDown()) {
             if (heldItemStack.getComponents().has(CEEDataComponents.SELECTED_WIRE_TERMINATION)) {
                 heldItemStack.remove(CEEDataComponents.SELECTED_WIRE_TERMINATION);
-                if (level.isClientSide)
-                    player.displayClientMessage(CEELang.translateDirect("wire_spool.cancelled_connection"), true);
+                if (level.isClientSide())
+                    player.sendOverlayMessage(CEELang.translateDirect("wire_spool.cancelled_connection"));
             }
             return InteractionResult.SUCCESS;
         }
@@ -65,7 +65,7 @@ public class BundledWireItem extends Item {
             return InteractionResult.PASS;
 
         if (selectedType != null && selectedType != wireType) {
-            player.displayClientMessage(CEELang.translateDirect("bundled_wire_spool.incompatible_types"), true);
+            player.sendOverlayMessage(CEELang.translateDirect("bundled_wire_spool.incompatible_types"));
             AllSoundEvents.DENY.playOnServer(level, pos);
             return InteractionResult.FAIL;
         }

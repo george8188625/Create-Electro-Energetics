@@ -8,8 +8,8 @@ import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
 import com.george_vi.electroenergetics.foundation.nodes.Node;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.george_vi.electroenergetics.simulation.WireType;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.platform.CatnipServices;
+import com.zurrtum.create.catnip.math.VecHelper;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
@@ -73,23 +73,23 @@ public class WireLifetimeModule {
             if (newTemp > wireType.getMaxTemperature() * 0.85 && level.isLoaded(connection.node1().sourcePos())) {
                 // Smoke particles
 
-                Vec3 wireCenter = VecHelper.lerp(0.5f, connection.node1().sourcePos().getCenter(), connection.node2().sourcePos().getCenter());
+                Vec3 wireCenter = VecHelper.lerp(0.5f, Vec3.atCenterOf(connection.node1().sourcePos()), Vec3.atCenterOf(connection.node2().sourcePos()));
                 if (connectionData.isCatenary) {
-                    Vec3 pos1 = connection.node1().sourcePos().getBottomCenter();
-                    Vec3 pos2 = connection.node2().sourcePos().getBottomCenter();
-                    CatnipServices.NETWORK.sendToClientsAround(level, wireCenter,
-                            connection.node1().sourcePos().getCenter().distanceTo(connection.node2().sourcePos().getCenter()) + 20, new SendPositionedWireParticlesPacket(pos1, pos2, ParticleTypes.SMOKE, 0f, 0.2f));
+                    Vec3 pos1 = Vec3.atBottomCenterOf(connection.node1().sourcePos());
+                    Vec3 pos2 = Vec3.atBottomCenterOf(connection.node2().sourcePos());
+                    CEENetwork.sendToClientsAround(level, wireCenter,
+                            Vec3.atCenterOf(connection.node1().sourcePos()).distanceTo(Vec3.atCenterOf(connection.node2().sourcePos())) + 20, new SendPositionedWireParticlesPacket(pos1, pos2, ParticleTypes.SMOKE, 0f, 0.2f));
                     Vec3 topPos1 = pos1.add(0, 1.5, 0);
                     Vec3 topPos2 = pos2.add(0, 1.5, 0);
                     float distance = (float) topPos1.distanceTo(topPos2);
-                    CatnipServices.NETWORK.sendToClientsAround(level, wireCenter,
-                            connection.node1().sourcePos().getCenter().distanceTo(connection.node2().sourcePos().getCenter()) + 20, new SendPositionedWireParticlesPacket(topPos1, topPos2, ParticleTypes.SMOKE, 350f * (0.05f / distance), 0.2f));
+                    CEENetwork.sendToClientsAround(level, wireCenter,
+                            Vec3.atCenterOf(connection.node1().sourcePos()).distanceTo(Vec3.atCenterOf(connection.node2().sourcePos())) + 20, new SendPositionedWireParticlesPacket(topPos1, topPos2, ParticleTypes.SMOKE, 350f * (0.05f / distance), 0.2f));
                 } else {
                     Vec3 pos1 = sd.getNodePosition(connection.node1());
                     Vec3 pos2 = sd.getNodePosition(connection.node2());
                     if (pos1 != null && pos2 != null) {
                         double distance = pos1.distanceTo(pos2);
-                        CatnipServices.NETWORK.sendToClientsAround(level, wireCenter,
+                        CEENetwork.sendToClientsAround(level, wireCenter,
                                 distance + 20, new SendWireParticlesPacket(connection.node1(), connection.node2(), ParticleTypes.SMOKE, connectionData.wireData.getSag(distance), 0.2f));
                     }
                 }
@@ -111,7 +111,7 @@ public class WireLifetimeModule {
 
         }
 
-        if (longestWireToBreak != null && sd.level.random.nextFloat() > 0.96f) {
+        if (longestWireToBreak != null && sd.level.getRandom().nextFloat() > 0.96f) {
             if (isCatenary) {
                 sd.removeCatenary(longestWireToBreak.node1().sourcePos(), longestWireToBreak.node2().sourcePos());
                 return;
@@ -124,18 +124,18 @@ public class WireLifetimeModule {
                 return;
 
             if (replaceWith == null) {
-                CatnipServices.NETWORK.sendToClientsAround(level, VecHelper.lerp(0.5f,
-                                longestWireToBreak.node1().sourcePos().getCenter(),
-                                longestWireToBreak.node2().sourcePos().getCenter()),
-                        longestWireToBreak.node1().sourcePos().getCenter().distanceTo(longestWireToBreak.node2().sourcePos().getCenter()) + 20,
+                CEENetwork.sendToClientsAround(level, VecHelper.lerp(0.5f,
+                                Vec3.atCenterOf(longestWireToBreak.node1().sourcePos()),
+                                Vec3.atCenterOf(longestWireToBreak.node2().sourcePos())),
+                        Vec3.atCenterOf(longestWireToBreak.node1().sourcePos()).distanceTo(Vec3.atCenterOf(longestWireToBreak.node2().sourcePos())) + 20,
                         new SendWireParticlesPacket(longestWireToBreak.node1(), longestWireToBreak.node2(),
                                 ParticleTypes.BUBBLE_POP, longestWireDataToBreak.getSag(pos1.distanceTo(pos2)), 4));
             } else {
                 sd.connect(longestWireToBreak.node1(), longestWireToBreak.node2(), new WireData(replaceWith, wireConnectionData.temperature(), wireConnectionData.attachments(), wireConnectionData.length));
-                CatnipServices.NETWORK.sendToClientsAround(level, VecHelper.lerp(0.5f,
-                                longestWireToBreak.node1().sourcePos().getCenter(),
-                                longestWireToBreak.node2().sourcePos().getCenter()),
-                        longestWireToBreak.node1().sourcePos().getCenter().distanceTo(longestWireToBreak.node2().sourcePos().getCenter()) + 20,
+                CEENetwork.sendToClientsAround(level, VecHelper.lerp(0.5f,
+                                Vec3.atCenterOf(longestWireToBreak.node1().sourcePos()),
+                                Vec3.atCenterOf(longestWireToBreak.node2().sourcePos())),
+                        Vec3.atCenterOf(longestWireToBreak.node1().sourcePos()).distanceTo(Vec3.atCenterOf(longestWireToBreak.node2().sourcePos())) + 20,
                         new SendWireParticlesPacket(longestWireToBreak.node1(), longestWireToBreak.node2(),
                                 ParticleTypes.LARGE_SMOKE, longestWireDataToBreak.getSag(pos1.distanceTo(pos2)), 4));
             }

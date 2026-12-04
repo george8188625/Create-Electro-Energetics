@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.electrical_panel.attachments;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.CreateElectroEnergetics;
 import com.george_vi.electroenergetics.config.CEEConfigs;
@@ -16,17 +18,16 @@ import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.george_vi.electroenergetics.simulation.electrical_properties.ElectricalProperties;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.AllItems;
-import com.simibubi.create.foundation.utility.CreateLang;
-import net.createmod.catnip.gui.ScreenOpener;
-import net.createmod.catnip.lang.Lang;
-import net.createmod.catnip.lang.LangNumberFormat;
-import net.createmod.catnip.platform.CatnipServices;
-import net.createmod.catnip.render.CachedBuffers;
+import com.zurrtum.create.AllItems;
+import com.zurrtum.create.client.foundation.utility.CreateLang;
+import com.zurrtum.create.client.catnip.gui.ScreenOpener;
+import com.zurrtum.create.client.catnip.lang.Lang;
+import com.zurrtum.create.client.catnip.lang.LangNumberFormat;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
@@ -36,15 +37,15 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -69,16 +70,17 @@ public class TransformerAttachment extends PanelAttachment {
 
     }
 
+    @net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
     @Override
     public void render(ElectricalPanelBlockEntity be, float partialTicks, PoseStack ms,
-                       MultiBufferSource buffer, int light, int overlay) {
+                       SubmitNodeCollector queue, int light, int overlay) {
         transformPose(ms, be);
         CachedBuffers.partial(blown ?
                                 CEEPartialModels.PANEL_ATTACHMENT_SMOL_TRANSFORMER_BLOWN :
                                 CEEPartialModels.PANEL_ATTACHMENT_SMOL_TRANSFORMER,
                         be.getBlockState())
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+                .submit(ms, queue);
     }
 
     @Override
@@ -158,28 +160,29 @@ public class TransformerAttachment extends PanelAttachment {
         if (this.temp > 30_000) {
             if (level.isLoaded(pos)) {
                 Vec3 center = getCenter();
-                CatnipServices.NETWORK.sendToClientsAround((ServerLevel) level, center, 40, new SendSparkPacket(center, SendSparkPacket.SparkSize.SMALL));
+                CEENetwork.sendToClientsAround((ServerLevel) level, center, 40, new SendSparkPacket(center, SendSparkPacket.SparkSize.SMALL));
                 ((ServerLevel) level).sendParticles(ParticleTypes.EXPLOSION, center.x, center.y, center.z, 0, 0, 0,0, 0);
             }
             temp = 0;
             blown = true;
         } else if (this.temp > 29_000) {
             Vec3 center = getCenter();
-            if (level.random.nextFloat() > 0.8f)
+            if (level.getRandom().nextFloat() > 0.8f)
                 ((ServerLevel)level).sendParticles(ParticleTypes.SMOKE, center.x, center.y, center.z, 5, 0.1, 0.1, 0.1, 0);
 
         }
     }
 
     @Override
-    public ItemInteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (!AllItems.WRENCH.isIn(stack))
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> this.displayScreen(player));
-        return ItemInteractionResult.SUCCESS;
+    public InteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
+        if (!stack.is(AllItems.WRENCH))
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        if (level.isClientSide())
+            this.displayScreen(player);
+        return InteractionResult.SUCCESS;
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected void displayScreen(Player player) {
         if (player instanceof LocalPlayer)
             ScreenOpener.open(new TransformerScreen(this));
@@ -233,14 +236,14 @@ public class TransformerAttachment extends PanelAttachment {
 
     @Override
     public void read(CompoundTag tag, boolean clientPacket, HolderLookup.Provider registries) {
-        primaryTurns = Mth.clamp(tag.getInt("PrimaryTurns"), 1, 240);
-        secondaryTurns = Mth.clamp(tag.getInt("SecondaryTurns"), 1, 240);
-        primaryVoltage = tag.getDouble("PrimaryVoltage");
-        secondaryVoltage = tag.getDouble("SecondaryVoltage");
-        power = tag.getDouble("Power");
-        inverted = tag.getBoolean("Inverted");
-        blown = tag.getBoolean("Blown");
-        temp = tag.getFloat("Temp1");
+        primaryTurns = Mth.clamp(tag.getIntOr("PrimaryTurns", 0), 1, 240);
+        secondaryTurns = Mth.clamp(tag.getIntOr("SecondaryTurns", 0), 1, 240);
+        primaryVoltage = tag.getDoubleOr("PrimaryVoltage", 0.0);
+        secondaryVoltage = tag.getDoubleOr("SecondaryVoltage", 0.0);
+        power = tag.getDoubleOr("Power", 0.0);
+        inverted = tag.getBooleanOr("Inverted", false);
+        blown = tag.getBooleanOr("Blown", false);
+        temp = tag.getFloatOr("Temp1", 0f);
         if (clientPacket)
             return;
 

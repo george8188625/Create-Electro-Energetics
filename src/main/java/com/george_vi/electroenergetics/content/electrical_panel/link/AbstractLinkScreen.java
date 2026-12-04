@@ -1,10 +1,10 @@
 package com.george_vi.electroenergetics.content.electrical_panel.link;
 
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
-import com.simibubi.create.foundation.gui.menu.GhostItemMenu;
+import com.zurrtum.create.client.foundation.gui.menu.AbstractSimiContainerScreen;
+import com.zurrtum.create.foundation.gui.menu.GhostItemMenu;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
@@ -14,15 +14,15 @@ import java.util.List;
 
 public abstract class AbstractLinkScreen<T extends AbstractLinkMenu> extends AbstractSimiContainerScreen<T> {
 
-    public AbstractLinkScreen(T container, Inventory inv, Component title) {
-        super(container, inv, title);
+    public AbstractLinkScreen(T container, Inventory inv, Component title, int width, int height) {
+        super(container, inv, title, width, height);
     }
 
     @Override
-    protected void renderTooltip(@NotNull GuiGraphics graphics, int x, int y) {
+    protected void extractTooltip(@NotNull GuiGraphicsExtractor graphics, int x, int y) {
         if (!menu.getCarried()
                 .isEmpty() || this.hoveredSlot == null || hoveredSlot.container == menu.playerInventory) {
-            super.renderTooltip(graphics, x, y);
+            super.extractTooltip(graphics, x, y);
             return;
         }
 
@@ -30,7 +30,7 @@ public abstract class AbstractLinkScreen<T extends AbstractLinkMenu> extends Abs
         if (hoveredSlot.hasItem())
             list = getTooltipFromContainerItem(hoveredSlot.getItem());
 
-        graphics.renderComponentTooltip(font, addToTooltip(list, hoveredSlot.getSlotIndex()), x, y);
+        graphics.setComponentTooltipForNextFrame(font, addToTooltip(list, hoveredSlot.getContainerSlot()), x, y);
     }
 
     private List<Component> addToTooltip(List<Component> list, int slot) {

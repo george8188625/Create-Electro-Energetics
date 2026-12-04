@@ -7,12 +7,12 @@ import com.george_vi.electroenergetics.content.bulb.BulbBlockEntity;
 import com.george_vi.electroenergetics.content.creative_battery.CreativeBatteryBlock;
 import com.george_vi.electroenergetics.content.gauge.ElectricGaugeBlockEntity;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
-import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
-import net.createmod.ponder.api.PonderPalette;
-import net.createmod.ponder.api.element.ElementLink;
-import net.createmod.ponder.api.scene.SceneBuilder;
-import net.createmod.ponder.api.scene.SceneBuildingUtil;
-import net.createmod.ponder.api.scene.Selection;
+import com.zurrtum.create.client.foundation.ponder.CreateSceneBuilder;
+import com.zurrtum.create.client.ponder.api.PonderPalette;
+import com.zurrtum.create.client.ponder.api.element.ElementLink;
+import com.zurrtum.create.client.ponder.api.scene.SceneBuilder;
+import com.zurrtum.create.client.ponder.api.scene.SceneBuildingUtil;
+import com.zurrtum.create.client.ponder.api.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -41,7 +41,7 @@ public class ElectricityBasicsScenes {
         scene.overlay().showText(70)
                 .text("Diodes can be used to control the direction of current")
                 .colored(PonderPalette.BLUE)
-                .pointAt(diode.getBottomCenter())
+                .pointAt(Vec3.atBottomCenterOf(diode))
                 .attachKeyFrame()
                 .placeNearTarget();
 
@@ -65,7 +65,7 @@ public class ElectricityBasicsScenes {
         scene.overlay().showText(100)
                 .text("Diodes will allow current to flow, if the anode is connected to the higher potential ...")
                 .colored(PonderPalette.WHITE)
-                .pointAt(diode.getBottomCenter().add(-0.5f, 0, 0))
+                .pointAt(Vec3.atBottomCenterOf(diode).add(-0.5f, 0, 0))
                 .attachKeyFrame()
                 .placeNearTarget();
 
@@ -74,7 +74,7 @@ public class ElectricityBasicsScenes {
         scene.overlay().showText(100)
                 .text("... and the cathode is connected to the lower potential")
                 .colored(PonderPalette.WHITE)
-                .pointAt(diode.getBottomCenter().add(0.5f, 0, 0))
+                .pointAt(Vec3.atBottomCenterOf(diode).add(0.5f, 0, 0))
                 .attachKeyFrame()
                 .placeNearTarget();
 
@@ -83,7 +83,7 @@ public class ElectricityBasicsScenes {
         scene.overlay().showText(100)
                 .text("That's called Forward Bias. Diodes have a voltage drop of 0.7V")
                 .colored(PonderPalette.GREEN)
-                .pointAt(diode.getBottomCenter())
+                .pointAt(Vec3.atBottomCenterOf(diode))
                 .attachKeyFrame()
                 .placeNearTarget();
 
@@ -107,7 +107,7 @@ public class ElectricityBasicsScenes {
         scene.overlay().showText(100)
                 .text("Otherwise, the diode blocks current flow")
                 .colored(PonderPalette.RED)
-                .pointAt(diode.getBottomCenter())
+                .pointAt(Vec3.atBottomCenterOf(diode))
                 .attachKeyFrame()
                 .placeNearTarget();
         scene.idle(130);
@@ -115,7 +115,7 @@ public class ElectricityBasicsScenes {
         scene.overlay().showText(100)
                 .text("That's called Reverse Bias")
                 .colored(PonderPalette.RED)
-                .pointAt(diode.getBottomCenter())
+                .pointAt(Vec3.atBottomCenterOf(diode))
                 .attachKeyFrame()
                 .placeNearTarget();
 

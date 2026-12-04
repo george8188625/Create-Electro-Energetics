@@ -1,17 +1,21 @@
 package com.george_vi.electroenergetics.content.energy_meter;
 
+import net.minecraft.client.renderer.RenderPipelines;
+
+import net.minecraft.client.input.MouseButtonEvent;
+
 import com.george_vi.electroenergetics.CEEBlocks;
 import com.george_vi.electroenergetics.CEEGuiTextures;
 import com.george_vi.electroenergetics.CreateElectroEnergetics;
-import com.simibubi.create.foundation.gui.AllIcons;
-import com.simibubi.create.foundation.gui.widget.IconButton;
-import net.createmod.catnip.gui.AbstractSimiScreen;
-import net.createmod.catnip.gui.element.GuiGameElement;
-import net.createmod.catnip.lang.Lang;
-import net.createmod.catnip.platform.CatnipServices;
+import com.zurrtum.create.client.foundation.gui.AllIcons;
+import com.zurrtum.create.client.foundation.gui.widget.IconButton;
+import com.zurrtum.create.client.catnip.gui.AbstractSimiScreen;
+import com.zurrtum.create.client.catnip.gui.element.GuiGameElement;
+import com.zurrtum.create.client.catnip.lang.Lang;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.glfw.GLFW;
@@ -50,7 +54,7 @@ public class EnergyMeterScreen extends AbstractSimiScreen {
     }
 
     @Override
-    protected void renderWindow(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    protected void renderWindow(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         int x = guiLeft;
         int y = guiTop;
 
@@ -61,7 +65,7 @@ public class EnergyMeterScreen extends AbstractSimiScreen {
             CEEGuiTextures.ENERGY_METER_RESET.render(graphics, resetX, resetY);
 
         int stringWidth = font.width(title);
-        graphics.drawString(font, title, x - stringWidth / 2 + windowWidth / 2, y + 4, 0xFFFFEE);
+        graphics.text(font, title, x - stringWidth / 2 + windowWidth / 2, y + 4, 0xFFFFEE);
 
         double smoothTotalEnergy = be.smoothTotalEnergy.getValue(partialTicks) * be.scale.getScale();
         double totalEnergy = be.smoothTotalEnergy.getValue(partialTicks) * be.scale.getScale();
@@ -92,16 +96,16 @@ public class EnergyMeterScreen extends AbstractSimiScreen {
         number9 = (float) (Math.floor(number9 * 10) / 10f);
 
 
-        graphics.blit(CreateElectroEnergetics.rl("textures/gui/energy_meter.png"), x + 185, y + 27, 0, 243, 210 - (number0 * 210) + 6, 13, 30, 256, 256);
-        graphics.blit(CreateElectroEnergetics.rl("textures/gui/energy_meter.png"), x + 168, y + 27, 0, 243, 210 - (number1 * 210) + 6, 13, 30, 256, 256);
-        graphics.blit(CreateElectroEnergetics.rl("textures/gui/energy_meter.png"), x + 151, y + 27, 0, 243, 210 - (number2 * 210) + 6, 13, 30, 256, 256);
-        graphics.blit(CreateElectroEnergetics.rl("textures/gui/energy_meter.png"), x + 128, y + 27, 0, 243, 210 - (number3 * 210) + 6, 13, 30, 256, 256);
-        graphics.blit(CreateElectroEnergetics.rl("textures/gui/energy_meter.png"), x + 111, y + 27, 0, 243, 210 - (number4 * 210) + 6, 13, 30, 256, 256);
-        graphics.blit(CreateElectroEnergetics.rl("textures/gui/energy_meter.png"), x + 94, y + 27, 0, 243, 210 - (number5 * 210) + 6, 13, 30, 256, 256);
-        graphics.blit(CreateElectroEnergetics.rl("textures/gui/energy_meter.png"), x + 77, y + 27, 0, 243, 210 - (number6 * 210) + 6, 13, 30, 256, 256);
-        graphics.blit(CreateElectroEnergetics.rl("textures/gui/energy_meter.png"), x + 60, y + 27, 0, 243, 210 - (number7 * 210) + 6, 13, 30, 256, 256);
-        graphics.blit(CreateElectroEnergetics.rl("textures/gui/energy_meter.png"), x + 43, y + 27, 0, 243, 210 - (number8 * 210) + 6, 13, 30, 256, 256);
-        graphics.blit(CreateElectroEnergetics.rl("textures/gui/energy_meter.png"), x + 26, y + 27, 0, 243, 210 - (number9 * 210) + 6, 13, 30, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, CreateElectroEnergetics.rl("textures/gui/energy_meter.png"), x + 185, y + 27, (float) (243), (float) (210 - (number0 * 210) + 6), 13, 30, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, CreateElectroEnergetics.rl("textures/gui/energy_meter.png"), x + 168, y + 27, (float) (243), (float) (210 - (number1 * 210) + 6), 13, 30, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, CreateElectroEnergetics.rl("textures/gui/energy_meter.png"), x + 151, y + 27, (float) (243), (float) (210 - (number2 * 210) + 6), 13, 30, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, CreateElectroEnergetics.rl("textures/gui/energy_meter.png"), x + 128, y + 27, (float) (243), (float) (210 - (number3 * 210) + 6), 13, 30, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, CreateElectroEnergetics.rl("textures/gui/energy_meter.png"), x + 111, y + 27, (float) (243), (float) (210 - (number4 * 210) + 6), 13, 30, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, CreateElectroEnergetics.rl("textures/gui/energy_meter.png"), x + 94, y + 27, (float) (243), (float) (210 - (number5 * 210) + 6), 13, 30, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, CreateElectroEnergetics.rl("textures/gui/energy_meter.png"), x + 77, y + 27, (float) (243), (float) (210 - (number6 * 210) + 6), 13, 30, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, CreateElectroEnergetics.rl("textures/gui/energy_meter.png"), x + 60, y + 27, (float) (243), (float) (210 - (number7 * 210) + 6), 13, 30, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, CreateElectroEnergetics.rl("textures/gui/energy_meter.png"), x + 43, y + 27, (float) (243), (float) (210 - (number8 * 210) + 6), 13, 30, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, CreateElectroEnergetics.rl("textures/gui/energy_meter.png"), x + 26, y + 27, (float) (243), (float) (210 - (number9 * 210) + 6), 13, 30, 256, 256);
 
         GuiGameElement.of(CEEBlocks.ENERGY_METER.asItem()).
                         <GuiGameElement.GuiRenderBuilder>at(guiLeft + CEEGuiTextures.ENERGY_METER.getWidth() + 6, guiTop + CEEGuiTextures.ENERGY_METER.getHeight() - 56, 100)
@@ -111,7 +115,7 @@ public class EnergyMeterScreen extends AbstractSimiScreen {
         if ((be.owner == null || (Minecraft.getInstance().player != null && Minecraft.getInstance().player.getUUID().equals(be.owner))) &&
             mouseX > resetX && mouseX <= resetX + 15 &&
             mouseY > resetY && mouseY <= resetY + 15) {
-            graphics.renderComponentTooltip(font,
+            graphics.setComponentTooltipForNextFrame(font,
                     List.of(
                             Lang.builder(CreateElectroEnergetics.ID).translate("gui.energy_meter.reset").component(),
                             Lang.builder(CreateElectroEnergetics.ID).translate("gui.energy_meter.reset_tip_1")
@@ -123,7 +127,7 @@ public class EnergyMeterScreen extends AbstractSimiScreen {
         if (mouseX > disconnectX && mouseX <= disconnectX + 15 &&
             mouseY > disconnectY && mouseY <= disconnectY + 15) {
             if (be.owner == null || (Minecraft.getInstance().player != null && Minecraft.getInstance().player.getUUID().equals(be.owner)))
-                graphics.renderComponentTooltip(font,
+                graphics.setComponentTooltipForNextFrame(font,
                         List.of(
                                 Lang.builder(CreateElectroEnergetics.ID).translate(be.disconnected ? "gui.energy_meter.disconnected" : "gui.energy_meter.connected")
                                         .component(),
@@ -134,7 +138,7 @@ public class EnergyMeterScreen extends AbstractSimiScreen {
                                         .style(ChatFormatting.ITALIC).component()
                         ), mouseX, mouseY);
             else
-                graphics.renderComponentTooltip(font,
+                graphics.setComponentTooltipForNextFrame(font,
                         List.of(
                                 Lang.builder(CreateElectroEnergetics.ID).translate(be.disconnected ? "gui.energy_meter.disconnected" : "gui.energy_meter.connected")
                                         .component()
@@ -143,24 +147,27 @@ public class EnergyMeterScreen extends AbstractSimiScreen {
 
     }
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         boolean lmb = button == GLFW.GLFW_MOUSE_BUTTON_LEFT;
 
         // Disconnect / Connect
         if ((be.owner == null || (Minecraft.getInstance().player != null && Minecraft.getInstance().player.getUUID().equals(be.owner))) &&
                 lmb && mouseX > disconnectX && mouseX <= disconnectX + 15 &&
                 mouseY > disconnectY && mouseY <= disconnectY + 15) {
-            CatnipServices.NETWORK.sendToServer(new ChangeEnergyMeterStatePacket(false, !be.disconnected, be.getBlockPos()));
+            CEENetwork.sendToServer(new ChangeEnergyMeterStatePacket(false, !be.disconnected, be.getBlockPos()));
         }
 
         // Reset
         if ((be.owner == null || (Minecraft.getInstance().player != null && Minecraft.getInstance().player.getUUID().equals(be.owner))) &&
                 lmb && mouseX > resetX && mouseX <= resetX + 15 &&
                 mouseY > resetY && mouseY <= resetY + 15) {
-            CatnipServices.NETWORK.sendToServer(new ChangeEnergyMeterStatePacket(true, be.disconnected, be.getBlockPos()));
+            CEENetwork.sendToServer(new ChangeEnergyMeterStatePacket(true, be.disconnected, be.getBlockPos()));
         }
 
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 }

@@ -37,7 +37,7 @@ import java.util.Map;
 import java.util.function.UnaryOperator;
 
 public class CEECommands {
-    private static final UnaryOperator<Style> white = st -> st.withColor(ChatFormatting.WHITE.getColor());
+    private static final UnaryOperator<Style> white = st -> st.withColor(0xFFFFFF);
     private static final UnaryOperator<Style> blue = st -> st.withColor(0xaac8e0);
     private static final UnaryOperator<Style> darkBlue = st -> st.withColor(0x88a5b7);
     private static final UnaryOperator<Style> darkerBlue = st -> st.withColor(0x6b8694);
@@ -49,33 +49,33 @@ public class CEECommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("cee")
-            .requires(cs -> cs.hasPermission(0))
+            .requires(cs -> Commands.LEVEL_ALL.check(cs.permissions()))
             .then(
                 Commands.literal("performance")
-                      .requires(cs -> cs.hasPermission(2))
+                      .requires(cs -> Commands.LEVEL_GAMEMASTERS.check(cs.permissions()))
                       .executes(CEECommands::performance)
             ).then(
                 Commands.literal("stats")
-                        .requires(cs -> cs.hasPermission(2))
+                        .requires(cs -> Commands.LEVEL_GAMEMASTERS.check(cs.permissions()))
                         .executes(CEECommands::stats)
             ).then(
                     Commands.literal("debug")
-                            .requires(cs -> cs.hasPermission(2))
+                            .requires(cs -> Commands.LEVEL_GAMEMASTERS.check(cs.permissions()))
                             .then(Commands.literal("cross_contact").executes(CEECommands::showCrossContact))
                             .then(Commands.literal("points").executes(CEECommands::points))
             ).then(
                     Commands.literal("device_data")
-                            .requires(cs -> cs.hasPermission(2))
+                            .requires(cs -> Commands.LEVEL_GAMEMASTERS.check(cs.permissions()))
                             .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                 .executes(CEECommands::deviceData))
             ).then(
                     Commands.literal("devices")
-                            .requires(cs -> cs.hasPermission(2))
+                            .requires(cs -> Commands.LEVEL_GAMEMASTERS.check(cs.permissions()))
                             .then(Commands.argument("distance", IntegerArgumentType.integer(1))
                             .executes(CEECommands::devices))
             ).then(
                     Commands.literal("detached_node")
-                            .requires(cs -> cs.hasPermission(2))
+                            .requires(cs -> Commands.LEVEL_GAMEMASTERS.check(cs.permissions()))
                             .then(Commands.literal("create_fixed")
                                     .executes(ctx -> nodeCreate(ctx, false)))
                             .then(Commands.literal("create_physics")
@@ -164,8 +164,8 @@ public class CEECommands {
         InfrastructureSavedData sd = InfrastructureSavedData.load(level);
         for (WireCrossContactModule.CrossContactEntry cce : sd.wireCrossContactModule.crossContacts.values()) {
             if (cce.pos1().distanceToSqr(player.position()) < 30 * 30) {
-                level.sendParticles(player, ParticleTypes.SNEEZE, true, cce.pos1().x, cce.pos1().y, cce.pos1().z, 3, 0, 0, 0, 0);
-                level.sendParticles(player, ParticleTypes.SCRAPE, true, cce.pos1().x, cce.pos1().y, cce.pos1().z, 3, 0, 0, 0, 0);
+                level.sendParticles(player, ParticleTypes.SNEEZE, true, true, cce.pos1().x, cce.pos1().y, cce.pos1().z, 3, 0, 0, 0, 0);
+                level.sendParticles(player, ParticleTypes.SCRAPE, true, true, cce.pos1().x, cce.pos1().y, cce.pos1().z, 3, 0, 0, 0, 0);
             }
         }
         return 1;
@@ -181,7 +181,7 @@ public class CEECommands {
         for (ConnectionEntry ce : sd.wireSimulationState.getAllConnectionEntries()) {
             for (Vec3 point : ce.points) {
                 if (point.distanceToSqr(player.position()) < 30 * 30)
-                    level.sendParticles(player, ParticleTypes.SCRAPE, true, point.x, point.y, point.z, 3, 0, 0, 0, 0);
+                    level.sendParticles(player, ParticleTypes.SCRAPE, true, true, point.x, point.y, point.z, 3, 0, 0, 0, 0);
             }
         }
         return 1;

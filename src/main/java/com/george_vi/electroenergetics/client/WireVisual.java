@@ -1,26 +1,27 @@
 package com.george_vi.electroenergetics.client;
 
+import net.minecraft.util.LightCoordsUtil;
+
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.foundation.QuadraticWireHelper;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
 import com.george_vi.electroenergetics.simulation.WireType;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
-import dev.engine_room.flywheel.api.visual.DynamicVisual;
-import dev.engine_room.flywheel.api.visual.EffectVisual;
-import dev.engine_room.flywheel.api.visual.LightUpdatedVisual;
-import dev.engine_room.flywheel.api.visual.TickableVisual;
-import dev.engine_room.flywheel.api.visualization.VisualizationContext;
-import dev.engine_room.flywheel.lib.instance.InstanceTypes;
-import dev.engine_room.flywheel.lib.instance.TransformedInstance;
-import dev.engine_room.flywheel.lib.model.Models;
-import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import dev.engine_room.flywheel.lib.visual.SimpleDynamicVisual;
-import dev.engine_room.flywheel.lib.visual.SimpleTickableVisual;
+import com.zurrtum.create.client.flywheel.api.visual.DynamicVisual;
+import com.zurrtum.create.client.flywheel.api.visual.EffectVisual;
+import com.zurrtum.create.client.flywheel.api.visual.LightUpdatedVisual;
+import com.zurrtum.create.client.flywheel.api.visual.TickableVisual;
+import com.zurrtum.create.client.flywheel.api.visualization.VisualizationContext;
+import com.zurrtum.create.client.flywheel.lib.instance.InstanceTypes;
+import com.zurrtum.create.client.flywheel.lib.instance.TransformedInstance;
+import com.zurrtum.create.client.flywheel.lib.model.Models;
+import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
+import com.zurrtum.create.client.flywheel.lib.visual.SimpleDynamicVisual;
+import com.zurrtum.create.client.flywheel.lib.visual.SimpleTickableVisual;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
@@ -55,8 +56,8 @@ public class WireVisual implements EffectVisual<WireEffect>, LightUpdatedVisual,
         Vec3 pos2 = connection.node2().getPosition(level);
 
         if (pos1 == null || pos2 == null) {
-            pos1 = connection.node1().sourcePos().getCenter();
-            pos2 = connection.node2().sourcePos().getCenter();
+            pos1 = Vec3.atCenterOf(connection.node1().sourcePos());
+            pos2 = Vec3.atCenterOf(connection.node2().sourcePos());
         }
         double distance = pos1.distanceTo(pos2);
 
@@ -106,8 +107,8 @@ public class WireVisual implements EffectVisual<WireEffect>, LightUpdatedVisual,
         Vec3 pos2 = connection.node2().getPosition(level, partialTick);
 
         if (pos1 == null || pos2 == null) {
-            pos1 = connection.node1().sourcePos().getCenter();
-            pos2 = connection.node2().sourcePos().getCenter();
+            pos1 = Vec3.atCenterOf(connection.node1().sourcePos());
+            pos2 = Vec3.atCenterOf(connection.node2().sourcePos());
         }
 
         boolean isFullyLoaded = connection.isFullyLoaded(level);
@@ -180,9 +181,9 @@ public class WireVisual implements EffectVisual<WireEffect>, LightUpdatedVisual,
                 .rotateY((float) Mth.atan2(startNext.x() - start.x(), startNext.z() - start.z()))
                 .rotateX(-(float) Mth.atan2(startNext.y - start.y, Math.hypot(startNext.x - start.x, startNext.z - start.z)))
                 .rotateZ(0.001f)
-                .light(startBlockPos.equals(startNextBlockPos) ? LevelRenderer.getLightColor(level, startNextBlockPos) :
-                        WireRenderer.maxLightLevel(LevelRenderer.getLightColor(level, startNextBlockPos),
-                                LevelRenderer.getLightColor(level, startBlockPos)))
+                .light(startBlockPos.equals(startNextBlockPos) ? LightCoordsUtil.getLightCoords(level, startNextBlockPos) :
+                        WireRenderer.maxLightLevel(LightCoordsUtil.getLightCoords(level, startNextBlockPos),
+                                LightCoordsUtil.getLightCoords(level, startBlockPos)))
                 .setChanged();
 
         endInstance.setVisible(true);
@@ -191,9 +192,9 @@ public class WireVisual implements EffectVisual<WireEffect>, LightUpdatedVisual,
                 .rotateY((float) Mth.atan2(endNext.x() - end.x(), endNext.z() - end.z()))
                 .rotateX(-(float) Mth.atan2(endNext.y - end.y, Math.hypot(endNext.x - end.x, endNext.z - end.z)))
                 .rotateZ(0.001f)
-                .light(endBlockPos.equals(endNextBlockPos) ? LevelRenderer.getLightColor(level, endNextBlockPos) :
-                        WireRenderer.maxLightLevel(LevelRenderer.getLightColor(level, endNextBlockPos),
-                                LevelRenderer.getLightColor(level, endBlockPos)))
+                .light(endBlockPos.equals(endNextBlockPos) ? LightCoordsUtil.getLightCoords(level, endNextBlockPos) :
+                        WireRenderer.maxLightLevel(LightCoordsUtil.getLightCoords(level, endNextBlockPos),
+                                LightCoordsUtil.getLightCoords(level, endBlockPos)))
                 .setChanged();
 
     }
@@ -253,9 +254,9 @@ public class WireVisual implements EffectVisual<WireEffect>, LightUpdatedVisual,
                     .rotateX(-(float) Mth.atan2(nextPoint.y - point.y, Math.hypot(nextPoint.x - point.x, nextPoint.z - point.z)))
                     .rotateZ(0.001f)
                     .scaleZ((float) (point.distanceTo(nextPoint) * 2) + 0.02f)
-                    .light(pointBlockPos.equals(nextBlockPos) ? LevelRenderer.getLightColor(level, middleBlockPos) :
-                            WireRenderer.maxLightLevel(LevelRenderer.getLightColor(level, pointBlockPos),
-                                    LevelRenderer.getLightColor(level, nextBlockPos)))
+                    .light(pointBlockPos.equals(nextBlockPos) ? LightCoordsUtil.getLightCoords(level, middleBlockPos) :
+                            WireRenderer.maxLightLevel(LightCoordsUtil.getLightCoords(level, pointBlockPos),
+                                    LightCoordsUtil.getLightCoords(level, nextBlockPos)))
                     .setChanged();
         }
         for (int i = usedInstances; i < instances.size(); i++) {

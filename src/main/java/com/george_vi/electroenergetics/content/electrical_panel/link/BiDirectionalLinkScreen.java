@@ -3,22 +3,26 @@ package com.george_vi.electroenergetics.content.electrical_panel.link;
 import com.george_vi.electroenergetics.CEEGuiTextures;
 import com.george_vi.electroenergetics.content.electrical_panel.special_interaction.SetMenuPanelAttachmentOptionsPacket;
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.simibubi.create.foundation.gui.AllIcons;
-import com.simibubi.create.foundation.gui.widget.IconButton;
-import net.createmod.catnip.platform.CatnipServices;
-import net.minecraft.client.gui.GuiGraphics;
+import com.zurrtum.create.client.foundation.gui.AllIcons;
+import com.zurrtum.create.client.foundation.gui.widget.IconButton;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
 
-import static com.simibubi.create.foundation.gui.AllGuiTextures.PLAYER_INVENTORY;
+import static com.zurrtum.create.client.foundation.gui.AllGuiTextures.PLAYER_INVENTORY;
 
 public class BiDirectionalLinkScreen extends AbstractLinkScreen<BiDirectionalLinkMenu> {
     private final CEEGuiTextures background = CEEGuiTextures.BIDIRECTIONAL_LINK;
     private IconButton shouldReturn;
 
+    public static BiDirectionalLinkScreen create(net.minecraft.client.Minecraft mc, com.zurrtum.create.foundation.gui.menu.MenuType<ElectricalPanelLink> type, int syncId, Inventory inv, Component title, net.minecraft.network.RegistryFriendlyByteBuf extraData) {
+        return type.create(BiDirectionalLinkScreen::new, syncId, inv, title, ElectricalPanelLink.createOnClient(extraData));
+    }
+
     public BiDirectionalLinkScreen(BiDirectionalLinkMenu container, Inventory inv, Component title) {
-        super(container, inv, title);
+        super(container, inv, title, CEEGuiTextures.BIDIRECTIONAL_LINK.getWidth(), CEEGuiTextures.BIDIRECTIONAL_LINK.getHeight() + 4 + PLAYER_INVENTORY.getHeight());
     }
 
     @Override
@@ -26,7 +30,6 @@ public class BiDirectionalLinkScreen extends AbstractLinkScreen<BiDirectionalLin
         assert minecraft != null;
         assert minecraft.player != null;
 
-        setWindowSize(background.getWidth(), background.getHeight() + 4 + PLAYER_INVENTORY.getHeight());
         setWindowOffset(1, 0);
         super.init();
 
@@ -41,7 +44,7 @@ public class BiDirectionalLinkScreen extends AbstractLinkScreen<BiDirectionalLin
         shouldReturn = new IconButton(x + 7, y + background.getHeight() - 24, CEEGuiTextures.LINK_RETURN_TO_ORIGINAL);
         shouldReturn.withCallback(() -> {
             shouldReturn.green ^= true;
-            CatnipServices.NETWORK.sendToServer(
+            CEENetwork.sendToServer(
                     new SetMenuPanelAttachmentOptionsPacket(SetMenuPanelAttachmentOptionsPacket.RETURN_TO_ORIGINAL, shouldReturn.green));
 
         });
@@ -52,7 +55,8 @@ public class BiDirectionalLinkScreen extends AbstractLinkScreen<BiDirectionalLin
     }
 
     @Override
-    protected void renderBg(@NotNull GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+    public void extractBackground(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTick);
         int invX = getLeftOfCentered(PLAYER_INVENTORY.getWidth());
         int invY = topPos + background.getHeight() + 4;
         renderPlayerInventory(graphics, invX, invY);
@@ -61,7 +65,7 @@ public class BiDirectionalLinkScreen extends AbstractLinkScreen<BiDirectionalLin
         int y = topPos;
 
         background.render(graphics, x, y);
-        graphics.drawString(font, title, x + 15, y + 4, 0x592424, false);
+        graphics.text(font, title, x + 15, y + 4, 0x592424, false);
     }
 
     @Override

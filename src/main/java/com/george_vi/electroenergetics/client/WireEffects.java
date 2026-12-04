@@ -15,9 +15,9 @@ import it.unimi.dsi.fastutil.ints.IntArraySet;
 import it.unimi.dsi.fastutil.ints.IntIterator;
 import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.ints.IntSet;
-import net.createmod.catnip.data.Iterate;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.catnip.data.Iterate;
+import com.zurrtum.create.catnip.data.Pair;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -26,8 +26,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.HashMap;
 import java.util.List;
@@ -37,7 +37,7 @@ public class WireEffects {
 
     public static Map<InWorldNodeConnection, IntSet> birds = new HashMap<>();
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.isPaused() || mc.level == null)
@@ -50,8 +50,8 @@ public class WireEffects {
             Vec3 pos2 = connection.node2().getPosition(mc.level);
 
             if (pos1 == null || pos2 == null) {
-                pos1 = connection.node1().sourcePos().getCenter();
-                pos2 = connection.node2().sourcePos().getCenter();
+                pos1 = Vec3.atCenterOf(connection.node1().sourcePos());
+                pos2 = Vec3.atCenterOf(connection.node2().sourcePos());
             }
 
             double distance = pos1.distanceTo(pos2);
@@ -66,14 +66,14 @@ public class WireEffects {
             if (points.getMinY() < 70 || points.size() < 10)
                 continue;
 
-            if (mc.level.random.nextFloat() > 0.9996) {
+            if (mc.level.getRandom().nextFloat() > 0.9996) {
                 int birdPos = spawnBirds(points);
                 if (birdPos != -1) {
                     birds.computeIfAbsent(connection, c -> new IntArraySet()).add(birdPos);
                 }
             }
 
-            if (mc.level.random.nextFloat() > 0.996) {
+            if (mc.level.getRandom().nextFloat() > 0.996) {
                 IntSet positions = birds.get(connection);
                 if (positions == null)
                     continue;
@@ -84,15 +84,15 @@ public class WireEffects {
                     if (pos >= points.size())
                         iterator.remove();
 
-                    if (mc.level.random.nextFloat() > 0.9)
+                    if (mc.level.getRandom().nextFloat() > 0.9)
                         iterator.remove();
                 }
             }
         }
 
         for (CatenaryConnection connection : WireRenderer.CATENARY) {
-            Vec3 pos1 = connection.pos1().getBottomCenter();
-            Vec3 pos2 = connection.pos2().getBottomCenter();
+            Vec3 pos1 = Vec3.atBottomCenterOf(connection.pos1());
+            Vec3 pos2 = Vec3.atBottomCenterOf(connection.pos2());
 
             WirePoints points = QuadraticWireHelper.wirePoints(pos1, pos2, 0);
 
@@ -117,7 +117,7 @@ public class WireEffects {
         }
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     private static void spawnDrippingWater(WirePoints points) {
         Minecraft mc = Minecraft.getInstance();
 
@@ -128,13 +128,13 @@ public class WireEffects {
                 continue;
 
             boolean bubbles = false;
-            if (mc.level.random.nextFloat() > 0.02) {
-                if (mc.level.random.nextFloat() > 0.03)
+            if (mc.level.getRandom().nextFloat() > 0.02) {
+                if (mc.level.getRandom().nextFloat() > 0.03)
                     continue;
                 bubbles = true;
             }
 
-            Vec3 pos = VecHelper.lerp(mc.level.random.nextFloat(), point, nextPoint);
+            Vec3 pos = VecHelper.lerp(mc.level.getRandom().nextFloat(), point, nextPoint);
             if (mc.level.isRainingAt(BlockPos.containing(pos))) {
                 if (bubbles)
                     mc.level.addParticle(ParticleTypes.SPLASH, pos.x(), pos.y(), pos.z(), 0, 0, 0);
@@ -148,14 +148,14 @@ public class WireEffects {
     /**
      * @return -1 for no bird. otherwise point index.
      */
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     private static int spawnBirds(WirePoints points) {
         Minecraft mc = Minecraft.getInstance();
 
         if (mc.level == null || mc.player == null || points.size() < 3)
             return -1;
 
-        int target = mc.level.random.nextInt(1, points.size() - 1);
+        int target = mc.level.getRandom().nextInt(1, points.size() - 1);
 
         Vec3 pos = points.get(target);
         double py = points.getY(target - 1);
@@ -179,12 +179,12 @@ public class WireEffects {
         return target;
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static void showSmallSpark(Vec3 pos) {
         Minecraft mc = Minecraft.getInstance();
         Level level = mc.level;
         for (int i = 0; i < 15; i++) {
-            Vec3 vel = Vec3.ZERO.offsetRandom(level.random, 0.06f);
+            Vec3 vel = Vec3.ZERO.offsetRandom(level.getRandom(), 0.06f);
             level.addParticle(ParticleTypes.BUBBLE_POP, pos.x, pos.y, pos.z, vel.z, vel.y, vel.z);
         }
 
@@ -197,12 +197,12 @@ public class WireEffects {
         instance.setVolume(0.3f);
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static void showMediumSpark(Vec3 pos) {
         Minecraft mc = Minecraft.getInstance();
         Level level = mc.level;
         for (int i = 0; i < 15; i++) {
-            Vec3 vel = Vec3.ZERO.offsetRandom(level.random, 0.1f);
+            Vec3 vel = Vec3.ZERO.offsetRandom(level.getRandom(), 0.1f);
             level.addParticle(ParticleTypes.BUBBLE_POP, pos.x, pos.y, pos.z, vel.z, vel.y, vel.z);
         }
 
@@ -215,23 +215,23 @@ public class WireEffects {
         instance.setVolume(0.6f);
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static void showLargeSpark(Vec3 pos) {
         Minecraft mc = Minecraft.getInstance();
         Level level = mc.level;
         for (int i = 0; i < 32; i++) {
-            Vec3 vel = Vec3.ZERO.offsetRandom(level.random, 0.25f);
+            Vec3 vel = Vec3.ZERO.offsetRandom(level.getRandom(), 0.25f);
             level.addParticle(ParticleTypes.BUBBLE_POP, pos.x, pos.y, pos.z, vel.z, vel.y, vel.z);
-            vel = Vec3.ZERO.offsetRandom(level.random, 0.25f);
+            vel = Vec3.ZERO.offsetRandom(level.getRandom(), 0.25f);
             level.addParticle(ParticleTypes.ELECTRIC_SPARK, pos.x, pos.y, pos.z, vel.z, vel.y, vel.z);
         }
 
         for (int i = 0; i < 32; i++) {
-            Vec3 vel = Vec3.ZERO.offsetRandom(level.random, 0.25f);
+            Vec3 vel = Vec3.ZERO.offsetRandom(level.getRandom(), 0.25f);
             level.addParticle(ParticleTypes.SMOKE, pos.x, pos.y, pos.z, vel.z, vel.y, vel.z);
         }
 
-        level.addParticle(ParticleTypes.FLASH, pos.x, pos.y, pos.z, 0, 0, 0);
+        level.addParticle(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFFFFF), pos.x, pos.y, pos.z, 0, 0, 0);
         level.addParticle(ParticleTypes.EXPLOSION, pos.x, pos.y, pos.z, 0, 0, 0);
         ElectricHumSoundInstance instance = new ElectricHumSoundInstance(CEESoundEvents.ARC.get(), BlockPos.containing(pos));
         Minecraft.getInstance()

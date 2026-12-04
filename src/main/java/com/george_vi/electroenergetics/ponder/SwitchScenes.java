@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.ponder;
 
+import net.minecraft.world.phys.Vec3;
+
 import com.george_vi.electroenergetics.CEEWireTypes;
 import com.george_vi.electroenergetics.content.bulb.BulbBlock;
 import com.george_vi.electroenergetics.content.bulb.BulbBlockEntity;
@@ -7,14 +9,14 @@ import com.george_vi.electroenergetics.content.cut_off_switch.CutOffSwitchBlock;
 import com.george_vi.electroenergetics.content.relay.RelayBlock;
 import com.george_vi.electroenergetics.content.transmission_distribution.hv_switch.HVSwitchBlockEntity;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
-import com.simibubi.create.AllItems;
-import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
-import net.createmod.catnip.math.Pointing;
-import net.createmod.ponder.api.PonderPalette;
-import net.createmod.ponder.api.element.ElementLink;
-import net.createmod.ponder.api.scene.SceneBuilder;
-import net.createmod.ponder.api.scene.SceneBuildingUtil;
-import net.createmod.ponder.api.scene.Selection;
+import com.zurrtum.create.AllItems;
+import com.zurrtum.create.client.foundation.ponder.CreateSceneBuilder;
+import com.zurrtum.create.catnip.math.Pointing;
+import com.zurrtum.create.client.ponder.api.PonderPalette;
+import com.zurrtum.create.client.ponder.api.element.ElementLink;
+import com.zurrtum.create.client.ponder.api.scene.SceneBuilder;
+import com.zurrtum.create.client.ponder.api.scene.SceneBuildingUtil;
+import com.zurrtum.create.client.ponder.api.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.DyeColor;
@@ -142,13 +144,13 @@ public class SwitchScenes {
 
         scene.overlay().showText(70)
                 .text("Switches can be used to interrupt the flow of current")
-                .pointAt(cutOffSwitch.getCenter())
+                .pointAt(Vec3.atCenterOf(cutOffSwitch))
                 .attachKeyFrame()
                 .colored(PonderPalette.WHITE)
                 .placeNearTarget();
         scene.idle(80);
 
-        scene.overlay().showControls(cutOffSwitch.getCenter(), Pointing.DOWN, 20)
+        scene.overlay().showControls(Vec3.atCenterOf(cutOffSwitch), Pointing.DOWN, 20)
                 .rightClick();
         scene.idle(40);
 
@@ -166,7 +168,7 @@ public class SwitchScenes {
 
         scene.idle(60);
 
-        scene.overlay().showControls(cutOffSwitch.getCenter(), Pointing.DOWN, 20)
+        scene.overlay().showControls(Vec3.atCenterOf(cutOffSwitch), Pointing.DOWN, 20)
                 .rightClick();
         scene.idle(40);
 
@@ -207,7 +209,7 @@ public class SwitchScenes {
 
         scene.overlay().showText(70)
                 .text("Relays are just switches that can be operated with a small electric current")
-                .pointAt(relay.getBottomCenter())
+                .pointAt(Vec3.atBottomCenterOf(relay))
                 .attachKeyFrame()
                 .placeNearTarget();
 
@@ -235,7 +237,7 @@ public class SwitchScenes {
 
         scene.overlay().showText(70)
                 .text("Connect the controlling circuit to the 'coil' connectors")
-                .pointAt(relay.getBottomCenter())
+                .pointAt(Vec3.atBottomCenterOf(relay))
                 .attachKeyFrame()
                 .placeNearTarget();
 
@@ -263,12 +265,12 @@ public class SwitchScenes {
 
         scene.overlay().showText(70)
                 .text("Connect the switched circuit to the remaining connectors")
-                .pointAt(relay.getBottomCenter())
+                .pointAt(Vec3.atBottomCenterOf(relay))
                 .attachKeyFrame()
                 .placeNearTarget();
         scene.idle(100);
 
-        scene.overlay().showControls(cutOffSwitch.getCenter(), Pointing.DOWN, 20)
+        scene.overlay().showControls(Vec3.atCenterOf(cutOffSwitch), Pointing.DOWN, 20)
                 .rightClick();
         scene.idle(40);
 
@@ -288,14 +290,14 @@ public class SwitchScenes {
 
         scene.overlay().showText(70)
                 .text("Wrench the relay to change its state to Normally-Closed (NC)")
-                .pointAt(relay.getBottomCenter())
+                .pointAt(Vec3.atBottomCenterOf(relay))
                 .attachKeyFrame()
                 .placeNearTarget();
         scene.idle(100);
 
-        scene.overlay().showControls(relay.getCenter(), Pointing.DOWN, 20)
+        scene.overlay().showControls(Vec3.atCenterOf(relay), Pointing.DOWN, 20)
                 .rightClick()
-                .withItem(AllItems.WRENCH.asStack());
+                .withItem(AllItems.WRENCH.getDefaultInstance());
         scene.idle(20);
 
         scene.world().modifyBlock(relay, bs -> bs.setValue(RelayBlock.INVERTED, true), false);
@@ -312,7 +314,7 @@ public class SwitchScenes {
         scene.world().modifyBlockEntity(bulb, BulbBlockEntity.class, be -> be.setLight(0));
         scene.idle(20);
 
-        scene.overlay().showControls(cutOffSwitch.getCenter(), Pointing.DOWN, 20)
+        scene.overlay().showControls(Vec3.atCenterOf(cutOffSwitch), Pointing.DOWN, 20)
                 .rightClick();
         scene.idle(40);
 

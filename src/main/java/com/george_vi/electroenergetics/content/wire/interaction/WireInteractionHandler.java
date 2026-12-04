@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.wire.interaction;
 
+import net.minecraft.util.profiling.Profiler;
+
 import com.george_vi.electroenergetics.CEERegistries;
 import com.george_vi.electroenergetics.client.WireRenderer;
 import com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlock;
@@ -9,9 +11,9 @@ import com.george_vi.electroenergetics.foundation.WirePoints;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
 import com.george_vi.electroenergetics.foundation.nodes.NodeConnectionPoint;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.outliner.Outline;
+import com.zurrtum.create.catnip.data.Pair;
+import com.zurrtum.create.catnip.math.VecHelper;
+import com.zurrtum.create.client.catnip.outliner.Outline;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -23,8 +25,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.List;
 import java.util.Optional;
@@ -35,7 +37,7 @@ public class WireInteractionHandler {
     public static OutlinesOnWireRenderer.PosOnWire targetedPos = new OutlinesOnWireRenderer.PosOnWire();
     // Just a data container, so tick() won't be called
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
 
@@ -52,7 +54,7 @@ public class WireInteractionHandler {
             return;
         }
 
-        mc.getProfiler().push("rayCastWire");
+        Profiler.get().push("rayCastWire");
         double range = mc.player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE) + 1;
 
         Vec3 from = getTraceOrigin(mc.player);
@@ -91,8 +93,8 @@ public class WireInteractionHandler {
             Vec3 pos2 = connection.node2().getPosition(mc.level);
 
             if (pos1 == null || pos2 == null) {
-                pos1 = connection.node1().sourcePos().getCenter();
-                pos2 = connection.node2().sourcePos().getCenter();
+                pos1 = Vec3.atCenterOf(connection.node1().sourcePos());
+                pos2 = Vec3.atCenterOf(connection.node2().sourcePos());
             }
 
             double wirePointsDistance = pos1.distanceTo(pos2);
@@ -137,7 +139,7 @@ public class WireInteractionHandler {
             }
         }
 
-        mc.getProfiler().pop();
+        Profiler.get().pop();
 
         if (bestPosition == null) {
             targetedPoint = null;

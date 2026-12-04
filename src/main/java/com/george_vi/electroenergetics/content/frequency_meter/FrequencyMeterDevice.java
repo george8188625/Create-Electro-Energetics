@@ -91,12 +91,12 @@ public class FrequencyMeterDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        prevPeriod = tag.getDouble("PrevPeriod");
-        prevCross = tag.getDouble("PrevCross");
-        prevV = tag.getDouble("PrevVoltage");
-        ticks = tag.getInt("Ticks");
-        maxVoltageLastPeriod = tag.getDouble("MaxVoltageLastPeriod");
-        maxVoltageThisPeriod = tag.getDouble("MaxVoltageThisPeriod");
+        prevPeriod = tag.getDoubleOr("PrevPeriod", 0.0);
+        prevCross = tag.getDoubleOr("PrevCross", 0.0);
+        prevV = tag.getDoubleOr("PrevVoltage", 0.0);
+        ticks = tag.getIntOr("Ticks", 0);
+        maxVoltageLastPeriod = tag.getDoubleOr("MaxVoltageLastPeriod", 0.0);
+        maxVoltageThisPeriod = tag.getDoubleOr("MaxVoltageThisPeriod", 0.0);
     }
 
     @Override

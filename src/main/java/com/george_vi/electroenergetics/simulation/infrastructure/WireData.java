@@ -4,8 +4,8 @@ import com.george_vi.electroenergetics.CEERegistries;
 import com.george_vi.electroenergetics.content.wire.WireAttachment;
 import com.george_vi.electroenergetics.simulation.WireType;
 import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.codecs.stream.CatnipStreamCodecBuilders;
-import net.createmod.catnip.data.Pair;
+import com.zurrtum.create.catnip.codecs.stream.CatnipStreamCodecBuilders;
+import com.zurrtum.create.catnip.data.Pair;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
@@ -20,7 +20,7 @@ public class WireData {
         @Override
         public @NotNull WireData decode(ByteBuf buffer) {
             int id = buffer.readInt();
-            WireType wireType = CEERegistries.WIRE_TYPE.getHolder(id).get().value();
+            WireType wireType = CEERegistries.WIRE_TYPE.get(id).get().value();
             float temperature = buffer.readFloat();
             double length = buffer.readDouble();
             return new WireData(wireType, temperature, CatnipStreamCodecBuilders.list(

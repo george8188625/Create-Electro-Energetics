@@ -1,25 +1,27 @@
 package com.george_vi.electroenergetics.content.potentiometer;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
-import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SuperByteBuffer;
-import net.createmod.catnip.theme.Color;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import com.zurrtum.create.client.content.kinetics.base.KineticBlockEntityRenderer;
+import com.george_vi.electroenergetics.client.render.CEEBlockEntityRenderer;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
+import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
+import com.zurrtum.create.catnip.theme.Color;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class RedstonePotentiometerRenderer extends SafeBlockEntityRenderer<RedstonePotentiometerBlockEntity> {
+public class RedstonePotentiometerRenderer extends CEEBlockEntityRenderer<RedstonePotentiometerBlockEntity> {
 
     public RedstonePotentiometerRenderer(BlockEntityRendererProvider.Context context) {
+        super(context);
     }
 
     @Override
-    protected void renderSafe(RedstonePotentiometerBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+    protected void renderSafe(RedstonePotentiometerBlockEntity be, float partialTicks, PoseStack ms, SubmitNodeCollector queue, int light, int overlay) {
 
         int rot = 0;
 
@@ -40,7 +42,7 @@ public class RedstonePotentiometerRenderer extends SafeBlockEntityRenderer<Redst
                 .rotateYDegrees(progress * 270 + rot)
                 .uncenter()
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                .submit(ms, queue);
 
 
         if (progress < 0.01)
@@ -52,6 +54,6 @@ public class RedstonePotentiometerRenderer extends SafeBlockEntityRenderer<Redst
                 .uncenter()
                 .light(light)
                 .color(Color.mixColors(0x650101, 0xCD0000, progress))
-                .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                .submit(ms, queue);
     }
 }

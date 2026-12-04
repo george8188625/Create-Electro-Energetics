@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "s": {
-      "item": "electroenergetics:empty_spool"
-    },
-    "w": {
-      "item": "electroenergetics:glass_insulator_segment"
-    }
+    "s": "electroenergetics:empty_spool",
+    "w": "electroenergetics:glass_insulator_segment"
   },
   "pattern": [
     " w ",

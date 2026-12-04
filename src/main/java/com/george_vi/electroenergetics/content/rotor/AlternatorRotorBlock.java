@@ -1,19 +1,22 @@
 package com.george_vi.electroenergetics.content.rotor;
 
+import org.jetbrains.annotations.Nullable;
+
+import net.minecraft.world.level.redstone.Orientation;
+
 import com.george_vi.electroenergetics.CEEBlockEntityTypes;
 import com.george_vi.electroenergetics.CEEBlocks;
-import com.simibubi.create.AllShapes;
-import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
-import com.simibubi.create.foundation.block.IBE;
-import net.createmod.catnip.data.Iterate;
-import net.createmod.catnip.placement.IPlacementHelper;
-import net.createmod.catnip.placement.PlacementHelpers;
-import net.createmod.catnip.placement.PlacementOffset;
-import net.minecraft.MethodsReturnNonnullByDefault;
+import com.zurrtum.create.AllShapes;
+import com.zurrtum.create.content.kinetics.base.RotatedPillarKineticBlock;
+import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.catnip.data.Iterate;
+import com.zurrtum.create.catnip.placement.IPlacementHelper;
+import com.zurrtum.create.catnip.placement.PlacementHelpers;
+import com.zurrtum.create.catnip.placement.PlacementOffset;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -39,7 +42,7 @@ public class AlternatorRotorBlock extends RotatedPillarKineticBlock implements I
 
     @Override
     public RenderShape getRenderShape(BlockState state) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.MODEL;
     }
 
     @Override
@@ -48,14 +51,14 @@ public class AlternatorRotorBlock extends RotatedPillarKineticBlock implements I
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hitResult) {
         IPlacementHelper placementHelper = PlacementHelpers.get(placementHelperId);
         if (!player.isShiftKeyDown() && player.mayBuild()) {
             if (placementHelper.matchesItem(stack)) {
                 placementHelper.getOffset(player, level, state, pos, hitResult)
-                        .placeInWorld(level, (BlockItem) stack.getItem(), player, hand, hitResult);
-                return ItemInteractionResult.SUCCESS;
+                        .placeInWorld(level, (BlockItem) stack.getItem(), player, hand);
+                return InteractionResult.SUCCESS;
             }
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
@@ -63,7 +66,7 @@ public class AlternatorRotorBlock extends RotatedPillarKineticBlock implements I
 
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock,
-                                   BlockPos neighborPos, boolean movedByPiston) {
+                                   @Nullable Orientation orientation, boolean movedByPiston) {
 
         Direction.Axis axis = state.getValue(AlternatorRotorBlock.AXIS);
 
@@ -71,9 +74,9 @@ public class AlternatorRotorBlock extends RotatedPillarKineticBlock implements I
         for (Direction direction : Iterate.directions) {
             if (direction.getAxis() == axis)
                 continue;
-            level.neighborChanged(pos.relative(direction), state.getBlock(), pos);
+            level.neighborChanged(pos.relative(direction), state.getBlock(), null);
         }
-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+        super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
     }
 
     @Override
@@ -96,8 +99,7 @@ public class AlternatorRotorBlock extends RotatedPillarKineticBlock implements I
         return CEEBlockEntityTypes.ALTERNATOR_ROTOR.get();
     }
 
-    @MethodsReturnNonnullByDefault
-    private static class PlacementHelper implements IPlacementHelper {
+        private static class PlacementHelper implements IPlacementHelper {
 
         @Override
         public Predicate<ItemStack> getItemPredicate() {

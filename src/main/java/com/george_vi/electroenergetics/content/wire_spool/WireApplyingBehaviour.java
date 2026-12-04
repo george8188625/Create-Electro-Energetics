@@ -20,14 +20,14 @@ import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
 import com.george_vi.electroenergetics.simulation.RequestVoltageDataPacket;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
 import com.george_vi.electroenergetics.simulation.infrastructure.detached_nodes.DetachedNodeHelper;
-import com.simibubi.create.AllItems;
-import com.simibubi.create.AllSpecialTextures;
-import dev.ryanhcode.sable.companion.SableCompanion;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.lang.FontHelper;
-import net.createmod.catnip.outliner.Outliner;
-import net.createmod.catnip.platform.CatnipServices;
-import net.createmod.catnip.theme.Color;
+import com.zurrtum.create.AllItems;
+import com.zurrtum.create.client.AllSpecialTextures;
+import com.george_vi.electroenergetics.compat.sable.SableCompanion;
+import com.zurrtum.create.catnip.data.Pair;
+import com.zurrtum.create.client.catnip.lang.FontHelper;
+import com.zurrtum.create.client.catnip.outliner.Outliner;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
+import com.zurrtum.create.catnip.theme.Color;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -39,8 +39,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import org.joml.Vector3f;
 
 public class WireApplyingBehaviour {
@@ -50,7 +50,7 @@ public class WireApplyingBehaviour {
      */
     public static InWorldNode targetingDetachedNode = null;
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || !(mc.hitResult instanceof BlockHitResult result))
@@ -69,7 +69,7 @@ public class WireApplyingBehaviour {
                 !CEEItems.EMPTY_SPOOL.isIn(heldItem) &&
                 !heldItem.is(CEETags.SEE_NODE_DATA) ||
                 (heldItem.is(CEETags.PANEL_ATTACHMENT_RENAME_ITEM) && cursorOnState.getBlock() instanceof ElectricalPanelBlock)) {
-            if (AllItems.WRENCH.isIn(heldItem) && player.isShiftKeyDown()) {
+            if (heldItem.is(AllItems.WRENCH) && player.isShiftKeyDown()) {
                 InWorldNode hoveredNode = InWorldNode.getHitNode(result, level);
 
                 if (hoveredNode == null) {
@@ -192,7 +192,7 @@ public class WireApplyingBehaviour {
         }
 
         // display node overlay
-        CatnipServices.NETWORK.sendToServer(new RequestVoltageDataPacket(hoveredNode));
+        CEENetwork.sendToServer(new RequestVoltageDataPacket(hoveredNode));
         NodeVoltageHolder.VoltageEntry ve = NodeVoltageHolder.getVoltageEntryOrNull(hoveredNode);
         if (ve != null)
             ElectricPropertiesOverlay.INSTANCE.setHoveredNode(ve, hoveredNode);
@@ -258,9 +258,9 @@ public class WireApplyingBehaviour {
 
         if (!toRemove && !mc.isPaused() && wireDistance < 512) {
             for (Vec3 point : QuadraticWireHelper.cablePoints(selectedPos, hoveredNodePos, isCatenary ? 0 : (heldItem.getItem() instanceof WireSpoolItem wsi ? wsi.wireType.get().getSag() : 1))) {
-                if (level.random.nextInt(7) != 0)
+                if (level.getRandom().nextInt(7) != 0)
                     continue;
-                level.addParticle(new DustParticleOptions(new Vector3f(canConnect ? .3f : .9f, canConnect ? .9f : .3f, .5f), 1),
+                level.addParticle(new DustParticleOptions(net.minecraft.util.ARGB.colorFromFloat(1f, canConnect ? .3f : .9f, canConnect ? .9f : .3f, .5f), 1),
                         point.x(), point.y(), point.z(),
                         0, 0, 0);
             }

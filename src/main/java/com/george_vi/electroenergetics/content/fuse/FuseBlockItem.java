@@ -1,13 +1,17 @@
 package com.george_vi.electroenergetics.content.fuse;
 
+import java.util.function.Consumer;
+
+import net.minecraft.world.item.component.TooltipDisplay;
+
 import com.george_vi.electroenergetics.CEEDataComponents;
 import com.george_vi.electroenergetics.CEETags;
 import com.george_vi.electroenergetics.client.ElectricPropertiesOverlay;
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.simibubi.create.AllKeys;
-import com.simibubi.create.AllSoundEvents;
-import net.createmod.catnip.platform.CatnipServices;
+import com.zurrtum.create.client.AllKeys;
+import com.zurrtum.create.AllSoundEvents;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -17,8 +21,8 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.List;
 
@@ -39,18 +43,18 @@ public class FuseBlockItem extends BlockItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents,
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipComponents,
                                 TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+        super.appendHoverText(stack, context, display, tooltipComponents, tooltipFlag);
         int currentAmperage = stack.getOrDefault(CEEDataComponents.FUSE_AMPERAGE, 100);
 
         CEELang.builder().translate("tooltip.fuse.set_amperage", CEELang.formatAmperage(currentAmperage))
-                .style(ChatFormatting.GRAY).addTo(tooltipComponents);
+                .style(ChatFormatting.GRAY).addTo(tooltipComponents::accept);
     }
 
     private static boolean playScroll = false;
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static boolean mouseScrolled(double delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null)
@@ -60,14 +64,14 @@ public class FuseBlockItem extends BlockItem {
         if (!heldItem.is(CEETags.FUSE_AMPERAGE_SETTING))
             return false;
 
-        if (!AllKeys.altDown())
+        if (!net.minecraft.client.Minecraft.getInstance().hasAltDown())
             return false;
 
         int currentAmperage = heldItem.getOrDefault(CEEDataComponents.FUSE_AMPERAGE, 100);
 
         int change = (int) delta;
         int flooredAmperage = currentAmperage;
-        if (!AllKeys.ctrlDown())
+        if (!net.minecraft.client.Minecraft.getInstance().hasControlDown())
             if (currentAmperage >= 100) {
                 flooredAmperage = Mth.floor(currentAmperage / 10f) * 10;
                 change *= 10;
@@ -79,13 +83,13 @@ public class FuseBlockItem extends BlockItem {
         target = Mth.clamp(target, 1, CEEConfigs.server().maxFuseAmperage.get());
 
         if (target != currentAmperage) {
-            CatnipServices.NETWORK.sendToServer(new ConfigureFusePacket(target));
+            CEENetwork.sendToServer(new ConfigureFusePacket(target));
             playScroll = true;
         }
         return true;
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static void tickClient() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null)

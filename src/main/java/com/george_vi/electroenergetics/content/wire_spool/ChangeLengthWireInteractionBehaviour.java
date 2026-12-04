@@ -11,9 +11,9 @@ import com.george_vi.electroenergetics.foundation.nodes.NodeConnectionPoint;
 import com.george_vi.electroenergetics.simulation.WireType;
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
-import com.simibubi.create.AllKeys;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.platform.CatnipServices;
+import com.zurrtum.create.client.AllKeys;
+import com.zurrtum.create.catnip.math.VecHelper;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
@@ -51,10 +51,10 @@ public class ChangeLengthWireInteractionBehaviour extends WireInteractionBehavio
         Vec3 pos2 = connection.node2().getPosition(level);
 
         if (pos1 == null)
-            pos1 = connection.node1().sableSourcePos(level).getCenter();
+            pos1 = Vec3.atCenterOf(connection.node1().sableSourcePos(level));
 
         if (pos2 == null)
-            pos2 = connection.node1().sableSourcePos(level).getCenter();
+            pos2 = Vec3.atCenterOf(connection.node1().sableSourcePos(level));
 
         double distance = pos1.distanceTo(pos2);
 
@@ -81,7 +81,7 @@ public class ChangeLengthWireInteractionBehaviour extends WireInteractionBehavio
         }
 
         if (sd.wireSimulationState.relocateConnection(connection, connectionData)) {
-            Vec3 pos = VecHelper.lerp(0.5f, connection.node1().sableSourcePos(level).getCenter(), connection.node2().sableSourcePos(level).getCenter());
+            Vec3 pos = VecHelper.lerp(0.5f, Vec3.atCenterOf(connection.node1().sableSourcePos(level)), Vec3.atCenterOf(connection.node2().sableSourcePos(level)));
             Containers.dropItemStack(level, pos.x, pos.y, pos.z, new ItemStack(sd.removeConnection(connection).wireType().getDrops(), CEEConfigs.server().wiresPerSpool.get()));
         } else
             sd.wireSync.handleWireAdded(connection, connectionData);
@@ -104,7 +104,7 @@ public class ChangeLengthWireInteractionBehaviour extends WireInteractionBehavio
 
     @Override
     public DisplayType getWireDisplayType(NodeConnectionPoint point, Level level, Player player, ItemStack stack) {
-        if (!AllKeys.altDown())
+        if (!net.minecraft.client.Minecraft.getInstance().hasAltDown())
             return DisplayType.NONE;
 
         InWorldNodeConnection connection = point.connection();
@@ -124,7 +124,7 @@ public class ChangeLengthWireInteractionBehaviour extends WireInteractionBehavio
     }
 
     public static boolean mouseScrolled(double delta) {
-        if (!AllKeys.altDown() )
+        if (!net.minecraft.client.Minecraft.getInstance().hasAltDown() )
             return false;
 
         Minecraft mc = Minecraft.getInstance();
@@ -149,7 +149,7 @@ public class ChangeLengthWireInteractionBehaviour extends WireInteractionBehavio
                 return false;
         }
 
-        CatnipServices.NETWORK.sendToServer(new ChangeLengthWirePacket(point, (byte) delta));
+        CEENetwork.sendToServer(new ChangeLengthWirePacket(point, (byte) delta));
 
         return true;
     }

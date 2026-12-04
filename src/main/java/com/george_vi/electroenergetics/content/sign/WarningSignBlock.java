@@ -1,9 +1,13 @@
 package com.george_vi.electroenergetics.content.sign;
 
+import net.minecraft.util.RandomSource;
+
+import net.minecraft.world.level.ScheduledTickAccess;
+
 import com.george_vi.electroenergetics.CEEShapes;
 import com.george_vi.electroenergetics.content.pole.ConcretePoleBlock;
-import com.simibubi.create.content.decoration.girder.GirderBlock;
-import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
+import com.zurrtum.create.content.decoration.girder.GirderBlock;
+import com.zurrtum.create.foundation.block.ProperWaterloggedBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -15,14 +19,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class WarningSignBlock extends Block implements ProperWaterloggedBlock {
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final BooleanProperty ATTACHED = BooleanProperty.create("attached");
 
@@ -55,15 +59,14 @@ public class WarningSignBlock extends Block implements ProperWaterloggedBlock {
     }
 
     @Override
-    protected BlockState updateShape(
-            BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-        updateWater(level, state, pos);
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
+        updateWater(level, scheduledTickAccess, state, pos);
 
         if (!canSurvive(state, level, pos))
             return Blocks.AIR.defaultBlockState();
 
         BlockState attachedToState = level.getBlockState(pos.relative(state.getValue(FACING)));
-        return super.updateShape(state, direction, neighborState, level, pos, neighborPos).setValue(ATTACHED, !attachedToState.isFaceSturdy(level, pos, state.getValue(FACING).getOpposite()));
+        return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random).setValue(ATTACHED, !attachedToState.isFaceSturdy(level, pos, state.getValue(FACING).getOpposite()));
     }
 
     @Override

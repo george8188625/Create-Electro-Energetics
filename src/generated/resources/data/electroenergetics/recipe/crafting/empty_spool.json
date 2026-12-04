@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "S": {
-      "tag": "minecraft:wooden_slabs"
-    },
-    "s": {
-      "tag": "c:rods/wooden"
-    }
+    "S": "#minecraft:wooden_slabs",
+    "s": "#c:rods/wooden"
   },
   "pattern": [
     "S",

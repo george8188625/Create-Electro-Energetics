@@ -1,15 +1,17 @@
 package com.george_vi.electroenergetics.foundation.base;
 
+import net.minecraft.util.RandomSource;
+
+import net.minecraft.world.level.ScheduledTickAccess;
+
+import net.minecraft.world.level.LevelReader;
+
 import com.george_vi.electroenergetics.devices.device.SimulatedDevice;
 import com.george_vi.electroenergetics.foundation.ProperOilAndWaterloggedBlock;
-import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
-import com.simibubi.create.foundation.data.AssetLookup;
-import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
-import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
+import com.zurrtum.create.foundation.block.ProperWaterloggedBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
@@ -19,16 +21,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.FluidState;
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Function;
 
 public abstract class DirectionalRolledDeviceBlock<T extends SimulatedDevice> extends SimpleElectricalDeviceBlock<T> implements ProperOilAndWaterloggedBlock {
-    public static final DirectionProperty FACING = BlockStateProperties.FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     public static final BooleanProperty ROLL = BooleanProperty.create("roll");
     public static final EnumProperty<ProperOilAndWaterloggedBlock.LoggedState> LOGGED_STATE = ProperOilAndWaterloggedBlock.LOGGED_STATE;
 
@@ -63,9 +63,9 @@ public abstract class DirectionalRolledDeviceBlock<T extends SimulatedDevice> ex
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-        updateWater(level, state, pos);
-        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
+        updateWater(level, scheduledTickAccess, state, pos);
+        return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
     }
 
     @Override
@@ -81,34 +81,7 @@ public abstract class DirectionalRolledDeviceBlock<T extends SimulatedDevice> ex
         return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
     }
 
-    public static <T extends Block> void generateBlockState(DataGenContext<Block, T> c, RegistrateBlockstateProvider p, Function<BlockState, ResourceLocation> modelFunc) {
-        p.getVariantBuilder(c.getEntry()).forAllStates((state ->
-                ConfiguredModel.builder()
-                        .modelFile(!state.getValue(ROLL) ? p.models().getExistingFile(modelFunc.apply(state)) : p.models().getExistingFile(modelFunc.apply(state).withSuffix("_roll")))
-                        .rotationX(state.getValue(FACING) == Direction.DOWN ? 180 : state.getValue(FACING).getAxis().isHorizontal() ? 270 : 0)
-                        .rotationY(state.getValue(FACING).getAxis().isHorizontal() ? (int) state.getValue(FACING).toYRot() : 0)
-                        .build()));
-    }
 
-    public static <T extends Block> void generateBlockStateWithSuffix(DataGenContext<Block, T> c, RegistrateBlockstateProvider p, Function<BlockState, String> suffixFunc) {
-        p.getVariantBuilder(c.getEntry()).forAllStates((state ->
-                ConfiguredModel.builder()
-                        .modelFile(!state.getValue(ROLL) ?  AssetLookup.partialBaseModel(c, p, suffixFunc.apply(state)) :  AssetLookup.partialBaseModel(c, p, suffixFunc.apply(state), "roll"))
-                        .rotationX(state.getValue(FACING) == Direction.DOWN ? 180 : state.getValue(FACING).getAxis().isHorizontal() ? 270 : 0)
-                        .rotationY(state.getValue(FACING).getAxis().isHorizontal() ? (int) state.getValue(FACING).toYRot() : 0)
-                        .build()));
-    }
 
-    public static <T extends Block> NonNullBiConsumer<DataGenContext<Block, T>, RegistrateBlockstateProvider> generateBlockStateWithSuffix(Function<BlockState, String> suffixFunc) {
-        return (c, p) -> generateBlockStateWithSuffix(c, p, suffixFunc);
-    }
 
-    public static <T extends Block> void generateBlockState(DataGenContext<Block, T> c, RegistrateBlockstateProvider p) {
-        p.getVariantBuilder(c.getEntry()).forAllStates((state ->
-                ConfiguredModel.builder()
-                        .modelFile(!state.getValue(ROLL) ? AssetLookup.partialBaseModel(c, p) : AssetLookup.partialBaseModel(c, p, "roll"))
-                        .rotationX(state.getValue(FACING) == Direction.DOWN ? 180 : state.getValue(FACING).getAxis().isHorizontal() ? 270 : 0)
-                        .rotationY(state.getValue(FACING).getAxis().isHorizontal() ? (int) state.getValue(FACING).toYRot() : 0)
-                        .build()));
-    }
 }

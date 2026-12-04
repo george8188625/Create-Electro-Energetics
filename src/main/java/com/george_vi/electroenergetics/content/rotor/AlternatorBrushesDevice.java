@@ -7,7 +7,7 @@ import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.george_vi.electroenergetics.simulation.electrical_properties.ElectricalProperties;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
-import net.createmod.catnip.nbt.NBTHelper;
+import com.zurrtum.create.catnip.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -71,9 +71,9 @@ public class AlternatorBrushesDevice extends GeneratingDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        this.stress = tag.getFloat("Stress");
-        this.voltage = tag.getFloat("Voltage");
-        this.storedEnergy = tag.getDouble("StoredEnergy");
+        this.stress = tag.getFloatOr("Stress", 0f);
+        this.voltage = tag.getFloatOr("Voltage", 0f);
+        this.storedEnergy = tag.getDoubleOr("StoredEnergy", 0.0);
         this.otherBrush = tag.contains("OtherBrush") ? NBTHelper.readBlockPos(tag, "OtherBrush") : null;
     }
 
@@ -83,6 +83,6 @@ public class AlternatorBrushesDevice extends GeneratingDevice {
         tag.putFloat("Voltage", this.voltage);
         tag.putDouble("StoredEnergy", this.storedEnergy);
         if (this.otherBrush != null)
-            tag.put("OtherBrush", NbtUtils.writeBlockPos(this.otherBrush));
+            tag.store("OtherBrush", BlockPos.CODEC, this.otherBrush);
     }
 }

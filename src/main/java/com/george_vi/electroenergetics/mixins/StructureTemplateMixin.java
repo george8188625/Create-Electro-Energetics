@@ -17,14 +17,14 @@ import com.george_vi.electroenergetics.simulation.infrastructure.InWorldNodeData
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.levelWrappers.SchematicLevel;
-import net.createmod.catnip.nbt.NBTHelper;
+import com.zurrtum.create.catnip.data.Pair;
+import com.zurrtum.create.catnip.levelWrappers.SchematicLevel;
+import com.zurrtum.create.catnip.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
@@ -40,7 +40,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -55,8 +55,8 @@ public class StructureTemplateMixin {
     @Unique
     List<CatenaryConnection> electroEnergetics$allCatenaryConnections = new ArrayList<>();
 
-    @Inject(method = "fillFromWorld(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Vec3i;ZLnet/minecraft/world/level/block/Block;)V", at=@At("HEAD"), remap = false)
-    public void fillFromWorld(Level level, BlockPos pos, Vec3i size, boolean withEntities, @Nullable Block toIgnore, CallbackInfo ci) {
+    @Inject(method = "fillFromWorld(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Vec3i;ZLjava/util/List;)V", at=@At("HEAD"), remap = false)
+    public void fillFromWorld(Level level, BlockPos pos, Vec3i size, boolean withEntities, List<Block> toIgnore, CallbackInfo ci) {
 
         // When saving schematics, Create saves them both on the client and server
         // Client -> saves the schematic to the /schematics path
@@ -152,8 +152,8 @@ public class StructureTemplateMixin {
         for (CatenaryConnection connection : electroEnergetics$allCatenaryConnections) {
             CompoundTag catenaryTag = new CompoundTag();
 
-            catenaryTag.put("Pos1", NbtUtils.writeBlockPos(connection.pos1()));
-            catenaryTag.put("Pos2", NbtUtils.writeBlockPos(connection.pos2()));
+            catenaryTag.store("Pos1", BlockPos.CODEC, connection.pos1());
+            catenaryTag.store("Pos2", BlockPos.CODEC, connection.pos2());
 
             catenaryList.add(catenaryTag);
         }
@@ -206,46 +206,46 @@ public class StructureTemplateMixin {
 
     @Inject(method = "load", at=@At("HEAD"), remap = false)
     public void load(HolderGetter<Block> blockGetter, CompoundTag tag, CallbackInfo ci) {
-        CompoundTag ceeTag = tag.getCompound("electroenergetics_data");
+        CompoundTag ceeTag = tag.getCompoundOrEmpty("electroenergetics_data");
 
-        NBTHelper.iterateCompoundList(ceeTag.getList("Catenary", Tag.TAG_COMPOUND), connectionTag -> {
+        NBTHelper.iterateCompoundList(ceeTag.getListOrEmpty("Catenary"), connectionTag -> {
             BlockPos pos1 = NBTHelper.readBlockPos(connectionTag, "Pos1");
             BlockPos pos2 = NBTHelper.readBlockPos(connectionTag, "Pos2");
 
             electroEnergetics$allCatenaryConnections.add(new CatenaryConnection(pos1, pos2));
         });
 
-        NBTHelper.iterateCompoundList(ceeTag.getList("Nodes", Tag.TAG_COMPOUND), nodeTag -> {
+        NBTHelper.iterateCompoundList(ceeTag.getListOrEmpty("Nodes"), nodeTag -> {
             InWorldNode node = InWorldNode.CODEC.decode(NbtOps.INSTANCE, nodeTag.get("Node")).getOrThrow().getFirst();
-            String label = nodeTag.getString("Label");
+            String label = nodeTag.getStringOr("Label", "");
 
             electroEnergetics$nodeLabels.put(node, label);
         });
 
-        NBTHelper.iterateCompoundList(ceeTag.getList("Connections", Tag.TAG_COMPOUND), connectionTag -> {
+        NBTHelper.iterateCompoundList(ceeTag.getListOrEmpty("Connections"), connectionTag -> {
             InWorldNode node1 = InWorldNode.CODEC.decode(NbtOps.INSTANCE, connectionTag.get("Node1")).getOrThrow().getFirst();
             InWorldNode node2 = InWorldNode.CODEC.decode(NbtOps.INSTANCE, connectionTag.get("Node2")).getOrThrow().getFirst();
             WireType wireType;
 
             try {
-                wireType = CEERegistries.WIRE_TYPE.get(ResourceLocation.parse(connectionTag.getString("WireType")));
+                wireType = CEERegistries.WIRE_TYPE.getValue(Identifier.parse(connectionTag.getStringOr("WireType", "")));
                 if (wireType == null) {
-                    InfrastructureSavedData.LOGGER.warn("Could not load wire type between nodes: {}, {} with id: {} in a schematic, changing to standard...", node1, node2, connectionTag.getString("WireType"));
+                    InfrastructureSavedData.LOGGER.warn("Could not load wire type between nodes: {}, {} with id: {} in a schematic, changing to standard...", node1, node2, connectionTag.getStringOr("WireType", ""));
                     wireType = CEEWireTypes.STANDARD.get();
                 }
             } catch (Throwable e) {
-                InfrastructureSavedData.LOGGER.warn("Could not load wire type between nodes: {}, {} with id: {} in a schematic, changing to standard...", node1, node2, connectionTag.getString("WireType"));
+                InfrastructureSavedData.LOGGER.warn("Could not load wire type between nodes: {}, {} with id: {} in a schematic, changing to standard...", node1, node2, connectionTag.getStringOr("WireType", ""));
                 wireType = CEEWireTypes.STANDARD.get();
             }
 
             List<Pair<Float, WireAttachment>> attachments = new ArrayList<>();
-            NBTHelper.iterateCompoundList(connectionTag.getList("Attachments", Tag.TAG_COMPOUND), attachmentTag -> {
-                float point = attachmentTag.getFloat("Point");
+            NBTHelper.iterateCompoundList(connectionTag.getListOrEmpty("Attachments"), attachmentTag -> {
+                float point = attachmentTag.getFloatOr("Point", 0f);
                 WireAttachment attachment = WireAttachment.read(attachmentTag);
                 attachments.add(Pair.of(point, attachment));
             });
 
-            electroEnergetics$allWireConnections.add(Pair.of(new InWorldNodeConnection(node1, node2), new WireData(wireType, connectionTag.getFloat("Temperature"), attachments, connectionTag.getDouble("Length"))));
+            electroEnergetics$allWireConnections.add(Pair.of(new InWorldNodeConnection(node1, node2), new WireData(wireType, connectionTag.getFloatOr("Temperature", 0f), attachments, connectionTag.getDoubleOr("Length", 0.0))));
         });
     }
 

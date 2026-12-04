@@ -4,8 +4,8 @@ import com.george_vi.electroenergetics.CEEPackets;
 import com.george_vi.electroenergetics.client.WireRenderer;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.codecs.stream.CatnipStreamCodecs;
-import net.createmod.catnip.net.base.ClientboundPacketPayload;
+import com.zurrtum.create.catnip.codecs.stream.CatnipStreamCodecs;
+import com.george_vi.electroenergetics.foundation.net.ClientboundPacketPayload;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -18,7 +18,7 @@ public record SendNodeDataPacket(InWorldNode node, Optional<String> label, Optio
     public static final StreamCodec<ByteBuf, SendNodeDataPacket> STREAM_CODEC = StreamCodec.composite(
             InWorldNode.STREAM_CODEC, SendNodeDataPacket::node,
             ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8), SendNodeDataPacket::label,
-            ByteBufCodecs.optional(CatnipStreamCodecs.VEC3), SendNodeDataPacket::detachedPosition,
+            ByteBufCodecs.optional(net.minecraft.world.phys.Vec3.STREAM_CODEC), SendNodeDataPacket::detachedPosition,
             ByteBufCodecs.BOOL, SendNodeDataPacket::remove,
             SendNodeDataPacket::new
     );

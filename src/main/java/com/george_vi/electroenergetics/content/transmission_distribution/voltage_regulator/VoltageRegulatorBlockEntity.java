@@ -1,19 +1,23 @@
 package com.george_vi.electroenergetics.content.transmission_distribution.voltage_regulator;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.CEEBlocks;
 import com.george_vi.electroenergetics.CreateElectroEnergetics;
 import com.george_vi.electroenergetics.content.ElectricHumSoundInstance;
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.george_vi.electroenergetics.foundation.scroll_value.VoltageScrollValueBehaviour;
+import com.george_vi.electroenergetics.foundation.scroll_value.ServerVoltageScrollValueBehaviour;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
-import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
-import net.createmod.catnip.lang.Lang;
-import net.createmod.catnip.lang.LangNumberFormat;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.platform.CatnipServices;
+import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
+import com.zurrtum.create.client.catnip.lang.Lang;
+import com.zurrtum.create.client.catnip.lang.LangNumberFormat;
+import com.zurrtum.create.catnip.math.VecHelper;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -27,8 +31,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.List;
 
@@ -38,13 +42,13 @@ public class VoltageRegulatorBlockEntity extends SmartBlockEntity implements IHa
         setLazyTickRate(20);
     }
 
-    protected VoltageScrollValueBehaviour voltage;
+    protected ServerVoltageScrollValueBehaviour voltage;
     protected double power;
     protected double lastSentPower = -1;
     protected double inputVoltage;
     protected double outputVoltage;
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected ElectricHumSoundInstance soundInstance;
 
     @Override
@@ -100,27 +104,28 @@ public class VoltageRegulatorBlockEntity extends SmartBlockEntity implements IHa
     @Override
     public void tick() {
         super.tick();
-        if (!level.isClientSide)
+        if (!level.isClientSide())
             if (Math.abs(lastSentPower - power) > 100) {
                 lastSentPower = power;
                 sendData();
             }
 
-        if (!level.isClientSide)
+        if (!level.isClientSide())
             return;
 
-        CatnipServices.PLATFORM.executeOnClientOnly(() -> this::tickAudio);
+        if (level != null && level.isClientSide())
+            tickAudio();
     }
 
     @Override
     public void lazyTick() {
-        if (level.isClientSide)
+        if (level.isClientSide())
             return;
         lastSentPower = power;
         sendData();
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected void tickAudio() {
         if (power > 100) {
             if (soundInstance == null || soundInstance.isStopped())
@@ -135,17 +140,17 @@ public class VoltageRegulatorBlockEntity extends SmartBlockEntity implements IHa
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
 
-        voltage = new VoltageScrollValueBehaviour(CEELang.translate("voltage_regulator.voltage").component(), this, new ValueBox());
+        voltage = new ServerVoltageScrollValueBehaviour(this);
 
         voltage.withCallback(i -> this.updateVoltage());
         behaviours.add(voltage);
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         if (clientPacket) {
             tag.putDouble("P", power);
             tag.putDouble("I", inputVoltage);
@@ -154,12 +159,12 @@ public class VoltageRegulatorBlockEntity extends SmartBlockEntity implements IHa
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         if (clientPacket) {
-            power = tag.getDouble("P");
-            inputVoltage = tag.getDouble("I");
-            outputVoltage = tag.getDouble("O");
+            power = tag.getDoubleOr("P", 0.0);
+            inputVoltage = tag.getDoubleOr("I", 0.0);
+            outputVoltage = tag.getDoubleOr("O", 0.0);
         }
     }
 
@@ -174,10 +179,10 @@ public class VoltageRegulatorBlockEntity extends SmartBlockEntity implements IHa
 
         if (!getBlockState().getValue(VoltageRegulatorBlock.BOTTOM))
             if (level.getBlockEntity(worldPosition.below()) instanceof VoltageRegulatorBlockEntity be)
-                be.voltage.setValue(voltage.value);
+                be.voltage.setValue(voltage.getValue());
     }
 
-    static class ValueBox extends ValueBoxTransform.Sided {
+    public static class ValueBox extends ValueBoxTransform.Sided {
 
         @Override
         protected Vec3 getSouthLocation() {
@@ -185,8 +190,8 @@ public class VoltageRegulatorBlockEntity extends SmartBlockEntity implements IHa
         }
 
         @Override
-        public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-            return super.getLocalOffset(level, pos, state);
+        public Vec3 getLocalOffset(BlockState state) {
+            return super.getLocalOffset(state);
         }
 
         @Override

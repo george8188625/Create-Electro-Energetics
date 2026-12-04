@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "tag": "electroenergetics:dyed_electrical_panels"
-    }
+    "#electroenergetics:dyed_electrical_panels"
   ],
   "result": {
     "count": 1,

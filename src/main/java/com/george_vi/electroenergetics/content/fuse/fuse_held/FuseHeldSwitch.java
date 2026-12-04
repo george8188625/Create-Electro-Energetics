@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.fuse.fuse_held;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEBlocks;
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.CEETags;
@@ -9,9 +11,8 @@ import com.george_vi.electroenergetics.foundation.base.DirectionalRolledDeviceBl
 import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.createmod.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -28,7 +29,7 @@ public class FuseHeldSwitch extends FuseHoldable {
 
     @Override
     public void preTick(CompoundTag data, int id1, int id2, BridgeCollector.Builder bridges, Level level, BlockPos pos) {
-        SwitchingBehaviour behaviour = new SwitchingBehaviour(data.getCompound("Behaviour"));
+        SwitchingBehaviour behaviour = new SwitchingBehaviour(data.getCompoundOrEmpty("Behaviour"));
         double r = behaviour.resistance();
         if (r < 1e+10d)
             bridges.resistor(id1, id2, r);
@@ -47,8 +48,8 @@ public class FuseHeldSwitch extends FuseHoldable {
             }
         }
 
-        SwitchingBehaviour behaviour = new SwitchingBehaviour(data.getCompound("Behaviour"));
-        behaviour.isClosed = data.getBoolean("Closed");
+        SwitchingBehaviour behaviour = new SwitchingBehaviour(data.getCompoundOrEmpty("Behaviour"));
+        behaviour.isClosed = data.getBooleanOr("Closed", false);
         behaviour.postTick(results.getVoltageAt(pos, id1, id2), sparkPos, level);
         data.put("Behaviour", behaviour.write());
     }
@@ -62,19 +63,20 @@ public class FuseHeldSwitch extends FuseHoldable {
     public boolean interact(CompoundTag data, ItemStack stack, Level level, BlockPos pos) {
         if (stack.is(CEETags.FUSE_WRENCH))
             return false;
-        data.putBoolean("Closed", !data.getBoolean("Closed"));
+        data.putBoolean("Closed", !data.getBooleanOr("Closed", false));
         level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                 SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.1f, 1);
 
         return true;
     }
 
+    @net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
     @Override
-    public void render(CompoundTag data, PoseStack pose, MultiBufferSource buffer, int light) {
-        CachedBuffers.partial(data.getBoolean("Closed") ? CEEPartialModels.FUSE_HOLDER_SWITCH_CLOSED :
+    public void render(CompoundTag data, PoseStack pose, SubmitNodeCollector queue, int light) {
+        CachedBuffers.partial(data.getBooleanOr("Closed", false) ? CEEPartialModels.FUSE_HOLDER_SWITCH_CLOSED :
                         CEEPartialModels.FUSE_HOLDER_SWITCH, Blocks.ANDESITE.defaultBlockState())
                 .light(light)
-                .renderInto(pose, buffer.getBuffer(RenderType.solid()));
+                .submit(pose, queue);
     }
 
     @Override

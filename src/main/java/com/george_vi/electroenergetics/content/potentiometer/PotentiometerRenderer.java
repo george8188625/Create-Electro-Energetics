@@ -1,29 +1,28 @@
 package com.george_vi.electroenergetics.content.potentiometer;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.AllPartialModels;
-import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SuperByteBuffer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import com.zurrtum.create.client.AllPartialModels;
+import com.george_vi.electroenergetics.client.render.CEEKineticRenderer;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
+import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class PotentiometerRenderer extends KineticBlockEntityRenderer<PotentiometerBlockEntity> {
+public class PotentiometerRenderer extends CEEKineticRenderer<PotentiometerBlockEntity> {
 
     public PotentiometerRenderer(BlockEntityRendererProvider.Context context) {
         super(context);
     }
 
     @Override
-    protected void renderSafe(PotentiometerBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+    protected void renderExtra(PotentiometerBlockEntity be, float partialTicks, PoseStack ms, SubmitNodeCollector queue, int light, int overlay) {
 
         BlockState state = getRenderedBlockState(be);
-        RenderType type = getRenderType(be, state);
-        renderRotatingBuffer(be, getRotatedModel(be, state), ms, buffer.getBuffer(type), light);
 
         int rot = 0;
 
@@ -43,11 +42,11 @@ public class PotentiometerRenderer extends KineticBlockEntityRenderer<Potentiome
                 .rotateYDegrees(be.smoothProgress.getValue(partialTicks) * 270 + rot)
                 .uncenter()
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                .submit(ms, queue);
     }
 
     @Override
-    protected SuperByteBuffer getRotatedModel(PotentiometerBlockEntity be, BlockState state) {
-        return CachedBuffers.partialFacing(CEEPartialModels.POTENTIOMETER_SHAFT, state, Direction.WEST);
+    protected SuperByteBuffer getRotatedModel(PotentiometerBlockEntity be, State<PotentiometerBlockEntity> state) {
+        return CachedBuffers.partialFacing(CEEPartialModels.POTENTIOMETER_SHAFT, be.getBlockState(), Direction.WEST);
     }
 }

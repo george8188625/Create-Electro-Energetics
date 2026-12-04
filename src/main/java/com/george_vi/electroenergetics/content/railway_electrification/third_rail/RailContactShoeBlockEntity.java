@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.railway_electrification.third_rail;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.client.WireRenderer;
 import com.george_vi.electroenergetics.content.railway_electrification.pantograph.PantographBlock;
 import com.george_vi.electroenergetics.foundation.nodes.AttachedNode;
@@ -8,12 +12,12 @@ import com.george_vi.electroenergetics.simulation.infrastructure.ConnectionEntry
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireSimulationState;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import dev.ryanhcode.sable.companion.SableCompanion;
-import dev.ryanhcode.sable.companion.SubLevelAccess;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.george_vi.electroenergetics.compat.sable.SableCompanion;
+import com.george_vi.electroenergetics.compat.sable.SubLevelAccess;
+import com.zurrtum.create.catnip.data.Pair;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -46,7 +50,7 @@ public class RailContactShoeBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
 
     }
 
@@ -59,12 +63,12 @@ public class RailContactShoeBlockEntity extends SmartBlockEntity {
         SubLevelAccess subLevelAccess = SableCompanion.INSTANCE.getContaining(level, worldPosition);
 
         if (subLevelAccess == null) {
-            if (level.isClientSide)
+            if (level.isClientSide())
                 handleOnClient(p -> p, p -> p);
             else
                 handleOnServer(p -> p, p -> p);
         } else {
-            if (level.isClientSide)
+            if (level.isClientSide())
                 handleOnClient(subLevelAccess.logicalPose()::transformPosition, subLevelAccess.logicalPose()::transformPositionInverse);
             else
                 handleOnServer(subLevelAccess.logicalPose()::transformPosition, subLevelAccess.logicalPose()::transformPositionInverse);
@@ -197,14 +201,14 @@ public class RailContactShoeBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        distanceY = tag.getFloat("DistanceY");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        distanceY = tag.getFloatOr("DistanceY", 0f);
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putFloat("DistanceY", distanceY);
     }
 }

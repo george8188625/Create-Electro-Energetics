@@ -1,13 +1,17 @@
 package com.george_vi.electroenergetics.content.electric_pump;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.simibubi.create.AllBlocks;
-import com.simibubi.create.content.fluids.pump.PumpBlockEntity;
-import com.simibubi.create.foundation.advancement.AllAdvancements;
-import com.simibubi.create.foundation.utility.CreateLang;
-import com.simibubi.create.infrastructure.config.AllConfigs;
-import net.createmod.catnip.lang.LangNumberFormat;
+import com.zurrtum.create.AllBlocks;
+import com.zurrtum.create.content.fluids.pump.PumpBlockEntity;
+import com.zurrtum.create.AllAdvancements;
+import com.zurrtum.create.client.foundation.utility.CreateLang;
+import com.zurrtum.create.infrastructure.config.AllConfigs;
+import com.zurrtum.create.client.catnip.lang.LangNumberFormat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -19,23 +23,24 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
 
-public class ElectricPumpBlockEntity extends PumpBlockEntity {
+public class ElectricPumpBlockEntity extends PumpBlockEntity implements com.zurrtum.create.client.api.goggles.IHaveGoggleInformation {
     float voltage = 0;
 
     public ElectricPumpBlockEntity(BlockEntityType<?> typeIn, BlockPos pos, BlockState state) {
-        super(typeIn, pos, state);
+        super(pos, state);
+        ((com.george_vi.electroenergetics.mixins.BlockEntityTypeAccessor) this).electroEnergetics$setType(typeIn);
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putFloat("Voltage", voltage);
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        voltage = tag.getFloat("Voltage");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        voltage = tag.getFloatOr("Voltage", 0f);
     }
 
     @Override
@@ -73,7 +78,7 @@ public class ElectricPumpBlockEntity extends PumpBlockEntity {
 
     @Override
     public float getSpeed() {
-        return (float) Mth.clamp(voltage * voltage / CEEConfigs.server().resistanceValues.pumpResistance.get() / AllConfigs.server().kinetics.stressValues.getImpact(AllBlocks.MECHANICAL_PUMP.get()).getAsDouble(), -300, 300);
+        return (float) Mth.clamp(voltage * voltage / CEEConfigs.server().resistanceValues.pumpResistance.get() / AllConfigs.server().kinetics.stressValues.getImpact(AllBlocks.MECHANICAL_PUMP).getAsDouble(), -300, 300);
     }
 
     public void setVoltage(float voltage) {
@@ -84,7 +89,7 @@ public class ElectricPumpBlockEntity extends PumpBlockEntity {
         this.voltage = voltage;
         if (Math.abs(voltage) > 0.5)
             award(AllAdvancements.PUMP);
-        if (level.isClientSide && !isVirtual())
+        if (level.isClientSide() && !isVirtual())
             return;
 
         updatePressureChange();

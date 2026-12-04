@@ -8,13 +8,10 @@ import com.george_vi.electroenergetics.content.electrical_panel.PanelAttachmentM
 import com.george_vi.electroenergetics.content.electrical_panel.special_interaction.AnalogLeverPanelAttachment;
 import com.george_vi.electroenergetics.content.electrical_panel.special_interaction.SteeringWheelPanelAttachment;
 import com.george_vi.electroenergetics.content.electrical_panel.special_interaction.ThrottleWheelPanelAttachment;
-import com.simibubi.create.AllBlocks;
-import dev.simulated_team.simulated.index.SimBlocks;
+import com.zurrtum.create.AllBlocks;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import com.george_vi.electroenergetics.foundation.registry.DeferredRegister;
 
 import java.util.function.Supplier;
 
@@ -65,21 +62,17 @@ public class CEEPanelAttachmentTypes {
     public static final Supplier<PanelAttachmentType> TRANSFORMER = PANEL_ATTACHMENT_TYPE
             .register("transformer", () -> new PanelAttachmentType(TransformerAttachment::new, CEEBlocks.TRANSFORMER, PanelAttachmentMode.SIXTH_QUAD));
 
-    public static final Supplier<PanelAttachmentType> ALTITUDE_SENSOR = PANEL_ATTACHMENT_TYPE
-            .register("altitude_sensor", () -> new PanelAttachmentType(AltitudeSensorPanelAttachment::new, simItem(() -> SimBlocks.ALTITUDE_SENSOR), PanelAttachmentMode.FULL_NONE));
-
     public static final Supplier<PanelAttachmentType> VELOCITY_SENSOR = PANEL_ATTACHMENT_TYPE
-            .register("velocity_sensor", () -> new PanelAttachmentType(VelocitySensorPanelAttachment::new, simItem(() -> SimBlocks.VELOCITY_SENSOR), PanelAttachmentMode.HALF_NONE));
+            .register("velocity_sensor", () -> new PanelAttachmentType(VelocitySensorPanelAttachment::new, simItem(), PanelAttachmentMode.HALF_NONE));
 
 
-    private static ItemLike simItem(Supplier<ItemLike> sup) {
-        if (ModList.get().isLoaded("simulated"))
-            return sup.get();
+    /** TODO(после релиза): предметы Simulated (датчики высоты и скорости) подключаются вместе с интеграцией. */
+    private static ItemLike simItem() {
         return Items.AIR;
     }
 
-    public static void register(IEventBus bus) {
-        PANEL_ATTACHMENT_TYPE.register(bus);
+    public static void register() {
+        PANEL_ATTACHMENT_TYPE.register();
     }
 
 }

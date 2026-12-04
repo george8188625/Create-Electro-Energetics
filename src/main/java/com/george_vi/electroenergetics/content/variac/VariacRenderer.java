@@ -1,29 +1,28 @@
 package com.george_vi.electroenergetics.content.variac;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.AllPartialModels;
-import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SuperByteBuffer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import com.zurrtum.create.client.AllPartialModels;
+import com.george_vi.electroenergetics.client.render.CEEKineticRenderer;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
+import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class VariacRenderer extends KineticBlockEntityRenderer<VariacBlockEntity> {
+public class VariacRenderer extends CEEKineticRenderer<VariacBlockEntity> {
 
     public VariacRenderer(BlockEntityRendererProvider.Context context) {
         super(context);
     }
 
     @Override
-    protected void renderSafe(VariacBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+    protected void renderExtra(VariacBlockEntity be, float partialTicks, PoseStack ms, SubmitNodeCollector queue, int light, int overlay) {
 
         BlockState state = getRenderedBlockState(be);
-        RenderType type = getRenderType(be, state);
-        renderRotatingBuffer(be, getRotatedModel(be, state), ms, buffer.getBuffer(type), light);
 
         int rot = 0;
 
@@ -43,11 +42,11 @@ public class VariacRenderer extends KineticBlockEntityRenderer<VariacBlockEntity
                 .rotateYDegrees(be.smoothProgress.getValue(partialTicks) * 270 + rot)
                 .uncenter()
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.solid()));
+                .submit(ms, queue);
     }
 
     @Override
-    protected SuperByteBuffer getRotatedModel(VariacBlockEntity be, BlockState state) {
-        return CachedBuffers.partialFacing(CEEPartialModels.VARIAC_SHAFT, state, Direction.WEST);
+    protected SuperByteBuffer getRotatedModel(VariacBlockEntity be, State<VariacBlockEntity> state) {
+        return CachedBuffers.partialFacing(CEEPartialModels.VARIAC_SHAFT, be.getBlockState(), Direction.WEST);
     }
 }

@@ -1,26 +1,28 @@
 package com.george_vi.electroenergetics.content.electrical_panel.link;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlockEntity;
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.createmod.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.MenuProvider;
+import com.zurrtum.create.foundation.gui.menu.MenuBase;
+import com.zurrtum.create.foundation.gui.menu.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
@@ -37,7 +39,7 @@ public interface ElectricalPanelLink extends MenuProvider {
             ItemStack linkFrequency = getLinkFrequencies()[i];
             if (linkFrequency.isEmpty())
                 continue;
-            tag.put("LinkFrequency" + i, linkFrequency.save(registries));
+            tag.put("LinkFrequency" + i, ItemStack.CODEC.encodeStart(registries.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), linkFrequency).getOrThrow());
         }
     }
 
@@ -49,7 +51,7 @@ public interface ElectricalPanelLink extends MenuProvider {
             }
             Tag itemTag = tag.get("LinkFrequency" + i);
             if (itemTag != null)
-                getLinkFrequencies()[i] = ItemStack.parse(registries, itemTag).orElse(ItemStack.EMPTY);
+                getLinkFrequencies()[i] = ItemStack.CODEC.parse(registries.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), itemTag).result().orElse(ItemStack.EMPTY);
             else
                 getLinkFrequencies()[i] = ItemStack.EMPTY;
         }
@@ -117,9 +119,9 @@ public interface ElectricalPanelLink extends MenuProvider {
         return 1;
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     default void renderLinkAntenna(ElectricalPanelBlockEntity be, PoseStack ms,
-                                   MultiBufferSource buffer, int light) {
+                                   SubmitNodeCollector queue, int light) {
         if (Arrays.stream(getLinkFrequencies()).allMatch(ItemStack::isEmpty))
             return;
 
@@ -135,7 +137,7 @@ public interface ElectricalPanelLink extends MenuProvider {
                         CEEPartialModels.PANEL_ATTACHMENT_LINK_ANTENNA_POWERED :
                         CEEPartialModels.PANEL_ATTACHMENT_LINK_ANTENNA, be.getBlockState())
                 .light(light)
-                .renderInto(ms, buffer.getBuffer(RenderType.CUTOUT));
+                .submit(ms, queue);
     }
 
     default boolean hasReturnToZeroOption() {
@@ -151,7 +153,8 @@ public interface ElectricalPanelLink extends MenuProvider {
     }
 
     @Override
-    default @Nullable AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
+    default @Nullable MenuBase<?> createMenu(int containerId, Inventory playerInventory, Player player, RegistryFriendlyByteBuf extraData) {
+        writeForConfiguration(extraData);
         return ElectricalPanelLinkMenu.create(containerId, playerInventory, this);
     }
 

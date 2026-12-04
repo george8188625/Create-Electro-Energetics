@@ -7,12 +7,12 @@ import com.george_vi.electroenergetics.foundation.QuadraticWireHelper;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
-import com.simibubi.create.AllSpecialTextures;
+import com.zurrtum.create.client.AllSpecialTextures;
 import it.unimi.dsi.fastutil.booleans.BooleanBooleanPair;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.lang.FontHelper;
-import net.createmod.catnip.outliner.Outliner;
-import net.createmod.catnip.theme.Color;
+import com.zurrtum.create.catnip.data.Pair;
+import com.zurrtum.create.client.catnip.lang.FontHelper;
+import com.zurrtum.create.client.catnip.outliner.Outliner;
+import com.zurrtum.create.catnip.theme.Color;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -24,15 +24,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import org.joml.Vector3f;
 
 import java.util.Map;
 
 public class BundledWireApplyingBehaviour {
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || !(mc.hitResult instanceof BlockHitResult result))
@@ -141,9 +141,9 @@ public class BundledWireApplyingBehaviour {
 
         if (!mc.isPaused() && selectedNodePos != null) {
             for (Vec3 point : QuadraticWireHelper.cablePoints(selectedNodePos, hoveredNodePos, 1)) {
-                if (level.random.nextInt(7) != 0)
+                if (level.getRandom().nextInt(7) != 0)
                     continue;
-                level.addParticle(new DustParticleOptions(new Vector3f(canConnect ? .3f : .9f, canConnect ? .9f : .3f, .5f), 1),
+                level.addParticle(new DustParticleOptions(net.minecraft.util.ARGB.colorFromFloat(1f, canConnect ? .3f : .9f, canConnect ? .9f : .3f, .5f), 1),
                         point.x(), point.y(), point.z(),
                         0, 0, 0);
             }

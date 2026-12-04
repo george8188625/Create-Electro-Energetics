@@ -1,15 +1,23 @@
 package com.george_vi.electroenergetics.content.railway_electrification.pantograph;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.level.redstone.Orientation;
+
+import net.minecraft.util.RandomSource;
+
+import net.minecraft.world.level.ScheduledTickAccess;
+
+import net.minecraft.world.level.LevelReader;
+
 import com.george_vi.electroenergetics.*;
 import com.george_vi.electroenergetics.content.connector.DoubleConnectorDevice;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
 import com.george_vi.electroenergetics.foundation.base.SimpleElectricalDeviceBlock;
-import com.simibubi.create.foundation.block.IBE;
+import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
@@ -25,7 +33,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -35,7 +43,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Map;
 
 public class PantographBlock extends SimpleElectricalDeviceBlock<PantographDevice> implements IBE<PantographBlockEntity>, IPantographBlock {
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty DOUBLE = BooleanProperty.create("double");
 
     public PantographBlock(Properties properties) {
@@ -60,11 +68,11 @@ public class PantographBlock extends SimpleElectricalDeviceBlock<PantographDevic
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
         BlockState facingState = level.getBlockState(pos.relative(state.getValue(FACING).getOpposite()));
         if (CEEBlocks.PANTOGRAPH.has(facingState) && facingState.getValue(FACING).equals(state.getValue(FACING).getOpposite())) {
             if (!state.getValue(DOUBLE)) {
-                level.setBlock(pos.relative(state.getValue(FACING).getOpposite()), facingState.setValue(DOUBLE, true), 2);
+                ((net.minecraft.world.level.LevelAccessor) level).setBlock(pos.relative(state.getValue(FACING).getOpposite()), facingState.setValue(DOUBLE, true), 2);
                 return state.setValue(DOUBLE, true);
             }
         } else if (state.getValue(DOUBLE))
@@ -73,8 +81,8 @@ public class PantographBlock extends SimpleElectricalDeviceBlock<PantographDevic
     }
 
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, @Nullable Orientation orientation, boolean movedByPiston) {
+        super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
         BlockState facingState = level.getBlockState(pos.relative(state.getValue(FACING)));
         if (CEEBlocks.PANTOGRAPH.has(facingState) && facingState.getValue(FACING).equals(state.getValue(FACING).getOpposite())) {
             if (!state.getValue(DOUBLE)) {
@@ -87,7 +95,7 @@ public class PantographBlock extends SimpleElectricalDeviceBlock<PantographDevic
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (stack.isEmpty()) {
             boolean extended = false;
             if (level.getBlockEntity(pos) instanceof PantographBlockEntity be) {
@@ -107,28 +115,28 @@ public class PantographBlock extends SimpleElectricalDeviceBlock<PantographDevic
                         be.targetExtensionState = 0f;
                 }
             }
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
-        if (!(stack.getItem() instanceof DyeItem di))
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!(stack.has(DataComponents.DYE)))
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
 
         if (level.getBlockEntity(pos) instanceof PantographBlockEntity be) {
-            be.color = di.getDyeColor();
+            be.color = stack.get(DataComponents.DYE);
 
-            if (!level.isClientSide)
+            if (!level.isClientSide())
                 be.sendData();
         }
 
         if (state.getValue(DOUBLE)) {
             if (level.getBlockEntity(pos.relative(state.getValue(FACING).getOpposite())) instanceof PantographBlockEntity be) {
-                be.color = di.getDyeColor();
+                be.color = stack.get(DataComponents.DYE);
 
-                if (!level.isClientSide)
+                if (!level.isClientSide())
                     be.sendData();
             }
         }
 
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override

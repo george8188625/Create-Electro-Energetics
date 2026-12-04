@@ -3,8 +3,8 @@ package com.george_vi.electroenergetics.content.wire;
 import com.george_vi.electroenergetics.CEEPackets;
 import com.george_vi.electroenergetics.foundation.QuadraticWireHelper;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.net.base.ClientboundPacketPayload;
+import com.zurrtum.create.catnip.math.VecHelper;
+import com.george_vi.electroenergetics.foundation.net.ClientboundPacketPayload;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -38,8 +38,8 @@ public record SendWireParticlesPacket(InWorldNode node1, InWorldNode node2, Part
             Vec3 point = cablePoints.get(i);
             Vec3 nextPoint = cablePoints.get(i + 1);
             for (int j = 0; j < chance; j++) {
-                if (player.level().random.nextFloat() > 1 - chance) {
-                    point = VecHelper.lerp(player.level().random.nextFloat(), point, nextPoint);
+                if (player.level().getRandom().nextFloat() > 1 - chance) {
+                    point = VecHelper.lerp(player.level().getRandom().nextFloat(), point, nextPoint);
                     player.level().addParticle(options, point.x, point.y, point.z, 0, 0, 0);
                 }
             }

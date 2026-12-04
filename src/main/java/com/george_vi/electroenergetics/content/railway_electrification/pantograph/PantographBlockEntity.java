@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.railway_electrification.pantograph;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.client.WireRenderer;
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.content.railway_electrification.catenary.CatenaryConnection;
@@ -10,13 +14,13 @@ import com.george_vi.electroenergetics.simulation.infrastructure.ConnectionEntry
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireSimulationState;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import dev.ryanhcode.sable.companion.SableCompanion;
-import dev.ryanhcode.sable.companion.SubLevelAccess;
-import net.createmod.catnip.data.Iterate;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.george_vi.electroenergetics.compat.sable.SableCompanion;
+import com.george_vi.electroenergetics.compat.sable.SubLevelAccess;
+import com.zurrtum.create.catnip.data.Iterate;
+import com.zurrtum.create.catnip.data.Pair;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -54,7 +58,7 @@ public class PantographBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
 
     }
 
@@ -64,7 +68,7 @@ public class PantographBlockEntity extends SmartBlockEntity {
         prevExtensionState = currentExtensionState;
         currentExtensionState = currentExtensionState < targetExtensionState ? Math.min(targetExtensionState, currentExtensionState + 0.05f) : Math.max(targetExtensionState, currentExtensionState - 0.05f);
 
-        if (level.isClientSide && currentExtensionState == targetExtensionState && prevExtensionState != currentExtensionState)
+        if (level.isClientSide() && currentExtensionState == targetExtensionState && prevExtensionState != currentExtensionState)
             level.playLocalSound(worldPosition.getX() + 0.5, worldPosition.getY() + 0.25, worldPosition.getZ() + 0.5, SoundEvents.CHAIN_HIT, SoundSource.NEUTRAL, 0.1f, 1f, false);
 
         if (!extended) {
@@ -76,12 +80,12 @@ public class PantographBlockEntity extends SmartBlockEntity {
         SubLevelAccess subLevelAccess = SableCompanion.INSTANCE.getContaining(level, worldPosition);
 
         if (subLevelAccess == null) {
-            if (level.isClientSide)
+            if (level.isClientSide())
                 handleOnClient(p -> p, p -> p);
             else
                 handleOnServer(p -> p, p -> p);
         } else {
-            if (level.isClientSide)
+            if (level.isClientSide())
                 handleOnClient(subLevelAccess.logicalPose()::transformPosition, subLevelAccess.logicalPose()::transformPositionInverse);
             else
                 handleOnServer(subLevelAccess.logicalPose()::transformPosition, subLevelAccess.logicalPose()::transformPositionInverse);
@@ -198,9 +202,9 @@ public class PantographBlockEntity extends SmartBlockEntity {
                 continue;
             sd.wireSimulationState.getConnectionsInSection(
                     SectionPos.asLong(
-                            SectionPos.x(sectionPos) + direction.getNormal().getX(),
-                            SectionPos.y(sectionPos) + direction.getNormal().getY(),
-                            SectionPos.z(sectionPos) + direction.getNormal().getZ()), toCheck::put);
+                            SectionPos.x(sectionPos) + direction.getUnitVec3i().getX(),
+                            SectionPos.y(sectionPos) + direction.getUnitVec3i().getY(),
+                            SectionPos.z(sectionPos) + direction.getUnitVec3i().getZ()), toCheck::put);
         }
 
         for (Map.Entry<InWorldNodeConnection, ConnectionEntry> connection : toCheck.entrySet()) {
@@ -339,18 +343,18 @@ public class PantographBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        color = DyeColor.byName(tag.getString("Color"), DyeColor.WHITE);
-        targetExtensionState = tag.getFloat("TargetExtensionState");
-        currentExtensionState = tag.getFloat("ExtensionState");
-        prevExtensionState = tag.getFloat("PrevExtensionState");
-        extended = tag.getBoolean("Extended");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        color = DyeColor.byName(tag.getStringOr("Color", ""), DyeColor.WHITE);
+        targetExtensionState = tag.getFloatOr("TargetExtensionState", 0f);
+        currentExtensionState = tag.getFloatOr("ExtensionState", 0f);
+        prevExtensionState = tag.getFloatOr("PrevExtensionState", 0f);
+        extended = tag.getBooleanOr("Extended", false);
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putString("Color", color.getSerializedName());
         tag.putFloat("TargetExtensionState", targetExtensionState);
         tag.putFloat("ExtensionState", currentExtensionState);

@@ -27,8 +27,8 @@ public class DiodeDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        lastVoltage = tag.getDouble("Voltage");
-        temp = tag.getFloat("Temp");
+        lastVoltage = tag.getDoubleOr("Voltage", 0.0);
+        temp = tag.getFloatOr("Temp", 0f);
         properties = new DiodeProperties(0.02585, 1e-12);
     }
 

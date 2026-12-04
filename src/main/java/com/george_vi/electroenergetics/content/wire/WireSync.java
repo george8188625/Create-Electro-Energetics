@@ -11,8 +11,8 @@ import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureS
 import com.george_vi.electroenergetics.simulation.infrastructure.SendNodeDataPacket;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
 import it.unimi.dsi.fastutil.longs.*;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.platform.CatnipServices;
+import com.zurrtum.create.catnip.data.Pair;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -67,14 +67,14 @@ public class WireSync {
         for (InWorldNode node : newNodes) {
             InWorldNodeData nodeData = sd.getNodeDataOrThrow(node);
             if (nodeData.label != null || nodeData.detachedNodeType != null) {
-                CatnipServices.NETWORK.sendToClient(player, SendNodeDataPacket.update(nodeData));
+                CEENetwork.sendToClient(player, SendNodeDataPacket.update(nodeData));
             }
 
             for (InWorldNodeConnection connection : sd.getConnections(node)) {
                 Vec3 pos = sd.getNodePositionOrCenter(connection.node2());
                 if (chunks.includes(Mth.floor(pos.x) >> 4, Mth.floor(pos.z) >> 4))
                     continue;
-                CatnipServices.NETWORK.sendToClient(player,
+                CEENetwork.sendToClient(player,
                         SendWireConnectionsPacket.connectWire(connection, sd.getConnectionData(connection)));
             }
         }
@@ -82,22 +82,22 @@ public class WireSync {
         // If is in chunksToLoad and not in chunks, then it has not yet been loaded, but will be now.
         List<CatenaryConnection> newCatenary = sd.getAllCatenaryConnections().stream().filter(
                 c ->
-                        (chunksToLoad.includes(ChunkPos.asLong(c.pos1())) &&
-                        !chunks.includes(ChunkPos.asLong(c.pos2()))) ||
-                        (chunksToLoad.includes(ChunkPos.asLong(c.pos2())) &&
-                        !chunks.includes(ChunkPos.asLong(c.pos1())))
+                        (chunksToLoad.includes(ChunkPos.containing(c.pos1()).pack()) &&
+                        !chunks.includes(ChunkPos.containing(c.pos2()).pack())) ||
+                        (chunksToLoad.includes(ChunkPos.containing(c.pos2()).pack()) &&
+                        !chunks.includes(ChunkPos.containing(c.pos1()).pack()))
         ).toList();
 
-        CatnipServices.NETWORK.sendToClient(player, new SendCatenaryPacket(newCatenary));
+        CEENetwork.sendToClient(player, new SendCatenaryPacket(newCatenary));
 
         List<InWorldNode> nodesToRemove = new ArrayList<>(sd.getNodes().stream().filter(n ->
-                chunksToRemove.contains(ChunkPos.asLong(n.sableSourcePos(level)))).toList());
+                chunksToRemove.contains(ChunkPos.containing(n.sableSourcePos(level)).pack())).toList());
         List<InWorldNodeConnection> connectionsToRemove = new ArrayList<>();
         for (InWorldNode node : nodesToRemove) {
 
             InWorldNodeData nodeData = sd.getNodeDataOrThrow(node);
             if (nodeData.label != null || nodeData.detachedNodeType != null) {
-                CatnipServices.NETWORK.sendToClient(player, SendNodeDataPacket.remove(node));
+                CEENetwork.sendToClient(player, SendNodeDataPacket.remove(node));
             }
 
             for (InWorldNodeConnection connection : sd.getConnections(node)) {
@@ -109,30 +109,30 @@ public class WireSync {
             }
         }
 
-        CatnipServices.NETWORK.sendToClient(player, new ClearWireConnectionsPacket(connectionsToRemove.stream().map(c -> Pair.of(c.node1(), c.node2())).toList(), false));
+        CEENetwork.sendToClient(player, new ClearWireConnectionsPacket(connectionsToRemove.stream().map(c -> Pair.of(c.node1(), c.node2())).toList(), false));
 
         List<CatenaryConnection> catenaryToRemove = sd.getAllCatenaryConnections().stream().filter(
                 c ->
-                        (chunks.includes(ChunkPos.asLong(c.pos1())) &&
-                        !chunksToLoad.includes(ChunkPos.asLong(c.pos1())) &&
-                        !chunksToLoad.includes(ChunkPos.asLong(c.pos2()))) ||
-                        (chunks.includes(ChunkPos.asLong(c.pos2())) &&
-                        !chunksToLoad.includes(ChunkPos.asLong(c.pos1())) &&
-                        !chunksToLoad.includes(ChunkPos.asLong(c.pos2())))
+                        (chunks.includes(ChunkPos.containing(c.pos1()).pack()) &&
+                        !chunksToLoad.includes(ChunkPos.containing(c.pos1()).pack()) &&
+                        !chunksToLoad.includes(ChunkPos.containing(c.pos2()).pack())) ||
+                        (chunks.includes(ChunkPos.containing(c.pos2()).pack()) &&
+                        !chunksToLoad.includes(ChunkPos.containing(c.pos1()).pack()) &&
+                        !chunksToLoad.includes(ChunkPos.containing(c.pos2()).pack()))
         ).toList();
 
-        CatnipServices.NETWORK.sendToClient(player, new ClearCatenaryPacket(catenaryToRemove, false));
+        CEENetwork.sendToClient(player, new ClearCatenaryPacket(catenaryToRemove, false));
     }
 
     public void handleWireRemoved(InWorldNodeConnection connection) {
         Vec3 pos1 = sd.getNodePositionOrCenter(connection.node1());
-        long chunk1 = ChunkPos.asLong(Mth.floor(pos1.x) >> 4, Mth.floor(pos1.z) >> 4);
+        long chunk1 = new ChunkPos(Mth.floor(pos1.x) >> 4, Mth.floor(pos1.z) >> 4).pack();
         Vec3 pos2 = sd.getNodePositionOrCenter(connection.node2());
-        long chunk2 = ChunkPos.asLong(Mth.floor(pos2.x) >> 4, Mth.floor(pos2.z) >> 4);
+        long chunk2 = new ChunkPos(Mth.floor(pos2.x) >> 4, Mth.floor(pos2.z) >> 4).pack();
         for (ServerPlayer player : level.getPlayers(p -> true)) {
             for (long loadedChunk : loadedChunks.getOrDefault(player.getUUID(), ChunkCuboidEntry.ZERO))
                 if (loadedChunk == chunk1 || loadedChunk == chunk2) {
-                    CatnipServices.NETWORK.sendToClient(player, ClearWireConnectionsPacket.clearWire(connection));
+                    CEENetwork.sendToClient(player, ClearWireConnectionsPacket.clearWire(connection));
                     break;
                 }
         }
@@ -140,39 +140,39 @@ public class WireSync {
 
     public void handleWireAdded(InWorldNodeConnection connection, WireData data) {
         Vec3 pos1 = sd.getNodePositionOrCenter(connection.node1());
-        long chunk1 = ChunkPos.asLong(Mth.floor(pos1.x) >> 4, Mth.floor(pos1.z) >> 4);
+        long chunk1 = new ChunkPos(Mth.floor(pos1.x) >> 4, Mth.floor(pos1.z) >> 4).pack();
         Vec3 pos2 = sd.getNodePositionOrCenter(connection.node2());
-        long chunk2 = ChunkPos.asLong(Mth.floor(pos2.x) >> 4, Mth.floor(pos2.z) >> 4);
+        long chunk2 = new ChunkPos(Mth.floor(pos2.x) >> 4, Mth.floor(pos2.z) >> 4).pack();
         data.lastChunk1 = chunk1;
         data.lastChunk2 = chunk2;
         for (ServerPlayer player : level.getPlayers(p -> true)) {
             for (long loadedChunk : loadedChunks.getOrDefault(player.getUUID(), ChunkCuboidEntry.ZERO))
                 if (loadedChunk == chunk1 || loadedChunk == chunk2) {
-                    CatnipServices.NETWORK.sendToClient(player, SendWireConnectionsPacket.connectWire(connection, data));
+                    CEENetwork.sendToClient(player, SendWireConnectionsPacket.connectWire(connection, data));
                     break;
                 }
         }
     }
 
     public void handleCatenaryRemoved(BlockPos pos1, BlockPos pos2) {
-        long chunk1 = ChunkPos.asLong(pos1);
-        long chunk2 = ChunkPos.asLong(pos2);
+        long chunk1 = ChunkPos.containing(pos1).pack();
+        long chunk2 = ChunkPos.containing(pos2).pack();
         for (ServerPlayer player : level.getPlayers(p -> true)) {
             for (long loadedChunk : loadedChunks.getOrDefault(player.getUUID(), ChunkCuboidEntry.ZERO))
                 if (loadedChunk == chunk1 || loadedChunk == chunk2) {
-                    CatnipServices.NETWORK.sendToClient(player, ClearCatenaryPacket.clearWire(new CatenaryConnection(pos1, pos2)));
+                    CEENetwork.sendToClient(player, ClearCatenaryPacket.clearWire(new CatenaryConnection(pos1, pos2)));
                     break;
                 }
         }
     }
 
     public void handleCatenaryAdded(BlockPos pos1, BlockPos pos2) {
-        long chunk1 = ChunkPos.asLong(pos1);
-        long chunk2 = ChunkPos.asLong(pos2);
+        long chunk1 = ChunkPos.containing(pos1).pack();
+        long chunk2 = ChunkPos.containing(pos2).pack();
         for (ServerPlayer player : level.getPlayers(p -> true)) {
             for (long loadedChunk : loadedChunks.getOrDefault(player.getUUID(), ChunkCuboidEntry.ZERO))
                 if (loadedChunk == chunk1 || loadedChunk == chunk2) {
-                    CatnipServices.NETWORK.sendToClient(player, SendCatenaryPacket.connectWire(new CatenaryConnection(pos1, pos2)));
+                    CEENetwork.sendToClient(player, SendCatenaryPacket.connectWire(new CatenaryConnection(pos1, pos2)));
                     break;
                 }
         }
@@ -180,13 +180,13 @@ public class WireSync {
 
     public void unloadForPlayer(ServerPlayer player) {
         loadedChunks.remove(player.getUUID());
-        CatnipServices.NETWORK.sendToClient(player, ClearWireConnectionsPacket.clearAll());
-        CatnipServices.NETWORK.sendToClient(player, ClearCatenaryPacket.clearAll());
+        CEENetwork.sendToClient(player, ClearWireConnectionsPacket.clearAll());
+        CEENetwork.sendToClient(player, ClearCatenaryPacket.clearAll());
     }
 
     public void handleWireRepositioned(InWorldNodeConnection connection, WireData data) {
-        long chunk1 = ChunkPos.asLong(connection.node1().sableSourcePos(level));
-        long chunk2 = ChunkPos.asLong(connection.node2().sableSourcePos(level));
+        long chunk1 = ChunkPos.containing(connection.node1().sableSourcePos(level)).pack();
+        long chunk2 = ChunkPos.containing(connection.node2().sableSourcePos(level)).pack();
         long lastChunk1 = data.lastChunk1;
         long lastChunk2 = data.lastChunk2;
 
@@ -197,10 +197,10 @@ public class WireSync {
             ChunkCuboidEntry playerChunks = loadedChunks.getOrDefault(player.getUUID(), ChunkCuboidEntry.ZERO);
             if (playerChunks.includes(chunk1) || playerChunks.includes(chunk2)) {
                 if (!playerChunks.includes(lastChunk1) && !playerChunks.includes(lastChunk2))
-                    CatnipServices.NETWORK.sendToClient(player, SendWireConnectionsPacket.connectWire(connection, data));
+                    CEENetwork.sendToClient(player, SendWireConnectionsPacket.connectWire(connection, data));
             } else {
                 if (playerChunks.includes(lastChunk1) || playerChunks.includes(lastChunk2))
-                    CatnipServices.NETWORK.sendToClient(player, ClearWireConnectionsPacket.clearWire(connection));
+                    CEENetwork.sendToClient(player, ClearWireConnectionsPacket.clearWire(connection));
             }
         }
 
@@ -210,26 +210,26 @@ public class WireSync {
 
     public void handleNodeLabelRename(InWorldNodeData nodeData) {
         Vec3 globalPos = nodeData.getGlobalPos();
-        long chunk = ChunkPos.asLong(Mth.floor(globalPos.x) >> 4, Mth.floor(globalPos.z) >> 4);
+        long chunk = new ChunkPos(Mth.floor(globalPos.x) >> 4, Mth.floor(globalPos.z) >> 4).pack();
 
         for (ServerPlayer player : level.getPlayers(p -> true)) {
             ChunkCuboidEntry playerChunks = loadedChunks.getOrDefault(player.getUUID(), ChunkCuboidEntry.ZERO);
             if (playerChunks.includes(chunk)) {
-                CatnipServices.NETWORK.sendToClient(player, SendNodeDataPacket.update(nodeData));
+                CEENetwork.sendToClient(player, SendNodeDataPacket.update(nodeData));
             }
         }
     }
 
     public void handleNodeCreate(InWorldNodeData nodeData) {
         Vec3 globalPos = nodeData.getGlobalPos();
-        long chunk = ChunkPos.asLong(Mth.floor(globalPos.x) >> 4, Mth.floor(globalPos.z) >> 4);
+        long chunk = new ChunkPos(Mth.floor(globalPos.x) >> 4, Mth.floor(globalPos.z) >> 4).pack();
         nodeData.lastChunk = chunk;
 
         if (nodeData.label != null || nodeData.detachedNodeType != null)
             for (ServerPlayer player : level.getPlayers(p -> true)) {
                 ChunkCuboidEntry playerChunks = loadedChunks.getOrDefault(player.getUUID(), ChunkCuboidEntry.ZERO);
                 if (playerChunks.includes(chunk)) {
-                    CatnipServices.NETWORK.sendToClient(player, SendNodeDataPacket.update(nodeData));
+                    CEENetwork.sendToClient(player, SendNodeDataPacket.update(nodeData));
                 }
             }
     }
@@ -238,18 +238,18 @@ public class WireSync {
         if (nodeData.label == null && nodeData.detachedNodeType == null)
             return;
         Vec3 globalPos = nodeData.getGlobalPos();
-        long chunk = ChunkPos.asLong(Mth.floor(globalPos.x) >> 4, Mth.floor(globalPos.z) >> 4);
+        long chunk = new ChunkPos(Mth.floor(globalPos.x) >> 4, Mth.floor(globalPos.z) >> 4).pack();
 
         for (ServerPlayer player : level.getPlayers(p -> true)) {
             ChunkCuboidEntry playerChunks = loadedChunks.getOrDefault(player.getUUID(), ChunkCuboidEntry.ZERO);
             if (playerChunks.includes(chunk)) {
-                CatnipServices.NETWORK.sendToClient(player, SendNodeDataPacket.remove(nodeData.node));
+                CEENetwork.sendToClient(player, SendNodeDataPacket.remove(nodeData.node));
             }
         }
     }
 
     public void handleNodeMoved(InWorldNodeData nodeData) {
-        long chunk = ChunkPos.asLong(nodeData.node.sableSourcePos(level));
+        long chunk = ChunkPos.containing(nodeData.node.sableSourcePos(level)).pack();
         long lastChunk = nodeData.lastChunk;
 
         if (nodeData.label != null || nodeData.detachedNodeType != null)
@@ -257,9 +257,9 @@ public class WireSync {
                 ChunkCuboidEntry playerChunks = loadedChunks.getOrDefault(player.getUUID(), ChunkCuboidEntry.ZERO);
                 if ((nodeData.detachedNodeType != null && playerChunks.includes(chunk)) ||
                         (playerChunks.includes(chunk) && !playerChunks.includes(lastChunk))) {
-                    CatnipServices.NETWORK.sendToClient(player, SendNodeDataPacket.update(nodeData));
+                    CEENetwork.sendToClient(player, SendNodeDataPacket.update(nodeData));
                 } else if (!playerChunks.includes(chunk) && playerChunks.includes(lastChunk)) {
-                    CatnipServices.NETWORK.sendToClient(player, SendNodeDataPacket.remove(nodeData.node));
+                    CEENetwork.sendToClient(player, SendNodeDataPacket.remove(nodeData.node));
                 }
             }
 
@@ -334,7 +334,7 @@ public class WireSync {
 
                 @Override
                 public long nextLong() {
-                    long chunk = ChunkPos.asLong(x, z);
+                    long chunk = new ChunkPos(x, z).pack();
                     x++;
                     if (x >= maxX) {
                         x = minX;

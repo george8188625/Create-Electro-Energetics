@@ -12,8 +12,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
+import team.reborn.energy.api.EnergyStorage;
 
 public class ConverterDevice extends SimpleElectricalDevice {
     public boolean isSource;
@@ -28,6 +28,14 @@ public class ConverterDevice extends SimpleElectricalDevice {
 
     private double getMaxEnergy() {
         return CEEConfigs.server().converterMaxPowerKw.get() * 1000;
+    }
+
+    /** Накопитель энергии (Team Reborn Energy) соседнего блока за задней стороной конвертера. */
+    private EnergyStorage findNeighbourStorage(BlockState state) {
+        return EnergyStorage.SIDED.find(
+                level,
+                pos.relative(state.getValue(ConverterBlock.FACING).getOpposite()),
+                state.getValue(ConverterBlock.FACING));
     }
 
     @Override
@@ -57,12 +65,18 @@ public class ConverterDevice extends SimpleElectricalDevice {
                 BlockState state = level.getBlockState(pos);
                 if (!CEEBlocks.CONVERTER.has(state))
                     return;
-                IEnergyStorage energyStorage = level.getCapability(
-                        Capabilities.EnergyStorage.BLOCK,
-                        pos.relative(state.getValue(ConverterBlock.FACING).getOpposite()),
-                        state.getValue(ConverterBlock.FACING));
-                if (energyStorage != null)
-                    this.storedEnergy += energyStorage.extractEnergy((int) ((getMaxEnergy() - this.storedEnergy) / CEEConfigs.server().wattFeTConversionRate.get()), false) * CEEConfigs.server().wattFeTConversionRate.get();
+                EnergyStorage energyStorage = findNeighbourStorage(state);
+                if (energyStorage != null) {
+                    double rate = CEEConfigs.server().wattFeTConversionRate.get();
+                    long wanted = (long) ((getMaxEnergy() - this.storedEnergy) / rate);
+                    if (wanted > 0 && energyStorage.supportsExtraction()) {
+                        try (Transaction tx = Transaction.openOuter()) {
+                            long extracted = energyStorage.extract(wanted, tx);
+                            tx.commit();
+                            this.storedEnergy += extracted * rate;
+                        }
+                    }
+                }
             }
 
             displayedPower = power;
@@ -76,12 +90,18 @@ public class ConverterDevice extends SimpleElectricalDevice {
                 BlockState state = level.getBlockState(pos);
                 if (!CEEBlocks.CONVERTER.has(state))
                     return;
-                IEnergyStorage energyStorage = level.getCapability(
-                        Capabilities.EnergyStorage.BLOCK,
-                        pos.relative(state.getValue(ConverterBlock.FACING).getOpposite()),
-                        state.getValue(ConverterBlock.FACING));
-                if (energyStorage != null)
-                    this.storedEnergy -= energyStorage.receiveEnergy((int) (this.storedEnergy / CEEConfigs.server().wattFeTConversionRate.get()), false) * CEEConfigs.server().wattFeTConversionRate.get();
+                EnergyStorage energyStorage = findNeighbourStorage(state);
+                if (energyStorage != null) {
+                    double rate = CEEConfigs.server().wattFeTConversionRate.get();
+                    long offered = (long) (this.storedEnergy / rate);
+                    if (offered > 0 && energyStorage.supportsInsertion()) {
+                        try (Transaction tx = Transaction.openOuter()) {
+                            long inserted = energyStorage.insert(offered, tx);
+                            tx.commit();
+                            this.storedEnergy -= inserted * rate;
+                        }
+                    }
+                }
             }
 
             displayedPower = -power;
@@ -112,10 +132,10 @@ public class ConverterDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        this.voltage = tag.getDouble("Voltage");
-        this.resistance = tag.getDouble("Resistance");
-        this.storedEnergy = tag.getDouble("StoredEnergy");
-        this.isSource = tag.getBoolean("Source");
+        this.voltage = tag.getDoubleOr("Voltage", 0.0);
+        this.resistance = tag.getDoubleOr("Resistance", 0.0);
+        this.storedEnergy = tag.getDoubleOr("StoredEnergy", 0.0);
+        this.isSource = tag.getBooleanOr("Source", false);
     }
 
     @Override

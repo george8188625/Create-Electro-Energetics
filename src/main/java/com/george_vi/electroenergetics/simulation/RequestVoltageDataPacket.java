@@ -4,8 +4,8 @@ import com.george_vi.electroenergetics.CEEPackets;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
 import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.net.base.ServerboundPacketPayload;
-import net.createmod.catnip.platform.CatnipServices;
+import com.george_vi.electroenergetics.foundation.net.ServerboundPacketPayload;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -42,14 +42,14 @@ public record RequestVoltageDataPacket(InWorldNode node) implements ServerboundP
         if (id1 == -1) {
             for (int j = 0; j < microTicks; j++)
                 packet.voltages[j] = 0;
-            CatnipServices.NETWORK.sendToClient(player, packet);
+            CEENetwork.sendToClient(player, packet);
             return;
         }
 
         id1 = id1 * microTicks;
         System.arraycopy(voltages, id1, packet.voltages, 0, microTicks);
 
-        CatnipServices.NETWORK.sendToClient(player, packet);
+        CEENetwork.sendToClient(player, packet);
 
     }
 

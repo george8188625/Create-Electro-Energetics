@@ -1,10 +1,10 @@
 package com.george_vi.electroenergetics.client;
 
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.world.phys.Vec3;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Purely a client-side mutable object for node data

@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.content.transmission_distribution.transformer;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.CEEBlocks;
 import com.george_vi.electroenergetics.CEEFluids;
 import com.george_vi.electroenergetics.CEETags;
@@ -8,18 +12,19 @@ import com.george_vi.electroenergetics.content.ElectricHumSoundInstance;
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.google.common.collect.ImmutableList;
-import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsFormatter;
-import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
-import net.createmod.catnip.data.Iterate;
-import net.createmod.catnip.lang.Lang;
-import net.createmod.catnip.lang.LangNumberFormat;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.platform.CatnipServices;
+import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
+import com.george_vi.electroenergetics.foundation.scroll_value.IntServerScrollValueBehaviour;
+import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollValueBehaviour;
+import com.zurrtum.create.catnip.data.Iterate;
+import com.zurrtum.create.client.catnip.lang.Lang;
+import com.zurrtum.create.client.catnip.lang.LangNumberFormat;
+import com.zurrtum.create.catnip.math.VecHelper;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -37,8 +42,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.HashSet;
 import java.util.List;
@@ -50,27 +55,19 @@ public class TransformerCoreBlockEntity extends SmartBlockEntity implements IHav
         setLazyTickRate(20);
     }
 
-    protected ScrollValueBehaviour turns;
+    protected ServerScrollValueBehaviour turns;
     protected double power;
     protected double lastSentPower = -1;
     protected double heatDissipationFactor = 0;
     protected double primaryVoltage;
     protected double secondaryVoltage;
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected ElectricHumSoundInstance soundInstance;
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
-        turns = new ScrollValueBehaviour(CEELang.translate("transformer.turns").component(), this, new ValueBox()) {
-            @Override
-            public ValueSettingsBoard createBoard(Player player, BlockHitResult hitResult) {
-                return new ValueSettingsBoard(label, max, 10, ImmutableList.of(CEELang.translate("transformer.turns_symbol").component()),
-                        new ValueSettingsFormatter(ValueSettings::format));
-            }
-        };
-        turns.between(1, 100);
-        turns.value = 10;
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
+        turns = new IntServerScrollValueBehaviour(this, 1, 100, 10);
         turns.withCallback(i -> this.updateTurns());
         behaviours.add(turns);
     }
@@ -78,21 +75,22 @@ public class TransformerCoreBlockEntity extends SmartBlockEntity implements IHav
     @Override
     public void tick() {
         super.tick();
-        if (!level.isClientSide)
+        if (!level.isClientSide())
             if (Math.abs(lastSentPower - power) > 100) {
                 lastSentPower = power;
                 sendData();
             }
 
-        if (!level.isClientSide)
+        if (!level.isClientSide())
             return;
-        CatnipServices.PLATFORM.executeOnClientOnly(() -> this::tickAudio);
+        if (level != null && level.isClientSide())
+            tickAudio();
     }
 
     @Override
     public void lazyTick() {
         Direction facing = getBlockState().getValue(TransformerCoreBlock.FACING);
-        if (level.isClientSide || facing.getAxisDirection() == Direction.AxisDirection.NEGATIVE)
+        if (level.isClientSide() || facing.getAxisDirection() == Direction.AxisDirection.NEGATIVE)
             return;
         lastSentPower = power;
 
@@ -109,12 +107,12 @@ public class TransformerCoreBlockEntity extends SmartBlockEntity implements IHav
         for (BlockPos pos : visited) {
             if (worldPosition.equals(pos) || worldPosition.relative(facing).equals(pos))
                 continue;
-            dissipationFactor += 1d / Math.sqrt(pos.getCenter().distanceTo(worldPosition.getCenter().relative(facing, 0.5)));
+            dissipationFactor += 1d / Math.sqrt(net.minecraft.world.phys.Vec3.atCenterOf(pos).distanceTo(net.minecraft.world.phys.Vec3.atCenterOf(worldPosition).relative(facing, 0.5)));
         }
 
-        if (!level.getFluidState(worldPosition).is(CEEFluids.TRANSFORMER_OIL.get().getSource()))
+        if (!level.getFluidState(worldPosition).is(CEEFluids.TRANSFORMER_OIL.still))
             dissipationFactor *= 0.7;
-        if (!level.getFluidState(worldPosition.relative(getBlockState().getValue(TransformerCoreBlock.FACING))).is(CEEFluids.TRANSFORMER_OIL.get().getSource()))
+        if (!level.getFluidState(worldPosition.relative(getBlockState().getValue(TransformerCoreBlock.FACING))).is(CEEFluids.TRANSFORMER_OIL.still))
             dissipationFactor *= 0.7;
         dissipationFactor = dissipationFactor * 60000;
 
@@ -124,7 +122,7 @@ public class TransformerCoreBlockEntity extends SmartBlockEntity implements IHav
 
     private void heatDissipatorsDFS(Set<BlockPos> visited, BlockPos currentPos) {
         boolean waterlogged = level.getFluidState(currentPos).is(FluidTags.WATER) ||
-                level.getFluidState(currentPos).is(CEEFluids.TRANSFORMER_OIL.get().getSource());
+                level.getFluidState(currentPos).is(CEEFluids.TRANSFORMER_OIL.still);
 
         for (Direction direction : Iterate.directions) {
             BlockPos nextPos = currentPos.relative(direction);
@@ -139,7 +137,7 @@ public class TransformerCoreBlockEntity extends SmartBlockEntity implements IHav
         }
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected void tickAudio() {
         Direction facing = getBlockState().getValue(TransformerCoreBlock.FACING);
         BlockPos otherPos = worldPosition.relative(facing);
@@ -225,7 +223,7 @@ public class TransformerCoreBlockEntity extends SmartBlockEntity implements IHav
             if (level.getBlockEntity(otherPos) instanceof TransformerCoreBlockEntity be) {
                 TransformerCoreDevice device = DevicesSavedData.load(sl).getDevice(worldPosition, TransformerCoreDevice.class);
                 if (device != null)
-                    device.ratio = (double) turns.value / be.turns.value;
+                    device.ratio = (double) turns.getValue() / be.turns.getValue();
             }
         } else {
             if (level.getBlockEntity(otherPos) instanceof TransformerCoreBlockEntity be) {
@@ -237,8 +235,8 @@ public class TransformerCoreBlockEntity extends SmartBlockEntity implements IHav
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putDouble("HeatDissipationFactor", heatDissipationFactor);
         if (clientPacket) {
             tag.putDouble("Power", power);
@@ -248,17 +246,17 @@ public class TransformerCoreBlockEntity extends SmartBlockEntity implements IHav
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        heatDissipationFactor = tag.getDouble("HeatDissipationFactor");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        heatDissipationFactor = tag.getDoubleOr("HeatDissipationFactor", 0.0);
         if (clientPacket) {
-            power = tag.getDouble("Power");
-            primaryVoltage = tag.getDouble("PV");
-            secondaryVoltage = tag.getDouble("SV");
+            power = tag.getDoubleOr("Power", 0.0);
+            primaryVoltage = tag.getDoubleOr("PV", 0.0);
+            secondaryVoltage = tag.getDoubleOr("SV", 0.0);
         }
     }
 
-    static class ValueBox extends ValueBoxTransform.Sided {
+    public static class ValueBox extends ValueBoxTransform.Sided {
 
         @Override
         protected Vec3 getSouthLocation() {
@@ -266,8 +264,8 @@ public class TransformerCoreBlockEntity extends SmartBlockEntity implements IHav
         }
 
         @Override
-        public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-            return super.getLocalOffset(level, pos, state);
+        public Vec3 getLocalOffset(BlockState state) {
+            return super.getLocalOffset(state);
         }
 
         @Override

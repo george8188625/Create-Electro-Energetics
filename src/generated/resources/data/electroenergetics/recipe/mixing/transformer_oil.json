@@ -1,22 +1,23 @@
 {
   "type": "create:mixing",
   "heat_requirement": "heated",
-  "ingredients": [
+  "ingredients": [],
+  "fluid_ingredients": [
     {
-      "type": "neoforge:tag",
-      "amount": 250,
-      "tag": "c:plantoil"
+      "type": "fluid_tag",
+      "amount": 20250,
+      "fluid_tag": "#c:plantoil"
     },
     {
-      "type": "neoforge:single",
-      "amount": 250,
+      "type": "fluid_stack",
+      "amount": 20250,
       "fluid": "minecraft:water"
     }
   ],
-  "results": [
+  "fluid_results": [
     {
-      "amount": 125,
-      "id": "electroenergetics:transformer_oil"
+      "id": "electroenergetics:transformer_oil",
+      "amount": 10125
     }
   ]
 }

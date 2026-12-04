@@ -1,8 +1,12 @@
 package com.george_vi.electroenergetics.content.indicator_bulb;
 
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import net.createmod.catnip.animation.LerpedFloat;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.catnip.animation.LerpedFloat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -33,17 +37,17 @@ public class IndicatorBulbBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
 
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        firstColor = DyeColor.byName(tag.getString("FirstColor"), DyeColor.WHITE);
-        secondColor = DyeColor.byName(tag.getString("SecondColor"), DyeColor.WHITE);
-        firstLight = tag.getFloat("FirstLight");
-        secondLight = tag.getFloat("SecondLight");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        firstColor = DyeColor.byName(tag.getStringOr("FirstColor", ""), DyeColor.WHITE);
+        secondColor = DyeColor.byName(tag.getStringOr("SecondColor", ""), DyeColor.WHITE);
+        firstLight = tag.getFloatOr("FirstLight", 0f);
+        secondLight = tag.getFloatOr("SecondLight", 0f);
         if (clientPacket) {
             firstSmoothLight.chase(firstLight, 0.75, LerpedFloat.Chaser.EXP);
             secondSmoothLight.chase(secondLight, 0.75, LerpedFloat.Chaser.EXP);
@@ -51,8 +55,8 @@ public class IndicatorBulbBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putString("FirstColor", firstColor.getSerializedName());
         tag.putString("SecondColor", secondColor.getSerializedName());
         tag.putFloat("FirstLight", firstLight);

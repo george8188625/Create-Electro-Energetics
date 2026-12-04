@@ -1,13 +1,15 @@
 package com.george_vi.electroenergetics;
 
-import net.createmod.catnip.gui.TextureSheetSegment;
-import net.createmod.catnip.gui.UIRenderHelper;
-import net.createmod.catnip.gui.element.ScreenElement;
-import net.createmod.catnip.theme.Color;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.client.renderer.RenderPipelines;
+
+import com.zurrtum.create.client.catnip.gui.TextureSheetSegment;
+import com.zurrtum.create.client.catnip.gui.UIRenderHelper;
+import com.zurrtum.create.client.catnip.gui.element.ScreenElement;
+import com.zurrtum.create.catnip.theme.Color;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import org.jetbrains.annotations.NotNull;
 
 public enum CEEGuiTextures implements ScreenElement, TextureSheetSegment {
@@ -21,7 +23,7 @@ public enum CEEGuiTextures implements ScreenElement, TextureSheetSegment {
     ENERGY_METER_OPEN("energy_meter",211, 121, 15, 16),
     ENERGY_METER_CLOSE("energy_meter",227, 121, 15, 16);
 
-    public final ResourceLocation location;
+    public final Identifier location;
     private final int width;
     private final int height;
     private final int startX;
@@ -61,19 +63,18 @@ public enum CEEGuiTextures implements ScreenElement, TextureSheetSegment {
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
-    public void render(GuiGraphics graphics, int x, int y) {
-        graphics.blit(location, x, y, startX, startY, width, height);
+    @Environment(EnvType.CLIENT)
+    public void render(GuiGraphicsExtractor graphics, int x, int y) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, location, x, y, (float) startX, (float) startY, width, height, 256, 256);
     }
 
-    @OnlyIn(Dist.CLIENT)
-    public void render(GuiGraphics graphics, int x, int y, Color c) {
-        bind();
-        UIRenderHelper.drawColoredTexture(graphics, c, x, y, startX, startY, width, height);
+    @Environment(EnvType.CLIENT)
+    public void render(GuiGraphicsExtractor graphics, int x, int y, Color c) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, location, x, y, (float) startX, (float) startY, width, height, 256, 256, c.getRGB());
     }
 
     @Override
-    public @NotNull ResourceLocation getLocation() {
+    public @NotNull Identifier getLocation() {
         return location;
     }
 }

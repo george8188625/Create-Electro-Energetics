@@ -4,12 +4,12 @@ import com.george_vi.electroenergetics.CEETags;
 import com.george_vi.electroenergetics.content.electrical_panel.attachments.PanelAttachmentType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.simibubi.create.content.trains.track.TrackBlockOutline;
-import net.createmod.catnip.animation.LerpedFloat;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.outliner.Outliner;
+import com.zurrtum.create.client.content.trains.track.TrackBlockOutline;
+import com.zurrtum.create.catnip.animation.LerpedFloat;
+import com.zurrtum.create.catnip.math.VecHelper;
+import com.zurrtum.create.client.catnip.outliner.Outliner;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
@@ -17,18 +17,18 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.client.event.RenderHighlightEvent;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 public class ElectricalPanelClientTicker {
 
     public static float prevCoverAlpha;
     public static float coverAlpha;
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null || !(mc.hitResult instanceof BlockHitResult result))
@@ -85,26 +85,24 @@ public class ElectricalPanelClientTicker {
 
     }
 
-    @OnlyIn(Dist.CLIENT)
-    public static void renderHighlightBlock(RenderHighlightEvent.Block event, BlockState state) {
+    @Environment(EnvType.CLIENT)
+    public static boolean renderHighlightBlock(BlockHitResult target, PoseStack ms, SubmitNodeCollector queue, Vec3 camPos, BlockState state) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null)
-            return;
+            return false;
         Level level = mc.level;
-        BlockPos pos = event.getTarget().getBlockPos();
-        PoseStack ms = event.getPoseStack();
+        BlockPos pos = target.getBlockPos();
         Vec3 localPos = Vec3.atLowerCornerOf(pos);
-        Vec3 camPos = event.getCamera().getPosition();
         Direction facing = state.getValue(ElectricalPanelBlock.FACING);
-        if (event.getTarget().getDirection() != facing || !(level.getBlockEntity(pos) instanceof ElectricalPanelBlockEntity be))
-            return;
+        if (target.getDirection() != facing || !(level.getBlockEntity(pos) instanceof ElectricalPanelBlockEntity be))
+            return false;
 
-        Vec3 localClickPos = event.getTarget().getLocation().subtract(localPos);
+        Vec3 localClickPos = target.getLocation().subtract(localPos);
 
         ElectricalPanelSlot slot = be.getHoveringAttachmentIndex(localClickPos);
 
         if (slot == null)
-            return;
+            return false;
 
 
         Vec3 rotatedClickPos = VecHelper.rotateCentered(localClickPos, facing.toYRot() + 180, Direction.Axis.Y);
@@ -112,7 +110,7 @@ public class ElectricalPanelClientTicker {
         double y = rotatedClickPos.y;
 
         if (x < 2/16f || x > 14/16f || y < 2/16f || y > 14/16f)
-            return;
+            return false;
 
         ms.pushPose();
         ms.translate(localPos.x - camPos.x, localPos.y - camPos.y, localPos.z - camPos.z);
@@ -123,13 +121,11 @@ public class ElectricalPanelClientTicker {
 
         shape = new AABB(lowerCorner, higherCorner);
 
-        VertexConsumer vb = event.getMultiBufferSource()
-                .getBuffer(RenderType.lines());
-        TrackBlockOutline.renderShape(Shapes.create(shape), ms, vb, null);
+        TrackBlockOutline.submitShape(Shapes.create(shape), ms, queue, 0x66000000, 2.5f);
 
         ms.popPose();
 
-        event.setCanceled(true);
+        return true;
 
     }
 }

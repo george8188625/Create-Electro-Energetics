@@ -1,16 +1,16 @@
 package com.george_vi.electroenergetics.foundation;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 public interface HoldInteractionBehavior {
     void release();
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     void tick();
 
     void onMouseMove(double y, double x);
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     boolean isStillActive();
 }

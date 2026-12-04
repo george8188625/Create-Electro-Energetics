@@ -16,7 +16,7 @@ public abstract class LivingEntityMixin {
     @Shadow
     public abstract boolean addEffect(MobEffectInstance effectInstance);
 
-    @Inject(method = "checkTotemDeathProtection", at = @At(value = "INVOKE_ASSIGN", target = "Lnet/minecraft/world/entity/LivingEntity;removeEffectsCuredBy(Lnet/neoforged/neoforge/common/EffectCure;)Z"), remap = false)
+    @Inject(method = "checkTotemDeathProtection", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/component/DeathProtection;applyEffects(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/LivingEntity;)V", shift = At.Shift.AFTER), remap = false)
     public void checkTotemDeathProtection(DamageSource damageSource, CallbackInfoReturnable<Boolean> cir) {
         this.addEffect(new MobEffectInstance(CEEMobEffects.DIELECTRIC, 600, 0));
     }

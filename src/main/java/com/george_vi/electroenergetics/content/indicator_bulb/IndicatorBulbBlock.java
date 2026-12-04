@@ -1,19 +1,19 @@
 package com.george_vi.electroenergetics.content.indicator_bulb;
 
+import net.minecraft.core.component.DataComponents;
 import com.george_vi.electroenergetics.*;
 import com.george_vi.electroenergetics.foundation.base.DirectionalRolledDeviceBlock;
 import com.george_vi.electroenergetics.foundation.nodes.NodeConfigurator;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
-import com.simibubi.create.content.equipment.wrench.IWrenchable;
-import com.simibubi.create.foundation.block.IBE;
+import com.zurrtum.create.content.equipment.wrench.IWrenchable;
+import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
@@ -116,22 +116,22 @@ public class IndicatorBulbBlock extends DirectionalRolledDeviceBlock<IndicatorBu
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (!(stack.getItem() instanceof DyeItem di))
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+        if (!(stack.has(DataComponents.DYE)))
             return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
         boolean clickedOnFirst = clickedOnFirst(state, hitResult.getLocation().subtract(Vec3.atLowerCornerOf(pos)));
 
         if (level.getBlockEntity(pos) instanceof IndicatorBulbBlockEntity be) {
             if (clickedOnFirst)
-                be.firstColor = di.getDyeColor();
+                be.firstColor = stack.get(DataComponents.DYE);
             else
-                be.secondColor = di.getDyeColor();
+                be.secondColor = stack.get(DataComponents.DYE);
 
-            if (!level.isClientSide)
+            if (!level.isClientSide())
                 be.sendData();
         }
 
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     public static boolean clickedOnFirst(BlockState state, Vec3 position) {

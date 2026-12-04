@@ -3,9 +3,8 @@ package com.george_vi.electroenergetics;
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.simulation.WireType;
 import net.minecraft.world.item.DyeColor;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import com.george_vi.electroenergetics.foundation.registry.DeferredHolder;
+import com.george_vi.electroenergetics.foundation.registry.DeferredRegister;
 
 public class CEEWireTypes {
 
@@ -15,7 +14,7 @@ public class CEEWireTypes {
     public static final DeferredHolder<WireType, WireType> COPPER = WIRE_TYPES.register("copper", () -> new WireType.Builder(CEEPartialModels.COPPER_WIRE_SEGMENT)
             .resistance(CEEConfigs.server().resistanceValues.wireResistance::get)
             .droppedTag(CEETags.COPPER_WIRE)
-            .spoolItem(CEEItems.COPPER_WIRE_SPOOL::get)
+            .spoolItem(() -> CEEItems.COPPER_WIRE_SPOOL.get())
             .maxTemperature(() -> 5000)
             .maxLength(CEEConfigs.server().maxWireLength::get)
             .build());
@@ -26,7 +25,7 @@ public class CEEWireTypes {
     public static final DeferredHolder<WireType, WireType> STANDARD = WIRE_TYPES.register("standard", () -> new WireType.Builder(CEEPartialModels.WIRE_SEGMENT)
             .resistance(CEEConfigs.server().resistanceValues.wireResistance::get)
             .droppedItem(CEEItems.INSULATED_WIRE)
-            .spoolItem(CEEItems.WIRE_SPOOL::get)
+            .spoolItem(() -> CEEItems.WIRE_SPOOL.get())
             .maxInsulationVoltage(CEEConfigs.server().voltageValues.wireMaxVoltage::get)
             .maxTemperature(() -> 3540)
             .replaceOnOverheated(COPPER)
@@ -44,7 +43,7 @@ public class CEEWireTypes {
     public static final DeferredHolder<WireType, WireType> BUNDLE_CONDUCTOR = WIRE_TYPES.register("bundle_conductor", () -> new WireType.Builder(CEEPartialModels.DUPLEX_WIRE_SEGMENT)
             .resistance(CEEConfigs.server().resistanceValues.wireResistance::get)
             .droppedItem(CEEItems.INSULATED_WIRE)
-            .spoolItem(CEEItems.DUPLEX_WIRE_SPOOL::get)
+            .spoolItem(() -> CEEItems.DUPLEX_WIRE_SPOOL.get())
             .maxInsulationVoltage(CEEConfigs.server().voltageValues.wireMaxVoltage::get)
             .maxTemperature(() -> Double.MAX_VALUE)
             .maxLength(() -> Integer.MAX_VALUE)
@@ -57,7 +56,7 @@ public class CEEWireTypes {
     public static final DeferredHolder<WireType, WireType> HEAVILY_INSULATED = WIRE_TYPES.register("heavily_insulated", () -> new WireType.Builder(CEEPartialModels.HEAVILY_INSULATED_WIRE_SEGMENT)
             .resistance(CEEConfigs.server().resistanceValues.wireResistance::get)
             .droppedItem(CEEItems.HEAVILY_INSULATED_WIRE)
-            .spoolItem(CEEItems.HEAVILY_INSULATED_WIRE_SPOOL::get)
+            .spoolItem(() -> CEEItems.HEAVILY_INSULATED_WIRE_SPOOL.get())
             .maxInsulationVoltage(CEEConfigs.server().voltageValues.heavilyInsulatedWireMaxVoltage::get)
             .maxTemperature(() -> 5000)
             .replaceOnOverheated(COPPER)
@@ -70,7 +69,7 @@ public class CEEWireTypes {
 
     public static final DeferredHolder<WireType, WireType> CREATIVE = WIRE_TYPES.register("creative", () -> new WireType.Builder(CEEPartialModels.CREATIVE_WIRE_SEGMENT)
             .resistance(() -> 0.00001d)
-            .spoolItem(CEEItems.CREATIVE_WIRE_SPOOL::get)
+            .spoolItem(() -> CEEItems.CREATIVE_WIRE_SPOOL.get())
             .maxInsulationVoltage(() -> 1e+11d)
             .maxTemperature(() -> 1e+11d)
             .insulationResistance(1e+11d)
@@ -80,7 +79,7 @@ public class CEEWireTypes {
     public static final DeferredHolder<WireType, WireType> IRON = WIRE_TYPES.register("iron", () -> new WireType.Builder(CEEPartialModels.IRON_WIRE_SEGMENT)
             .resistance(CEEConfigs.server().resistanceValues.ironWireResistance::get)
             .droppedItem(CEEItems.IRON_WIRE_STRAND)
-            .spoolItem(CEEItems.IRON_WIRE_SPOOL::get)
+            .spoolItem(() -> CEEItems.IRON_WIRE_SPOOL.get())
             .maxTemperature(() -> 6000)
             .maxLength(CEEConfigs.server().maxWireLength::get)
             .build());
@@ -88,7 +87,7 @@ public class CEEWireTypes {
     public static final DeferredHolder<WireType, WireType> IRON_BUS = WIRE_TYPES.register("iron_bus", () -> new WireType.Builder(CEEPartialModels.IRON_BUS_SEGMENT)
             .resistance(CEEConfigs.server().resistanceValues.ironWireResistance::get)
             .droppedTag(CEETags.IRON_BUS_COMPONENT)
-            .spoolItem(CEEItems.IRON_BUS_SPOOL::get)
+            .spoolItem(() -> CEEItems.IRON_BUS_SPOOL.get())
             .maxTemperature(() -> 10000)
             .maxLength(CEEConfigs.server().maxBusWireLength::get)
             .sag(0f)
@@ -102,7 +101,7 @@ public class CEEWireTypes {
             .resistance(() -> 1e+11d)
             .endPointItem(CEEPartialModels.HANGING_INSULATOR_ENDPOINT)
             .droppedItem(CEEItems.GLASS_INSULATOR_SEGMENT)
-            .spoolItem(CEEItems.GLASS_INSULATOR_SPOOL::get)
+            .spoolItem(() -> CEEItems.GLASS_INSULATOR_SPOOL.get())
             .maxLength(CEEConfigs.server().maxBusWireLength::get)
             .maxInsulationVoltage(() -> Double.MAX_VALUE)
             .decorative()
@@ -115,7 +114,7 @@ public class CEEWireTypes {
     public static final DeferredHolder<WireType, WireType> IRON_RAIL = WIRE_TYPES.register("iron_rail", () -> new WireType.Builder(CEEPartialModels.IRON_RAIL_SEGMENT)
             .resistance(CEEConfigs.server().resistanceValues.ironRailResistance::get)
             .droppedTag(CEETags.IRON_RAIL_COMPONENT)
-            .spoolItem(CEEItems.IRON_RAIL_SPOOL::get)
+            .spoolItem(() -> CEEItems.IRON_RAIL_SPOOL.get())
             .maxTemperature(() -> 15000)
             .maxLength(CEEConfigs.server().maxBusWireLength::get)
             .sag(0f)
@@ -125,7 +124,7 @@ public class CEEWireTypes {
     public static final DeferredHolder<WireType, WireType> ELECTRUM = WIRE_TYPES.register("electrum", () -> new WireType.Builder(CEEPartialModels.ELECTRUM_WIRE_SEGMENT)
             .resistance(CEEConfigs.server().resistanceValues.electrumWireResistance::get)
             .droppedTag(CEETags.ELECTRUM_WIRE)
-            .spoolItem(CEEItems.ELECTRUM_WIRE_SPOOL::get)
+            .spoolItem(() -> CEEItems.ELECTRUM_WIRE_SPOOL.get())
             .maxTemperature(() -> 3540)
             .maxLength(CEEConfigs.server().maxWireLength::get)
             .build());
@@ -138,7 +137,7 @@ public class CEEWireTypes {
                     () -> new WireType.Builder(CEEPartialModels.COLORED_WIRE_SEGMENTS[color.ordinal()])
                     .resistance(CEEConfigs.server().resistanceValues.wireResistance::get)
                     .droppedItem(CEEItems.INSULATED_WIRE)
-                    .spoolItem(CEEItems.WIRE_SPOOL::get)
+                    .spoolItem(() -> CEEItems.WIRE_SPOOL.get())
                     .maxInsulationVoltage(CEEConfigs.server().voltageValues.wireMaxVoltage::get)
                     .maxTemperature(() -> 3540)
                     .replaceOnOverheated(COPPER)
@@ -152,7 +151,7 @@ public class CEEWireTypes {
                     () -> new WireType.Builder(CEEPartialModels.COLORED_HEAVILY_INSULATED_WIRE_SEGMENTS[color.ordinal()])
                     .resistance(CEEConfigs.server().resistanceValues.wireResistance::get)
                     .droppedItem(CEEItems.HEAVILY_INSULATED_WIRE)
-                    .spoolItem(CEEItems.HEAVILY_INSULATED_WIRE_SPOOL::get)
+                    .spoolItem(() -> CEEItems.HEAVILY_INSULATED_WIRE_SPOOL.get())
                     .maxInsulationVoltage(CEEConfigs.server().voltageValues.heavilyInsulatedWireMaxVoltage::get)
                     .maxTemperature(() -> 5000)
                     .replaceOnOverheated(COPPER)
@@ -169,7 +168,7 @@ public class CEEWireTypes {
                                     .resistance(() -> 1e+11d)
                                     .endPointItem(CEEPartialModels.HANGING_INSULATOR_ENDPOINT)
                                     .droppedItem(CEEItems.GLASS_INSULATOR_SEGMENT)
-                                    .spoolItem(CEEItems.GLASS_INSULATOR_SPOOL::get)
+                                    .spoolItem(() -> CEEItems.GLASS_INSULATOR_SPOOL.get())
                                     .maxLength(CEEConfigs.server().maxBusWireLength::get)
                                     .maxInsulationVoltage(() -> Double.MAX_VALUE)
                                     .decorative()
@@ -181,8 +180,8 @@ public class CEEWireTypes {
         }
     }
 
-    public static void register(IEventBus bus) {
-        WIRE_TYPES.register(bus);
+    public static void register() {
+        WIRE_TYPES.register();
     }
 
 }

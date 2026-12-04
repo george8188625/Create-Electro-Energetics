@@ -1,6 +1,6 @@
 package com.george_vi.electroenergetics;
 
-import net.neoforged.fml.loading.LoadingModList;
+import net.fabricmc.loader.api.FabricLoader;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -23,14 +23,9 @@ public class CEEMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        if ((mixinClassName.equals("com.george_vi.electroenergetics.mixins.SubLevelAssemblyHelper") ||
-                mixinClassName.equals("com.george_vi.electroenergetics.mixins.compat.ElectricFanBlockEntityMixin")) &&
-                LoadingModList.get().getModFileById("sable") == null)
-            return false;
-
         // has to be disabled because youer does something so this mixin fails
         if (mixinClassName.equals("com.george_vi.electroenergetics.mixins.LivingEntityMixin") &&
-                LoadingModList.get().getModFileById("youer") != null)
+                FabricLoader.getInstance().isModLoaded("youer"))
             return false;
 
         return true;

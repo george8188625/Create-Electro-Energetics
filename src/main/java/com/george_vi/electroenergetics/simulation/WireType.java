@@ -2,17 +2,17 @@ package com.george_vi.electroenergetics.simulation;
 
 import com.george_vi.electroenergetics.CEETags;
 import com.george_vi.electroenergetics.config.CEEConfigs;
-import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import net.minecraft.client.renderer.RenderType;
+import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import com.george_vi.electroenergetics.foundation.registry.DeferredHolder;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.function.DoubleSupplier;
 import java.util.function.Function;
 import java.util.function.IntSupplier;
@@ -145,12 +145,12 @@ public class WireType {
         return isDecorative;
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public RenderType renderType() {
         return switch (renderType) {
-            case SOLID, SOLID_NOT_SCALED -> RenderType.solid();
-            case CUTOUT, CUTOUT_NOT_SCALED -> RenderType.cutout();
-            case TRANSLUCENT, TRANSLUCENT_NOT_SCALED -> RenderType.translucent();
+            case SOLID, SOLID_NOT_SCALED -> net.minecraft.client.renderer.rendertype.RenderTypes.solidMovingBlock();
+            case CUTOUT, CUTOUT_NOT_SCALED -> net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock();
+            case TRANSLUCENT, TRANSLUCENT_NOT_SCALED -> net.minecraft.client.renderer.rendertype.RenderTypes.translucentMovingBlock();
         };
     }
 

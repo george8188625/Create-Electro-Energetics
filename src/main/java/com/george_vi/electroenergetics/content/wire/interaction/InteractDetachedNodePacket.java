@@ -5,9 +5,9 @@ import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
 import com.george_vi.electroenergetics.simulation.infrastructure.InWorldNodeData;
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
-import com.simibubi.create.AllItems;
+import com.zurrtum.create.AllItems;
 import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.net.base.ServerboundPacketPayload;
+import com.george_vi.electroenergetics.foundation.net.ServerboundPacketPayload;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,7 +22,7 @@ public record InteractDetachedNodePacket(InWorldNode node) implements Serverboun
     @Override
     public void handle(ServerPlayer player) {
         ItemStack stackInHand = player.getMainHandItem();
-        if (AllItems.WRENCH.isIn(stackInHand)) {
+        if (stackInHand.is(AllItems.WRENCH)) {
             InfrastructureSavedData sd = InfrastructureSavedData.load((ServerLevel) player.level());
 
             InWorldNodeData nodeData = sd.getNodeData(node);

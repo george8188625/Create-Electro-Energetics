@@ -16,12 +16,12 @@ import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.platform.CatnipServices;
+import com.zurrtum.create.catnip.data.Pair;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -29,10 +29,10 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Supplier;
@@ -50,32 +50,33 @@ public class LinemansStickItem extends Item {
     private static final Supplier<Multimap<Holder<Attribute>, AttributeModifier>> rangeModifier = Suppliers.memoize(() ->
             ImmutableMultimap.of(Attributes.BLOCK_INTERACTION_RANGE, rangeAttributeModifier));
 
+    private static final java.util.Set<java.util.UUID> HOLDING = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     public static void tickPlayerRange(Player player) {
-        CompoundTag persistentData = player.getPersistentData();
 
         boolean holdingLinemansStick = CEEItems.LINEMANS_STICK.isIn(player.getMainHandItem());
-        boolean wasHoldingLinemansStick = persistentData.contains("CEE_LinemansStick");
+        boolean wasHoldingLinemansStick = HOLDING.contains(player.getUUID());
 
         if (holdingLinemansStick != wasHoldingLinemansStick) {
             if (!holdingLinemansStick) {
                 player.getAttributes()
                         .removeAttributeModifiers(LinemansStickItem.rangeModifier.get());
-                persistentData.remove("CEE_LinemansStick");
+                HOLDING.remove(player.getUUID());
             } else {
                 player.getAttributes()
                         .addTransientAttributeModifiers(LinemansStickItem.rangeModifier.get());
-                persistentData.putBoolean("CEE_LinemansStick", true);
+                HOLDING.add(player.getUUID());
             }
         }
     }
 
     @Override
-    public @NotNull UseAnim getUseAnimation(@NotNull ItemStack stack) {
-        return UseAnim.NONE;
+    public @NotNull ItemUseAnimation getUseAnimation(@NotNull ItemStack stack) {
+        return ItemUseAnimation.NONE;
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
+    public InteractionResult use(Level level, Player player, InteractionHand usedHand) {
 
         if (!(player.getOffhandItem().getItem() instanceof ClampMeterItem))
             return super.use(level, player, usedHand);
@@ -83,8 +84,8 @@ public class LinemansStickItem extends Item {
         if (level.isClientSide()) {
             NodeConnectionPoint point = WireInteractionHandler.targetedPoint;
             if (point == null || usedHand != InteractionHand.MAIN_HAND)
-                return InteractionResultHolder.pass(player.getItemInHand(usedHand));
-            CatnipServices.NETWORK.sendToServer(new InteractWirePacket(point));
+                return InteractionResult.PASS;
+            CEENetwork.sendToServer(new InteractWirePacket(point));
             player.startUsingItem(usedHand);
         }
 
@@ -106,7 +107,7 @@ public class LinemansStickItem extends Item {
             return;
         }
 
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             NodeConnectionPoint point = WireInteractionHandler.targetedPoint;
             if (point == null) {
                 player.stopUsingItem();
@@ -114,7 +115,7 @@ public class LinemansStickItem extends Item {
             }
 
             if (!point.connection().equals(stack.getOrDefault(CEEDataComponents.NODE_CONNECTION, point.connection()))) {
-                CatnipServices.NETWORK.sendToServer(new InteractWirePacket(point));
+                CEENetwork.sendToServer(new InteractWirePacket(point));
                 return;
             }
 
@@ -131,27 +132,29 @@ public class LinemansStickItem extends Item {
                 return;
 
             double resistance = wire.getSecond().getResistance();
-            CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> setMetering((float) (voltage / resistance)));
+            if (level.isClientSide())
+            setMetering((float) (voltage / resistance));
         }
     }
 
-    @Override
     public void onStopUsing(ItemStack stack, LivingEntity entity, int count) {
         stack.remove(CEEDataComponents.NODE_CONNECTION);
-        CatnipServices.PLATFORM.executeOnClientOnly(() -> this::stopMetering);
+        if (entity.level().isClientSide())
+            stopMetering();
     }
 
     @Override
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int timeCharged) {
+    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int timeCharged) {
         onStopUsing(stack, livingEntity, timeCharged);
+        return true;
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected void stopMetering() {
         ElectricPropertiesOverlay.INSTANCE.removeMeter();
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected void setMetering(float amperage) {
         OutlinesOnWireRenderer.renderCurrent(amperage);
     }

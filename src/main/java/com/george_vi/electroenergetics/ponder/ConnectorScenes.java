@@ -10,14 +10,14 @@ import com.george_vi.electroenergetics.content.wire.WireAttachment;
 import com.george_vi.electroenergetics.foundation.QuadraticWireHelper;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
-import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.math.Pointing;
-import net.createmod.ponder.api.PonderPalette;
-import net.createmod.ponder.api.element.ElementLink;
-import net.createmod.ponder.api.scene.SceneBuilder;
-import net.createmod.ponder.api.scene.SceneBuildingUtil;
-import net.createmod.ponder.api.scene.Selection;
+import com.zurrtum.create.client.foundation.ponder.CreateSceneBuilder;
+import com.zurrtum.create.catnip.data.Pair;
+import com.zurrtum.create.catnip.math.Pointing;
+import com.zurrtum.create.client.ponder.api.PonderPalette;
+import com.zurrtum.create.client.ponder.api.element.ElementLink;
+import com.zurrtum.create.client.ponder.api.scene.SceneBuilder;
+import com.zurrtum.create.client.ponder.api.scene.SceneBuildingUtil;
+import com.zurrtum.create.client.ponder.api.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.DyeColor;
@@ -98,7 +98,7 @@ public class ConnectorScenes {
         scene.idle(60);
 
         scene.overlay().showControls(util.vector().of(1.65, 1.5, 3.5), Pointing.DOWN, 20)
-                .withItem(Items.LIGHT_BLUE_DYE.getDefaultInstance())
+                .withItem(Items.DYE.lightBlue().getDefaultInstance())
                 .rightClick();
         scene.idle(40);
 
@@ -240,13 +240,13 @@ public class ConnectorScenes {
         ElementLink<WirePonderElement> wire = connections.createConnection(connector1, connector2, CEEWireTypes.IRON.get());
         scene.idle(20);
 
-        Vec3 bannerClickPos = QuadraticWireHelper.posAt(connector1.sourcePos().getCenter(),
-                connector2.sourcePos().getCenter(),
+        Vec3 bannerClickPos = QuadraticWireHelper.posAt(Vec3.atCenterOf(connector1.sourcePos()),
+                Vec3.atCenterOf(connector2.sourcePos()),
                 bannerAttachmentPair.getFirst());
 
         scene.overlay().showControls(bannerClickPos, Pointing.DOWN, 20)
                         .rightClick()
-                        .withItem(Items.WHITE_BANNER.getDefaultInstance());
+                        .withItem(Items.BANNER.white().getDefaultInstance());
 
         scene.idle(40);
 
@@ -257,8 +257,8 @@ public class ConnectorScenes {
         scene.idle(20);
 
         // Attach damper:
-        Vec3 damperClickPos = QuadraticWireHelper.posAt(connector1.sourcePos().getCenter(),
-                connector2.sourcePos().getCenter(),
+        Vec3 damperClickPos = QuadraticWireHelper.posAt(Vec3.atCenterOf(connector1.sourcePos()),
+                Vec3.atCenterOf(connector2.sourcePos()),
                 damperAttachmentPair.getFirst());
 
         scene.overlay().showControls(damperClickPos, Pointing.DOWN, 20)

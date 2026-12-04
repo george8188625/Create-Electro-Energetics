@@ -9,7 +9,7 @@ import com.george_vi.electroenergetics.simulation.electrical_properties.MicroTic
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
 import com.google.common.util.concurrent.AtomicDouble;
-import net.createmod.catnip.nbt.NBTHelper;
+import com.zurrtum.create.catnip.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -106,15 +106,15 @@ public class ThreePhaseAlternatorBrushesDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        this.controlModifier = tag.getFloat("ControlModifier");
-        this.stress = tag.getFloat("Stress");
-        this.voltage = tag.getFloat("Voltage");
-        this.rpmSpeed = tag.getFloat("RPM");
-        this.storedEnergy.set(tag.getFloat("StoredEnergy"));
-        this.virtualRotor.angle = tag.getFloat("Angle");
+        this.controlModifier = tag.getFloatOr("ControlModifier", 0f);
+        this.stress = tag.getFloatOr("Stress", 0f);
+        this.voltage = tag.getFloatOr("Voltage", 0f);
+        this.rpmSpeed = tag.getFloatOr("RPM", 0f);
+        this.storedEnergy.set(tag.getFloatOr("StoredEnergy", 0f));
+        this.virtualRotor.angle = tag.getFloatOr("Angle", 0f);
         this.otherBrush = tag.contains("OtherBrush") ? NBTHelper.readBlockPos(tag, "OtherBrush") : null;
-        this.fast = tag.getInt("Fast");
-        this.slow = tag.getInt("Slow");
+        this.fast = tag.getIntOr("Fast", 0);
+        this.slow = tag.getIntOr("Slow", 0);
     }
 
     @Override
@@ -126,7 +126,7 @@ public class ThreePhaseAlternatorBrushesDevice extends SimpleElectricalDevice {
         tag.putFloat("Angle", (float) this.virtualRotor.angle);
         tag.putDouble("StoredEnergy", this.storedEnergy.get());
         if (this.otherBrush != null)
-            tag.put("OtherBrush", NbtUtils.writeBlockPos(this.otherBrush));
+            tag.store("OtherBrush", BlockPos.CODEC, this.otherBrush);
         if (this.slow != 0)
             tag.putInt("Slow", slow);
         if (this.fast != 0)

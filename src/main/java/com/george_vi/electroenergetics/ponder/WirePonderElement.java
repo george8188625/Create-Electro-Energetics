@@ -1,5 +1,9 @@
 package com.george_vi.electroenergetics.ponder;
 
+import net.minecraft.util.LightCoordsUtil;
+
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.george_vi.electroenergetics.CEERegistries;
 import com.george_vi.electroenergetics.config.CEEConfigs;
@@ -7,16 +11,14 @@ import com.george_vi.electroenergetics.content.wire.WireAttachment;
 import com.george_vi.electroenergetics.foundation.QuadraticWireHelper;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
-import dev.engine_room.flywheel.lib.transform.PoseTransformStack;
-import dev.engine_room.flywheel.lib.transform.TransformStack;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.ponder.api.level.PonderLevel;
-import net.createmod.ponder.foundation.element.AnimatedSceneElementBase;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import com.zurrtum.create.client.flywheel.lib.transform.PoseTransformStack;
+import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
+import com.zurrtum.create.catnip.data.Pair;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
+import com.zurrtum.create.client.ponder.api.level.PonderLevel;
+import com.zurrtum.create.client.ponder.foundation.element.AnimatedSceneElementBase;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -36,11 +38,11 @@ public class WirePonderElement extends AnimatedSceneElementBase {
     }
 
     @Override
-    protected void renderLast(PonderLevel world, MultiBufferSource buffer, GuiGraphics graphics, float fade, float pt) {
+    protected void renderLast(net.minecraft.client.renderer.entity.EntityRenderDispatcher entityRenderManager, net.minecraft.client.renderer.item.ItemModelResolver itemModelManager, PonderLevel world, SubmitNodeCollector queue, net.minecraft.client.renderer.state.level.CameraRenderState cameraRenderState, com.mojang.blaze3d.vertex.PoseStack ms, float fade, float pt) {
 
         if (catenary) {
-            Vec3 pos1 = node1.sourcePos().getBottomCenter();
-            Vec3 pos2 = node2.sourcePos().getBottomCenter();
+            Vec3 pos1 = Vec3.atBottomCenterOf(node1.sourcePos());
+            Vec3 pos2 = Vec3.atBottomCenterOf(node2.sourcePos());
             List<Vec3> lowerWirePoints = QuadraticWireHelper.cablePoints(pos1, pos2, 0, 10);
 
             for (int i = 0; i < lowerWirePoints.size(); i++) {
@@ -53,10 +55,10 @@ public class WirePonderElement extends AnimatedSceneElementBase {
                         .rotateX(-(float) Math.atan2(nextPoint.y - point.y, Math.hypot(nextPoint.x - point.x, nextPoint.z - point.z)))
                         .rotateZ(0.01f)
                         .scaleZ((float) (point.distanceTo(nextPoint) * 2) + 0.02f)
-                        .light(BlockPos.containing(point).equals(BlockPos.containing(nextPoint)) ? LevelRenderer.getLightColor(world, BlockPos.containing(point.add(nextPoint).multiply(0.5, 0.5, 0.5))) :
-                                Math.max(LevelRenderer.getLightColor(world, BlockPos.containing(point)),
-                                        LevelRenderer.getLightColor(world, BlockPos.containing(nextPoint))))
-                        .renderInto(graphics.pose(), buffer.getBuffer(RenderType.solid()));
+                        .light(BlockPos.containing(point).equals(BlockPos.containing(nextPoint)) ? LightCoordsUtil.getLightCoords(world, BlockPos.containing(point.add(nextPoint).multiply(0.5, 0.5, 0.5))) :
+                                Math.max(LightCoordsUtil.getLightCoords(world, BlockPos.containing(point)),
+                                        LightCoordsUtil.getLightCoords(world, BlockPos.containing(nextPoint))))
+                        .submit(ms, queue);
             }
 
 
@@ -78,10 +80,10 @@ public class WirePonderElement extends AnimatedSceneElementBase {
                         .rotateX(-(float) Math.atan2(nextPoint.y - point.y, Math.hypot(nextPoint.x - point.x, nextPoint.z - point.z)))
                         .rotateZ(0.01f)
                         .scaleZ((float) (point.distanceTo(nextPoint) * 2) + 0.02f)
-                        .light(BlockPos.containing(point).equals(BlockPos.containing(nextPoint)) ? LevelRenderer.getLightColor(world, BlockPos.containing(point.add(nextPoint).multiply(0.5, 0.5, 0.5))) :
-                                Math.max(LevelRenderer.getLightColor(world, BlockPos.containing(point)),
-                                        LevelRenderer.getLightColor(world, BlockPos.containing(nextPoint))))
-                        .renderInto(graphics.pose(), buffer.getBuffer(RenderType.solid()));
+                        .light(BlockPos.containing(point).equals(BlockPos.containing(nextPoint)) ? LightCoordsUtil.getLightCoords(world, BlockPos.containing(point.add(nextPoint).multiply(0.5, 0.5, 0.5))) :
+                                Math.max(LightCoordsUtil.getLightCoords(world, BlockPos.containing(point)),
+                                        LightCoordsUtil.getLightCoords(world, BlockPos.containing(nextPoint))))
+                        .submit(ms, queue);
 
                 Vec3 closest;
                 Vec3 ab = pos2.subtract(pos1);
@@ -100,10 +102,10 @@ public class WirePonderElement extends AnimatedSceneElementBase {
                         .rotateY((float) Math.atan2(closest.x() - point.x(), closest.z() - point.z()))
                         .rotateX(-(float) Math.atan2(closest.y - point.y, Math.hypot(closest.x - point.x, closest.z - point.z)))
                         .scaleZ((float) (point.distanceTo(closest) * 2) + 0.02f)
-                        .light(BlockPos.containing(point).equals(BlockPos.containing(closest)) ? LevelRenderer.getLightColor(world, BlockPos.containing(point.add(closest).multiply(0.5, 0.5, 0.5))) :
-                                Math.max(LevelRenderer.getLightColor(world, BlockPos.containing(point)),
-                                        LevelRenderer.getLightColor(world, BlockPos.containing(closest))))
-                        .renderInto(graphics.pose(), buffer.getBuffer(RenderType.solid()));
+                        .light(BlockPos.containing(point).equals(BlockPos.containing(closest)) ? LightCoordsUtil.getLightCoords(world, BlockPos.containing(point.add(closest).multiply(0.5, 0.5, 0.5))) :
+                                Math.max(LightCoordsUtil.getLightCoords(world, BlockPos.containing(point)),
+                                        LightCoordsUtil.getLightCoords(world, BlockPos.containing(closest))))
+                        .submit(ms, queue);
             }
             return;
         }
@@ -112,9 +114,9 @@ public class WirePonderElement extends AnimatedSceneElementBase {
         Vec3 pos2 = node2.getPosition(world);
 
         if (pos1 == null)
-            pos1 = node1.sourcePos().getCenter();
+            pos1 = Vec3.atCenterOf(node1.sourcePos());
         if (pos2 == null)
-            pos2 = node2.sourcePos().getCenter();
+            pos2 = Vec3.atCenterOf(node2.sourcePos());
 
         List<Vec3> points = QuadraticWireHelper.cablePoints(pos1, pos2, wireData.getSag());
         for (int i = 0; i < points.size(); i++) {
@@ -126,8 +128,8 @@ public class WirePonderElement extends AnimatedSceneElementBase {
                     .rotateX(-(float) Math.atan2(nextPoint.y - point.y, Math.hypot(nextPoint.x - point.x, nextPoint.z - point.z)))
                     .rotateZ(0.01f)
                     .scaleZ((float) (point.distanceTo(nextPoint) * 2))
-                    .light(LevelRenderer.getLightColor(world, BlockPos.containing(point.add(nextPoint).multiply(0.5, 0.5, 0.5))))
-                    .renderInto(graphics.pose(), buffer.getBuffer(RenderType.SOLID));
+                    .light(LightCoordsUtil.getLightCoords(world, BlockPos.containing(point.add(nextPoint).multiply(0.5, 0.5, 0.5))))
+                    .submit(ms, queue);
         }
 
         for (Pair<Float, WireAttachment> attachment : wireData.attachments()) {
@@ -137,15 +139,15 @@ public class WirePonderElement extends AnimatedSceneElementBase {
             Vec3 offset = QuadraticWireHelper.posAt(pos1, pos2, positionOnWire, wireData.getSag(distance));
             float elevation = QuadraticWireHelper.pointElevationInDegrees(pos1, pos2, positionOnWire, wireData.getSag(distance));
 
-            graphics.pose().pushPose();
-            PoseTransformStack msr = TransformStack.of(graphics.pose());
+            ms.pushPose();
+            PoseTransformStack msr = TransformStack.of(ms);
             msr.translate(offset);
             double angleY = Math.toDegrees(Math.atan2(pos2.x - pos1.x, pos2.z - pos1.z)) + 90;
             msr.rotateYDegrees((float) angleY);
             msr.rotateXDegrees(180);
-            int light = LevelRenderer.getLightColor(world, BlockPos.containing(offset));
-            attachmentType.type.render(graphics.pose(), buffer, attachmentType, offset, light, elevation);
-            graphics.pose().popPose();
+            int light = LightCoordsUtil.getLightCoords(world, BlockPos.containing(offset));
+            attachmentType.type.render(ms, queue, attachmentType, offset, light, elevation);
+            ms.popPose();
         }
     }
 }

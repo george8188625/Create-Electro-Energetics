@@ -4,12 +4,12 @@ import com.george_vi.electroenergetics.CEEBlocks;
 import com.george_vi.electroenergetics.CEEFluids;
 import com.george_vi.electroenergetics.CEEItems;
 import com.george_vi.electroenergetics.CreateElectroEnergetics;
-import com.simibubi.create.infrastructure.ponder.AllCreatePonderTags;
-import net.createmod.ponder.api.registration.PonderPlugin;
-import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
-import net.createmod.ponder.api.registration.PonderTagRegistrationHelper;
-import net.createmod.ponder.api.registration.SharedTextRegistrationHelper;
-import net.minecraft.resources.ResourceLocation;
+import com.zurrtum.create.client.infrastructure.ponder.AllCreatePonderTags;
+import com.zurrtum.create.client.ponder.api.registration.PonderPlugin;
+import com.zurrtum.create.client.ponder.api.registration.PonderSceneRegistrationHelper;
+import com.zurrtum.create.client.ponder.api.registration.PonderTagRegistrationHelper;
+import com.zurrtum.create.client.ponder.api.registration.SharedTextRegistrationHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
 
 public class CEEPonderPlugin implements PonderPlugin {
@@ -19,7 +19,15 @@ public class CEEPonderPlugin implements PonderPlugin {
     }
 
     @Override
-    public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
+    public void registerScenes(PonderSceneRegistrationHelper<Identifier> helper) {
+
+        // Практическая цепочка «с нуля до рабочей схемы»: идёт первой у предметов, с которых начинают
+        helper.forComponents(CEEBlocks.CREATIVE_BATTERY.getId(), CEEBlocks.BULB.getId(),
+                        CEEItems.WIRE_SPOOL.getId(), CEEItems.EMPTY_SPOOL.getId(), CEEItems.COPPER_WIRE_SPOOL.getId(),
+                        CEEBlocks.CONNECTOR.getId(), CEEBlocks.VOLTMETER.getId(), CEEBlocks.AMMETER.getId())
+                .addStoryBoard("first_circuit", GettingStartedScenes::firstCircuit)
+                .addStoryBoard("wire_tools", GettingStartedScenes::wireTools)
+                .addStoryBoard("troubleshooting", GettingStartedScenes::troubleshooting);
 
         helper.forComponents(CEEBlocks.CONNECTOR.getId(), CEEBlocks.DOUBLE_CONNECTOR.getId(), CEEBlocks.TRIPLE_CONNECTOR.getId(), CEEBlocks.QUAD_CONNECTOR.getId(),
                         CEEItems.WIRE_SPOOL.getId(), CEEItems.COPPER_WIRE_SPOOL.getId(), CEEItems.IRON_WIRE_SPOOL.getId(), CEEItems.IRON_BUS_SPOOL.getId(),
@@ -120,7 +128,36 @@ public class CEEPonderPlugin implements PonderPlugin {
     }
 
     @Override
-    public void registerTags(PonderTagRegistrationHelper<ResourceLocation> helper) {
+    public void registerTags(PonderTagRegistrationHelper<Identifier> helper) {
+        // Навигация по задачам: «с чего начать», «источники», «передача», «защита», «измерения»
+        helper.registerTag(CreateElectroEnergetics.rl("getting_started")).addToIndex()
+                .item(CEEItems.WIRE_SPOOL, true, false).title("Getting Started").description("Start here: build your first circuit step by step").register();
+        helper.registerTag(CreateElectroEnergetics.rl("power_sources")).addToIndex()
+                .item(CEEBlocks.ALTERNATOR_ROTOR, true, false).title("Power Sources").description("Batteries, accumulators and generators").register();
+        helper.registerTag(CreateElectroEnergetics.rl("transmission")).addToIndex()
+                .item(CEEBlocks.TRANSFORMER, true, false).title("Transmission").description("Wires, connectors and transformers").register();
+        helper.registerTag(CreateElectroEnergetics.rl("protection_switching")).addToIndex()
+                .item(CEEBlocks.FUSE, true, false).title("Protection and Switching").description("Fuses, switches and grounding").register();
+        helper.registerTag(CreateElectroEnergetics.rl("measuring")).addToIndex()
+                .item(CEEBlocks.VOLTMETER, true, false).title("Measuring").description("Voltmeters, ammeters and energy meters").register();
+
+        helper.addToTag(CreateElectroEnergetics.rl("getting_started"))
+                .add(CEEItems.WIRE_SPOOL.getId()).add(CEEItems.EMPTY_SPOOL.getId()).add(CEEBlocks.CREATIVE_BATTERY.getId())
+                .add(CEEBlocks.BULB.getId()).add(CEEBlocks.CONNECTOR.getId()).add(CEEBlocks.VOLTMETER.getId()).add(CEEBlocks.AMMETER.getId());
+        helper.addToTag(CreateElectroEnergetics.rl("power_sources"))
+                .add(CEEBlocks.CREATIVE_BATTERY.getId()).add(CEEBlocks.ACCUMULATOR.getId()).add(CEEBlocks.ALTERNATOR_ROTOR.getId())
+                .add(CEEBlocks.STATOR.getId()).add(CEEBlocks.ALTERNATOR_BRUSHES.getId()).add(CEEBlocks.ELECTRIC_MOTORS[DyeColor.RED.ordinal()].getId());
+        helper.addToTag(CreateElectroEnergetics.rl("transmission"))
+                .add(CEEBlocks.CONNECTOR.getId()).add(CEEBlocks.DOUBLE_CONNECTOR.getId()).add(CEEBlocks.TRIPLE_CONNECTOR.getId()).add(CEEBlocks.QUAD_CONNECTOR.getId())
+                .add(CEEBlocks.TRANSFORMER.getId()).add(CEEBlocks.TRANSFORMER_CORE.getId()).add(CEEBlocks.CURRENT_TRANSFORMER.getId())
+                .add(CEEBlocks.VOLTAGE_REGULATOR.getId()).add(CEEBlocks.PANTOGRAPH.getId()).add(CEEBlocks.CATENARY_HOLDER.getId());
+        helper.addToTag(CreateElectroEnergetics.rl("protection_switching"))
+                .add(CEEBlocks.FUSE.getId()).add(CEEBlocks.CUT_OFF_SWITCH.getId()).add(CEEBlocks.DOUBLE_SWITCH.getId())
+                .add(CEEBlocks.HV_SWITCH.getId()).add(CEEBlocks.SF6_BREAKER.getId()).add(CEEBlocks.GROUND_ROD.getId()).add(CEEBlocks.DIODE.getId());
+        helper.addToTag(CreateElectroEnergetics.rl("measuring"))
+                .add(CEEBlocks.VOLTMETER.getId()).add(CEEBlocks.AMMETER.getId())
+                .add(CEEBlocks.ENERGY_METER.getId()).add(CEEBlocks.TRI_POLAR_ENERGY_METER.getId());
+
         helper.registerTag(CreateElectroEnergetics.rl("electrical"))
                 .addToIndex()
                 .item(CEEBlocks.CONNECTOR, true, false)

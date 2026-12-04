@@ -1,0 +1,17 @@
+{
+  "credit": "Индикатор состояния нагревателя: небольшой выпуклый блок по центру верхней грани корпуса (цвет задаёт рендерер)",
+  "textures": { "0": "minecraft:block/white_concrete", "particle": "minecraft:block/white_concrete" },
+  "elements": [
+    {
+      "from": [6.5, 9, 6.5],
+      "to": [9.5, 10.5, 9.5],
+      "faces": {
+        "north": {"texture": "#0", "uv": [0, 0, 16, 16]},
+        "east": {"texture": "#0", "uv": [0, 0, 16, 16]},
+        "south": {"texture": "#0", "uv": [0, 0, 16, 16]},
+        "west": {"texture": "#0", "uv": [0, 0, 16, 16]},
+        "up": {"texture": "#0", "uv": [0, 0, 16, 16]}
+      }
+    }
+  ]
+}

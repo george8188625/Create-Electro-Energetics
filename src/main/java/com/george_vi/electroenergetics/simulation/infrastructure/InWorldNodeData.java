@@ -52,7 +52,7 @@ public class InWorldNodeData {
     }
 
     public Vec3 getGlobalPos() {
-        return globalPos == null ? node.sourcePos().getCenter() : globalPos;
+        return globalPos == null ? Vec3.atCenterOf(node.sourcePos()) : globalPos;
     }
 
     /**

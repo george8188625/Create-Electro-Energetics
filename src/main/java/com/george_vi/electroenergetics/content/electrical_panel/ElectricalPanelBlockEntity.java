@@ -1,33 +1,37 @@
 package com.george_vi.electroenergetics.content.electrical_panel;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.CEERegistries;
 import com.george_vi.electroenergetics.content.electrical_panel.attachments.PanelAttachment;
 import com.george_vi.electroenergetics.content.electrical_panel.attachments.PanelAttachmentType;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.foundation.device.ElectricalDeviceBlock;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
-import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.api.equipment.goggles.IHaveHoveringInformation;
-import com.simibubi.create.api.schematic.requirement.SpecialBlockEntityItemRequirement;
-import com.simibubi.create.content.schematics.requirement.ItemRequirement;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.platform.CatnipServices;
+import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
+import com.zurrtum.create.client.api.goggles.IHaveHoveringInformation;
+import com.zurrtum.create.api.schematic.requirement.SpecialBlockEntityItemRequirement;
+import com.zurrtum.create.content.schematics.requirement.ItemRequirement;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.catnip.math.VecHelper;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -46,10 +50,11 @@ public class ElectricalPanelBlockEntity extends SmartBlockEntity implements IHav
     public void tick() {
         super.tick();
 
-        CatnipServices.PLATFORM.executeOnClientOnly(() -> this::tickAudio);
+        if (level != null && level.isClientSide())
+            tickAudio();
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected void tickAudio() {
         for (PanelAttachment attachment : beAttachments)
             if (attachment != null)
@@ -57,39 +62,57 @@ public class ElectricalPanelBlockEntity extends SmartBlockEntity implements IHav
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
 
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         PanelAttachment[] attachments = getAttachments();
-        readAttachments(tag, attachments, worldPosition, level, registries, clientPacket, getBlockState().getValue(ElectricalPanelBlock.FACING));
-        if (Arrays.stream(attachments).allMatch(Objects::isNull)) {
-            Arrays.fill(attachments, null);
-            readLegacyAttachments(tag, attachments, worldPosition, level, registries, getBlockState().getValue(ElectricalPanelBlock.FACING));
+        CompoundTag root = tag.read("Attachments", CompoundTag.CODEC).orElseGet(CompoundTag::new);
+        if (level == null) {
+            // При загрузке из чанка уровень ещё не задан: применим данные в setLevel.
+            pendingRoot = root;
+            pendingRegistries = tag.lookup();
+            pendingClientPacket = clientPacket;
+            return;
+        }
+        readAttachments(root, attachments, worldPosition, level, level.registryAccess(), clientPacket, getBlockState().getValue(ElectricalPanelBlock.FACING));
+    }
+
+    private CompoundTag pendingRoot;
+    private HolderLookup.Provider pendingRegistries;
+    private boolean pendingClientPacket;
+
+    @Override
+    public void setLevel(Level level) {
+        super.setLevel(level);
+        if (pendingRoot != null && level != null) {
+            CompoundTag root = pendingRoot;
+            pendingRoot = null;
+            readAttachments(root, getAttachments(), worldPosition, level, pendingRegistries, pendingClientPacket, getBlockState().getValue(ElectricalPanelBlock.FACING));
         }
     }
 
     static void readLegacyAttachments(CompoundTag tag, PanelAttachment[] toFill, BlockPos worldPosition, Level level,
                                       HolderLookup.Provider registries, Direction facing) {
 
-        ElectricalPanelLayoutType layoutType = ElectricalPanelLayoutType.byIdOrNone(tag.getString("Layout"));
+        ElectricalPanelLayoutType layoutType = ElectricalPanelLayoutType.byIdOrNone(tag.getStringOr("Layout", ""));
 
         for (int i = 0; i < layoutType.slots.length; i++) {
-            CompoundTag attachmentTag = tag.getCompound("Attachment" + i);
+            CompoundTag attachmentTag = tag.getCompoundOrEmpty("Attachment" + i);
             if (attachmentTag.isEmpty())
                 continue;
 
-            String id = attachmentTag.getString("ID");
+            String id = attachmentTag.getStringOr("ID", "");
 
-            ResourceLocation attachmentId = ResourceLocation.tryParse(id);
+            Identifier attachmentId = Identifier.tryParse(id);
 
             if (attachmentId == null)
                 continue;
 
-            PanelAttachmentType type = CEERegistries.PANEL_ATTACHMENT_TYPE.get(attachmentId);
+            PanelAttachmentType type = CEERegistries.PANEL_ATTACHMENT_TYPE.getValue(attachmentId);
 
             if (type == null)
                 continue;
@@ -97,8 +120,8 @@ public class ElectricalPanelBlockEntity extends SmartBlockEntity implements IHav
             if (toFill[layoutType.slots[i].ordinal()] == null) {
                 toFill[layoutType.slots[i].ordinal()] = type.createNew(worldPosition, type.mode.getNodesFor(worldPosition, layoutType.slots[i]),
                         level, layoutType.slots[i], facing, registries);
-                toFill[layoutType.slots[i].ordinal()].read(attachmentTag.getCompound("Data"), false, registries);
-                toFill[layoutType.slots[i].ordinal()].label = attachmentTag.contains("Label") ? attachmentTag.getString("Label") : null;
+                toFill[layoutType.slots[i].ordinal()].read(attachmentTag.getCompoundOrEmpty("Data"), false, registries);
+                toFill[layoutType.slots[i].ordinal()].label = attachmentTag.contains("Label") ? attachmentTag.getStringOr("Label", "") : null;
             }
         }
     }
@@ -108,21 +131,21 @@ public class ElectricalPanelBlockEntity extends SmartBlockEntity implements IHav
                                 HolderLookup.Provider registries, boolean clientPacket, Direction facing) {
 
         for (int i = 0; i < toFill.length; i++) {
-            CompoundTag attachmentTag = tag.getCompound("AttachmentSlot" + i);
+            CompoundTag attachmentTag = tag.getCompoundOrEmpty("AttachmentSlot" + i);
             if (attachmentTag.isEmpty()) {
                 toFill[i] = null;
                 continue;
             }
 
-            String id = attachmentTag.getString("ID");
+            String id = attachmentTag.getStringOr("ID", "");
 
-            ResourceLocation attachmentId = ResourceLocation.tryParse(id);
+            Identifier attachmentId = Identifier.tryParse(id);
             if (attachmentId == null) {
                 toFill[i] = null;
                 continue;
             }
 
-            PanelAttachmentType type = CEERegistries.PANEL_ATTACHMENT_TYPE.get(attachmentId);
+            PanelAttachmentType type = CEERegistries.PANEL_ATTACHMENT_TYPE.getValue(attachmentId);
             if (type == null) {
                 toFill[i] = null;
                 continue;
@@ -135,34 +158,36 @@ public class ElectricalPanelBlockEntity extends SmartBlockEntity implements IHav
                         level, slot, facing, registries);
             }
 
-            toFill[i].read(attachmentTag.getCompound("Data"), clientPacket, registries);
-            toFill[i].label = attachmentTag.contains("Label") ? attachmentTag.getString("Label") : null;
+            toFill[i].read(attachmentTag.getCompoundOrEmpty("Data"), clientPacket, registries);
+            toFill[i].label = attachmentTag.contains("Label") ? attachmentTag.getStringOr("Label", "") : null;
         }
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         PanelAttachment[] attachments = getAttachments();
+        CompoundTag root = new CompoundTag();
         for (int i = 0; i < attachments.length; i++) {
             if (attachments[i] == null)
                 continue;
 
-            ResourceLocation id = CEERegistries.PANEL_ATTACHMENT_TYPE.getKey(attachments[i].type);
+            Identifier id = CEERegistries.PANEL_ATTACHMENT_TYPE.getKey(attachments[i].type);
             if (id == null)
                 continue;
 
             CompoundTag attachmentTag = new CompoundTag();
-            tag.put("AttachmentSlot" + i, attachmentTag);
+            root.put("AttachmentSlot" + i, attachmentTag);
 
             attachmentTag.putString("ID", id.toString());
 
             CompoundTag dataTag = new CompoundTag();
             attachmentTag.put("Data", dataTag);
-            attachments[i].write(dataTag, clientPacket, registries);
+            attachments[i].write(dataTag, clientPacket, level.registryAccess());
             if (attachments[i].label != null)
                 attachmentTag.putString("Label", attachments[i].label);
         }
+        tag.store("Attachments", CompoundTag.CODEC, root);
     }
 
     @Override

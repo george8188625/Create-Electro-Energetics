@@ -1,16 +1,21 @@
 package com.george_vi.electroenergetics.content.variac;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.google.common.collect.ImmutableList;
-import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsFormatter;
-import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
-import net.createmod.catnip.animation.LerpedFloat;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
+import com.george_vi.electroenergetics.foundation.scroll_value.IntServerScrollValueBehaviour;
+import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollValueBehaviour;
+import com.zurrtum.create.catnip.animation.LerpedFloat;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -29,7 +34,7 @@ import java.util.List;
 
 public class VariacBlockEntity extends KineticBlockEntity {
 
-    protected ScrollValueBehaviour ratio;
+    protected ServerScrollValueBehaviour ratio;
     protected float progress;
     protected LerpedFloat smoothProgress = LerpedFloat.linear();
 
@@ -38,19 +43,8 @@ public class VariacBlockEntity extends KineticBlockEntity {
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
-        ratio = new ScrollValueBehaviour(CEELang.translate("variac.ratio").component(),
-                this, new ValueBox()) {
-            @Override
-            public ValueSettingsBoard createBoard(Player player, BlockHitResult hitResult) {
-                return new ValueSettingsBoard(label, max, ratios.length / 11, ImmutableList.of(CEELang.translate("transformer.ratio_symbol").component()),
-                        new ValueSettingsFormatter(valueSettings -> Component.literal(indexToRatio(valueSettings.value()) + CEELang.string("variac.ratio_scaling_symbol"))));
-            }
-        };
-
-        ratio.between(0, ratios.length);
-        ratio.value = ratios.length / 2 - 1;
-        ratio.withFormatter(i -> indexToRatio(i) + CEELang.string("variac.ratio_scaling_symbol"));
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
+        ratio = new IntServerScrollValueBehaviour(this, 0, ratios.length, ratios.length / 2 - 1);
         ratio.withCallback(i -> this.updateRatio());
         behaviours.add(ratio);
     }
@@ -83,20 +77,20 @@ public class VariacBlockEntity extends KineticBlockEntity {
         VariacDevice device = DevicesSavedData.load(sl).getDevice(worldPosition, VariacDevice.class);
 
         if (device != null)
-            device.ratio = indexToRatio(ratio.value);
+            device.ratio = indexToRatio(ratio.getValue());
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        progress = tag.getFloat("Progress");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        progress = tag.getFloatOr("Progress", 0f);
         if (clientPacket)
             smoothProgress.chase(progress, 0.1, LerpedFloat.Chaser.LINEAR);
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putFloat("Progress", progress);
     }
 
@@ -106,7 +100,7 @@ public class VariacBlockEntity extends KineticBlockEntity {
         return 0;
     }
 
-    static class ValueBox extends ValueBoxTransform.Sided {
+    public static class ValueBox extends ValueBoxTransform.Sided {
 
         @Override
         protected Vec3 getSouthLocation() {
@@ -114,8 +108,8 @@ public class VariacBlockEntity extends KineticBlockEntity {
         }
 
         @Override
-        public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-            return super.getLocalOffset(level, pos, state);
+        public Vec3 getLocalOffset(BlockState state) {
+            return super.getLocalOffset(state);
         }
 
         @Override
@@ -124,7 +118,7 @@ public class VariacBlockEntity extends KineticBlockEntity {
         }
     }
 
-    static double[] ratios = new double[]{
+    public static double[] ratios = new double[]{
             0.1d,
             0.2d,
             0.3d,

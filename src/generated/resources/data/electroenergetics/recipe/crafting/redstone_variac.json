@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "R": {
-      "item": "minecraft:redstone_torch"
-    },
-    "V": {
-      "item": "electroenergetics:variac"
-    }
+    "R": "minecraft:redstone_torch",
+    "V": "electroenergetics:variac"
   },
   "pattern": [
     "V",

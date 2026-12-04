@@ -1,6 +1,6 @@
 package com.george_vi.electroenergetics.config;
 
-import net.createmod.catnip.config.ConfigBase;
+import com.zurrtum.create.catnip.config.ConfigBase;
 
 public class CClient extends ConfigBase {
     public final ConfigBool showACContent = b(false, "showACContent", "Show AC content in the creative tab.");

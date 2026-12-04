@@ -10,17 +10,17 @@ import com.george_vi.electroenergetics.content.wire.interaction.WireInteractionH
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
 import com.george_vi.electroenergetics.foundation.nodes.NodeConnectionPoint;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.platform.CatnipServices;
+import com.zurrtum.create.catnip.data.Pair;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 public class ClampMeterItem extends Item {
 
@@ -29,13 +29,13 @@ public class ClampMeterItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
+    public InteractionResult use(Level level, Player player, InteractionHand usedHand) {
 
         if (level.isClientSide()) {
             NodeConnectionPoint point = WireInteractionHandler.targetedPoint;
             if (point == null || usedHand != InteractionHand.MAIN_HAND)
-                return InteractionResultHolder.pass(player.getItemInHand(usedHand));
-            CatnipServices.NETWORK.sendToServer(new InteractWirePacket(point));
+                return InteractionResult.PASS;
+            CEENetwork.sendToServer(new InteractWirePacket(point));
             player.startUsingItem(usedHand);
         }
         return super.use(level, player, usedHand);
@@ -50,7 +50,7 @@ public class ClampMeterItem extends Item {
     public void onUseTick(Level level, LivingEntity livingEntity, ItemStack stack, int remainingUseDuration) {
         if (!(livingEntity instanceof Player player))
             return;
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             NodeConnectionPoint point = WireInteractionHandler.targetedPoint;
             if (point == null) {
                 player.stopUsingItem();
@@ -58,7 +58,7 @@ public class ClampMeterItem extends Item {
             }
 
             if (!point.connection().equals(stack.getOrDefault(CEEDataComponents.NODE_CONNECTION, point.connection()))) {
-                CatnipServices.NETWORK.sendToServer(new InteractWirePacket(point));
+                CEENetwork.sendToServer(new InteractWirePacket(point));
                 return;
             }
 
@@ -75,27 +75,25 @@ public class ClampMeterItem extends Item {
                 return;
 
             double resistance = wire.getSecond().getResistance();
-            CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> setMetering((float) (voltage / resistance)));
+            if (level.isClientSide())
+            setMetering((float) (voltage / resistance));
         }
     }
 
     @Override
-    public void onStopUsing(ItemStack stack, LivingEntity entity, int count) {
+    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int timeCharged) {
         stack.remove(CEEDataComponents.NODE_CONNECTION);
-        CatnipServices.PLATFORM.executeOnClientOnly(() -> this::stopMetering);
+        if (level != null && level.isClientSide())
+            stopMetering();
+        return false;
     }
 
-    @Override
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int timeCharged) {
-        onStopUsing(stack, livingEntity, timeCharged);
-    }
-
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected void stopMetering() {
         ElectricPropertiesOverlay.INSTANCE.removeMeter();
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     protected void setMetering(float amperage) {
         OutlinesOnWireRenderer.renderCurrent(amperage);
     }

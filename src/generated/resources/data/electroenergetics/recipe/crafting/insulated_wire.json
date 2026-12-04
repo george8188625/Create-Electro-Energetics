@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "k": {
-      "item": "minecraft:dried_kelp"
-    },
-    "w": {
-      "tag": "c:wires/copper"
-    }
+    "k": "minecraft:dried_kelp",
+    "w": "#c:wires/copper"
   },
   "pattern": [
     "www",

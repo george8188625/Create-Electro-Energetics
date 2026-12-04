@@ -1,6 +1,6 @@
 package com.george_vi.electroenergetics.config;
 
-import net.createmod.catnip.config.ConfigBase;
+import com.zurrtum.create.catnip.config.ConfigBase;
 import org.jetbrains.annotations.NotNull;
 
 public class CSimulation extends ConfigBase {

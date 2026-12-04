@@ -1,13 +1,15 @@
 package com.george_vi.electroenergetics.content.electric_fan;
 
+import net.minecraft.world.level.redstone.Orientation;
+
 import com.george_vi.electroenergetics.CEEBlockEntityTypes;
 import com.george_vi.electroenergetics.CEENodeConfigurations;
 import com.george_vi.electroenergetics.CEEShapes;
 import com.george_vi.electroenergetics.CEESimulatedDevices;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
 import com.george_vi.electroenergetics.foundation.base.DirectionalRolledDeviceBlock;
-import com.simibubi.create.foundation.block.IBE;
-import net.createmod.catnip.levelWrappers.WrappedLevel;
+import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.catnip.levelWrappers.WrappedLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -94,7 +96,7 @@ public class ElectricFanBlock extends DirectionalRolledDeviceBlock<ElectricFanDe
     }
 
     @Override
-    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos,
+    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, @Nullable Orientation orientation,
                                 boolean isMoving) {
         blockUpdate(worldIn, pos);
     }
@@ -122,7 +124,7 @@ public class ElectricFanBlock extends DirectionalRolledDeviceBlock<ElectricFanDe
     }
 
     @Override
-    protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
+    protected VoxelShape getOcclusionShape(BlockState state) {
         return Shapes.empty();
     }
 

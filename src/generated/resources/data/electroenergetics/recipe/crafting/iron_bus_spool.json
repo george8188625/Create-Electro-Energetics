@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "s": {
-      "item": "electroenergetics:empty_spool"
-    },
-    "w": {
-      "tag": "electroenergetics:iron_bus_component"
-    }
+    "s": "electroenergetics:empty_spool",
+    "w": "#electroenergetics:iron_bus_component"
   },
   "pattern": [
     " w ",

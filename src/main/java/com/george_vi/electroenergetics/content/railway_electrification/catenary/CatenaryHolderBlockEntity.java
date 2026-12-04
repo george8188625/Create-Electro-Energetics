@@ -1,9 +1,15 @@
 package com.george_vi.electroenergetics.content.railway_electrification.catenary;
 
+import net.minecraft.world.phys.Vec3;
+
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.content.pole.ConcretePoleBlock;
-import com.simibubi.create.content.decoration.girder.GirderBlock;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.content.decoration.girder.GirderBlock;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -29,18 +35,18 @@ public class CatenaryHolderBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
 
     }
 
     @Override
     public void tick() {
-        if (attachedTo == null || attachedTo.getCenter().length() > 7 || !countsAsPole(attachedTo.offset(worldPosition))) {
+        if (attachedTo == null || net.minecraft.world.phys.Vec3.atCenterOf(attachedTo).length() > 7 || !countsAsPole(attachedTo.offset(worldPosition))) {
             BlockPos polePos = null;
             float shortestDistance = 999;
             for (BlockPos.MutableBlockPos offset : offsets) {
                 BlockPos pos = offset.immutable();
-                float distance = (float) pos.getCenter().length();
+                float distance = (float) net.minecraft.world.phys.Vec3.atCenterOf(pos).length();
                 if (distance < shortestDistance && countsAsPole(pos.offset(worldPosition))) {
                     polePos = pos;
                     shortestDistance = distance;
@@ -77,16 +83,16 @@ public class CatenaryHolderBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        attachedTo = NbtUtils.readBlockPos(tag, "AttachedTo").orElse(null);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        attachedTo = tag.read("AttachedTo", BlockPos.CODEC).orElse(null);
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         if (attachedTo != null)
-            tag.put("AttachedTo", NbtUtils.writeBlockPos(attachedTo));
+            tag.store("AttachedTo", BlockPos.CODEC, attachedTo);
     }
 
     public BlockPos getAttachedTo() {

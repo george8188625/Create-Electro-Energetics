@@ -1,23 +1,24 @@
 package com.george_vi.electroenergetics.client;
 
+import net.minecraft.util.LightCoordsUtil;
+
 import com.george_vi.electroenergetics.CEEBlocks;
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.content.railway_electrification.catenary.CatenaryConnection;
 import com.george_vi.electroenergetics.content.railway_electrification.catenary.CatenaryHolderBlock;
 import com.george_vi.electroenergetics.foundation.QuadraticWireHelper;
 import com.george_vi.electroenergetics.simulation.WireType;
-import dev.engine_room.flywheel.api.visual.EffectVisual;
-import dev.engine_room.flywheel.api.visual.LightUpdatedVisual;
-import dev.engine_room.flywheel.api.visualization.VisualizationContext;
-import dev.engine_room.flywheel.lib.instance.InstanceTypes;
-import dev.engine_room.flywheel.lib.instance.TransformedInstance;
-import dev.engine_room.flywheel.lib.model.Models;
-import dev.engine_room.flywheel.lib.visual.SimpleTickableVisual;
+import com.zurrtum.create.client.flywheel.api.visual.EffectVisual;
+import com.zurrtum.create.client.flywheel.api.visual.LightUpdatedVisual;
+import com.zurrtum.create.client.flywheel.api.visualization.VisualizationContext;
+import com.zurrtum.create.client.flywheel.lib.instance.InstanceTypes;
+import com.zurrtum.create.client.flywheel.lib.instance.TransformedInstance;
+import com.zurrtum.create.client.flywheel.lib.model.Models;
+import com.zurrtum.create.client.flywheel.lib.visual.SimpleTickableVisual;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
@@ -79,9 +80,9 @@ public class CatenaryVisual implements EffectVisual<WireEffect>, LightUpdatedVis
                     .rotateY((float) Mth.atan2(nextPoint.x() - point.x(), nextPoint.z() - point.z()))
                     .rotateX(-(float) Mth.atan2(nextPoint.y - point.y, Math.hypot(nextPoint.x - point.x, nextPoint.z - point.z)))
                     .scale(wireThickness, wireThickness, (float) (point.distanceTo(nextPoint) * 2) + 0.02f)
-                    .light(pointBlockPos.equals(nextBlockPos) ? LevelRenderer.getLightColor(level, middleBlockPos) :
-                            WireRenderer.maxLightLevel(LevelRenderer.getLightColor(level, pointBlockPos),
-                                    LevelRenderer.getLightColor(level, nextBlockPos)));
+                    .light(pointBlockPos.equals(nextBlockPos) ? LightCoordsUtil.getLightCoords(level, middleBlockPos) :
+                            WireRenderer.maxLightLevel(LightCoordsUtil.getLightCoords(level, pointBlockPos),
+                                    LightCoordsUtil.getLightCoords(level, nextBlockPos)));
             lowerInstances.add(instance);
         }
         BlockState startingState = level.getBlockState(connection.pos1());
@@ -112,9 +113,9 @@ public class CatenaryVisual implements EffectVisual<WireEffect>, LightUpdatedVis
                         .rotateY((float) Mth.atan2(nextPoint.x() - point.x(), nextPoint.z() - point.z()))
                         .rotateX(-(float) Mth.atan2(nextPoint.y - point.y, Math.hypot(nextPoint.x - point.x, nextPoint.z - point.z)))
                         .scale(wireThickness, wireThickness, (float) (point.distanceTo(nextPoint) * 2) + 0.02f)
-                        .light(pointBlockPos.equals(nextBlockPos) ? LevelRenderer.getLightColor(level, middleBlockPos) :
-                                WireRenderer.maxLightLevel(LevelRenderer.getLightColor(level, pointBlockPos),
-                                        LevelRenderer.getLightColor(level, nextBlockPos)));
+                        .light(pointBlockPos.equals(nextBlockPos) ? LightCoordsUtil.getLightCoords(level, middleBlockPos) :
+                                WireRenderer.maxLightLevel(LightCoordsUtil.getLightCoords(level, pointBlockPos),
+                                        LightCoordsUtil.getLightCoords(level, nextBlockPos)));
                 upperInstances.add(instance);
                 if (i == 0)
                     continue;
@@ -141,9 +142,9 @@ public class CatenaryVisual implements EffectVisual<WireEffect>, LightUpdatedVis
                         .rotateY((float) Mth.atan2(closest.x() - point.x(), closest.z() - point.z()))
                         .rotateX(-(float) Mth.atan2(closest.y - point.y, Math.hypot(closest.x - point.x, closest.z - point.z)))
                         .scale(messengerThickness, messengerThickness, (float) (point.distanceTo(closest) * 2) + 0.02f)
-                        .light(pointBlockPos.equals(closestBlockPos) ? LevelRenderer.getLightColor(level, closestMiddleBlockPos) :
-                                WireRenderer.maxLightLevel(LevelRenderer.getLightColor(level, pointBlockPos),
-                                        LevelRenderer.getLightColor(level, closestBlockPos)));
+                        .light(pointBlockPos.equals(closestBlockPos) ? LightCoordsUtil.getLightCoords(level, closestMiddleBlockPos) :
+                                WireRenderer.maxLightLevel(LightCoordsUtil.getLightCoords(level, pointBlockPos),
+                                        LightCoordsUtil.getLightCoords(level, closestBlockPos)));
                 upperInstances.add(messengerInstance);
             }
         }
@@ -182,9 +183,9 @@ public class CatenaryVisual implements EffectVisual<WireEffect>, LightUpdatedVis
             BlockPos pointBlockPos = BlockPos.containing(point);
             BlockPos nextBlockPos = BlockPos.containing(nextPoint);
             BlockPos middleBlockPos = BlockPos.containing(point.add(nextPoint).multiply(0.5, 0.5, 0.5));
-            instance.light(pointBlockPos.equals(nextBlockPos) ? LevelRenderer.getLightColor(level, middleBlockPos) :
-                    WireRenderer.maxLightLevel(LevelRenderer.getLightColor(level, pointBlockPos),
-                            LevelRenderer.getLightColor(level, nextBlockPos)));
+            instance.light(pointBlockPos.equals(nextBlockPos) ? LightCoordsUtil.getLightCoords(level, middleBlockPos) :
+                    WireRenderer.maxLightLevel(LightCoordsUtil.getLightCoords(level, pointBlockPos),
+                            LightCoordsUtil.getLightCoords(level, nextBlockPos)));
             instance.setChanged();
         }
 
@@ -206,9 +207,9 @@ public class CatenaryVisual implements EffectVisual<WireEffect>, LightUpdatedVis
                 BlockPos pointBlockPos = BlockPos.containing(point);
                 BlockPos nextBlockPos = BlockPos.containing(nextPoint);
                 BlockPos middleBlockPos = BlockPos.containing(point.add(nextPoint).multiply(0.5, 0.5, 0.5));
-                instance.light(pointBlockPos.equals(nextBlockPos) ? LevelRenderer.getLightColor(level, middleBlockPos) :
-                        WireRenderer.maxLightLevel(LevelRenderer.getLightColor(level, pointBlockPos),
-                                LevelRenderer.getLightColor(level, nextBlockPos)));
+                instance.light(pointBlockPos.equals(nextBlockPos) ? LightCoordsUtil.getLightCoords(level, middleBlockPos) :
+                        WireRenderer.maxLightLevel(LightCoordsUtil.getLightCoords(level, pointBlockPos),
+                                LightCoordsUtil.getLightCoords(level, nextBlockPos)));
                 instance.setChanged();
                 if (i == 0)
                     continue;
@@ -230,9 +231,9 @@ public class CatenaryVisual implements EffectVisual<WireEffect>, LightUpdatedVis
                 TransformedInstance messengerInstance = upperInstances.get(ii++);
                 BlockPos closestBlockPos = BlockPos.containing(nextPoint);
                 BlockPos closestMiddleBlockPos = BlockPos.containing(point.add(nextPoint).multiply(0.5, 0.5, 0.5));
-                messengerInstance.light(pointBlockPos.equals(closestBlockPos) ? LevelRenderer.getLightColor(level, closestMiddleBlockPos) :
-                        WireRenderer.maxLightLevel(LevelRenderer.getLightColor(level, pointBlockPos),
-                                LevelRenderer.getLightColor(level, closestBlockPos)));
+                messengerInstance.light(pointBlockPos.equals(closestBlockPos) ? LightCoordsUtil.getLightCoords(level, closestMiddleBlockPos) :
+                        WireRenderer.maxLightLevel(LightCoordsUtil.getLightCoords(level, pointBlockPos),
+                                LightCoordsUtil.getLightCoords(level, closestBlockPos)));
                 messengerInstance.setChanged();
             }
         }
@@ -310,9 +311,9 @@ public class CatenaryVisual implements EffectVisual<WireEffect>, LightUpdatedVis
                         .rotateY((float) Mth.atan2(nextPoint.x() - point.x(), nextPoint.z() - point.z()))
                         .rotateX(-(float) Mth.atan2(nextPoint.y - point.y, Math.hypot(nextPoint.x - point.x, nextPoint.z - point.z)))
                         .scale(wireThickness, wireThickness, (float) (point.distanceTo(nextPoint) * 2) + 0.02f)
-                        .light(pointBlockPos.equals(nextBlockPos) ? LevelRenderer.getLightColor(level, middleBlockPos) :
-                                WireRenderer.maxLightLevel(LevelRenderer.getLightColor(level, pointBlockPos),
-                                        LevelRenderer.getLightColor(level, nextBlockPos)));
+                        .light(pointBlockPos.equals(nextBlockPos) ? LightCoordsUtil.getLightCoords(level, middleBlockPos) :
+                                WireRenderer.maxLightLevel(LightCoordsUtil.getLightCoords(level, pointBlockPos),
+                                        LightCoordsUtil.getLightCoords(level, nextBlockPos)));
                 upperInstances.add(instance);
                 if (i == 0)
                     continue;
@@ -339,9 +340,9 @@ public class CatenaryVisual implements EffectVisual<WireEffect>, LightUpdatedVis
                         .rotateY((float) Mth.atan2(closest.x() - point.x(), closest.z() - point.z()))
                         .rotateX(-(float) Mth.atan2(closest.y - point.y, Math.hypot(closest.x - point.x, closest.z - point.z)))
                         .scale(wireThickness, wireThickness, (float) (point.distanceTo(closest) * 2) + 0.02f)
-                        .light(pointBlockPos.equals(closestBlockPos) ? LevelRenderer.getLightColor(level, closestMiddleBlockPos) :
-                                WireRenderer.maxLightLevel(LevelRenderer.getLightColor(level, pointBlockPos),
-                                        LevelRenderer.getLightColor(level, closestBlockPos)));
+                        .light(pointBlockPos.equals(closestBlockPos) ? LightCoordsUtil.getLightCoords(level, closestMiddleBlockPos) :
+                                WireRenderer.maxLightLevel(LightCoordsUtil.getLightCoords(level, pointBlockPos),
+                                        LightCoordsUtil.getLightCoords(level, closestBlockPos)));
                 upperInstances.add(messengerInstance);
             }
         }

@@ -1,28 +1,30 @@
 package com.george_vi.electroenergetics.client;
 
+import net.minecraft.util.LightCoordsUtil;
+
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.CEEPartialModels;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.createmod.catnip.animation.AnimationTickHolder;
-import net.createmod.catnip.render.CachedBuffers;
+import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 public class DetachedNodeRenderer {
-    @OnlyIn(Dist.CLIENT)
-    public static void render(ClientLevel level, PoseStack pose, MultiBufferSource buffer, Camera camera) {
+    @Environment(EnvType.CLIENT)
+    public static void render(ClientLevel level, PoseStack pose, SubmitNodeCollector queue, Camera camera) {
         Minecraft mc = Minecraft.getInstance();
 
         pose.pushPose();
-        pose.translate(-camera.getPosition().x(), -camera.getPosition().y(), -camera.getPosition().z());
+        pose.translate(-camera.position().x(), -camera.position().y(), -camera.position().z());
 
         for (ClientNodeData nodeData : WireRenderer.NODE_DATA.values()) {
             Vec3 pos = nodeData.getPos(AnimationTickHolder.getPartialTicks());
@@ -30,8 +32,8 @@ public class DetachedNodeRenderer {
                 continue;
             CachedBuffers.partial(CEEPartialModels.WIRE_TIE, Blocks.ANDESITE.defaultBlockState())
                     .translate(pos)
-                    .light(LevelRenderer.getLightColor(level, BlockPos.containing(pos)))
-                    .renderInto(pose, buffer.getBuffer(RenderType.cutout()));
+                    .light(LightCoordsUtil.getLightCoords(level, BlockPos.containing(pos)))
+                    .submit(pose, queue);
         }
 
         pose.popPose();

@@ -1,5 +1,7 @@
 package com.george_vi.electroenergetics.content.transmission_distribution.transformer;
 
+import net.minecraft.world.phys.Vec3;
+
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.foundation.SendSparkPacket;
 import com.george_vi.electroenergetics.foundation.device.ElectricalDevice;
@@ -9,7 +11,7 @@ import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
-import net.createmod.catnip.platform.CatnipServices;
+import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -90,7 +92,7 @@ public class TransformerCoreDevice extends SimpleElectricalDevice {
 
         if (temp > 31_000) {
             if (level.isLoaded(pos)) {
-                CatnipServices.NETWORK.sendToClientsAround((ServerLevel) level, pos.getCenter(), 40, new SendSparkPacket(pos.getCenter(), SendSparkPacket.SparkSize.LARGE));
+                CEENetwork.sendToClientsAround((ServerLevel) level, Vec3.atCenterOf(pos), 40, new SendSparkPacket(Vec3.atCenterOf(pos), SendSparkPacket.SparkSize.LARGE));
                 ((ServerLevel) level).sendParticles(ParticleTypes.EXPLOSION, pos.getX() + 0.5f, pos.getY() + 0.5f, pos.getZ() + 0.5f, 0, 0, 0,0, 0);
             }
             deviceSD.removeDevice(pos);
@@ -105,11 +107,11 @@ public class TransformerCoreDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        temp = tag.getFloat("Temp");
-        ratio = tag.getDouble("Ratio");
-        transformerData = new TransformerBehaviour.TransformerBehaviourDataHolder(tag.getCompound("TransformerData"));
-        facing = Direction.values()[tag.getByte("Facing")];
-        heatDissipation = tag.getDouble("HeatDissipationFactor");
+        temp = tag.getFloatOr("Temp", 0f);
+        ratio = tag.getDoubleOr("Ratio", 0.0);
+        transformerData = new TransformerBehaviour.TransformerBehaviourDataHolder(tag.getCompoundOrEmpty("TransformerData"));
+        facing = Direction.values()[tag.getByteOr("Facing", (byte) 0)];
+        heatDissipation = tag.getDoubleOr("HeatDissipationFactor", 0.0);
     }
 
     @Override

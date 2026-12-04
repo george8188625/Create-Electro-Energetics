@@ -1,22 +1,22 @@
 package com.george_vi.electroenergetics.content.gauge;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.CEEBlockEntityTypes;
 import com.george_vi.electroenergetics.CreateElectroEnergetics;
-import com.george_vi.electroenergetics.compat.computercraft.CCProxy;
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.george_vi.electroenergetics.foundation.scroll_value.ScalingScrollValueBehaviour;
-import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.compat.Mods;
-import com.simibubi.create.compat.computercraft.AbstractComputerBehaviour;
-import com.simibubi.create.content.kinetics.gauge.GaugeBlock;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.simibubi.create.foundation.item.TooltipHelper;
-import com.simibubi.create.foundation.utility.CreateLang;
-import dan200.computercraft.api.peripheral.PeripheralCapability;
-import net.createmod.catnip.lang.Lang;
-import net.createmod.catnip.math.VecHelper;
+import com.george_vi.electroenergetics.foundation.scroll_value.ServerScalingScrollValueBehaviour;
+import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
+import com.zurrtum.create.content.kinetics.gauge.GaugeBlock;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
+import com.zurrtum.create.client.foundation.item.TooltipHelper;
+import com.zurrtum.create.client.foundation.utility.CreateLang;
+import com.zurrtum.create.client.catnip.lang.Lang;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,7 +28,6 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
 import java.util.List;
 
@@ -38,8 +37,7 @@ public class ElectricGaugeBlockEntity extends SmartBlockEntity implements IHaveG
     public float prevDialState;
     public final boolean voltmeter;
     public double voltage;
-    public AbstractComputerBehaviour computerBehaviour;
-    public ScalingScrollValueBehaviour scaling;
+    public ServerScalingScrollValueBehaviour scaling;
     public int redstoneSignal;
 
     ElectricGaugeBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, boolean voltmeter) {
@@ -56,17 +54,17 @@ public class ElectricGaugeBlockEntity extends SmartBlockEntity implements IHaveG
     }
 
     @Override
-    public void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+    public void write(ValueOutput compound, boolean clientPacket) {
         compound.putFloat("Value", dialTarget);
         compound.putDouble("Voltage", voltage);
-        super.write(compound, registries, clientPacket);
+        super.write(compound, clientPacket);
     }
 
     @Override
-    protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        dialTarget = compound.getFloat("Value");
-        voltage = compound.getDouble("Voltage");
-        super.read(compound, registries, clientPacket);
+    protected void read(ValueInput compound, boolean clientPacket) {
+        dialTarget = compound.getFloatOr("Value", 0f);
+        voltage = compound.getDoubleOr("Voltage", 0.0);
+        super.read(compound, clientPacket);
     }
 
     @Override
@@ -76,8 +74,8 @@ public class ElectricGaugeBlockEntity extends SmartBlockEntity implements IHaveG
         if (level.isClientSide()) {
             prevDialState = dialState;
             dialState += (dialTarget - dialState) * .125f;
-            if (dialState > 1 && level.random.nextFloat() < 1 / 2f)
-                dialState -= (dialState - 1) * level.random.nextFloat();
+            if (dialState > 1 && level.getRandom().nextFloat() < 1 / 2f)
+                dialState -= (dialState - 1) * level.getRandom().nextFloat();
         } else {
             int newRedstoneSignal = dialTarget < 0.001 ? 0 : Mth.ceil(Mth.clamp(dialTarget * 15, 0, 15));
             if (newRedstoneSignal != redstoneSignal) {
@@ -116,10 +114,9 @@ public class ElectricGaugeBlockEntity extends SmartBlockEntity implements IHaveG
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
-        scaling = new ScalingScrollValueBehaviour(CEELang.translateDirect("gauge.scaling"), this, new ValueBox());
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
+        scaling = new ServerScalingScrollValueBehaviour(this);
         scaling.withCallback(i -> updateScale());
-        behaviours.add(computerBehaviour = CCProxy.behaviour(this));
         behaviours.add(scaling);
     }
 
@@ -127,34 +124,14 @@ public class ElectricGaugeBlockEntity extends SmartBlockEntity implements IHaveG
 
     }
 
-    @Override
-    public void invalidate() {
-        super.invalidate();
-        computerBehaviour.removePeripheral();
-    }
 
-    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        if (Mods.COMPUTERCRAFT.isLoaded()) {
-            event.registerBlockEntity(
-                    PeripheralCapability.get(),
-                    CEEBlockEntityTypes.VOLTMETER.get(),
-                    (be, context) -> be.computerBehaviour.getPeripheralCapability()
-            );
-
-            event.registerBlockEntity(
-                    PeripheralCapability.get(),
-                    CEEBlockEntityTypes.AMMETER.get(),
-                    (be, context) -> be.computerBehaviour.getPeripheralCapability()
-            );
-        }
-    }
 
     public void setValue(double v) {
         dialTarget = (float) Mth.clamp(voltmeter ? v / 1000 : v / 40, 0, 1);
         sendData();
     }
 
-    static class ValueBox extends ValueBoxTransform.Sided {
+    public static class ValueBox extends ValueBoxTransform.Sided {
 
         @Override
         protected Vec3 getSouthLocation() {
@@ -162,8 +139,8 @@ public class ElectricGaugeBlockEntity extends SmartBlockEntity implements IHaveG
         }
 
         @Override
-        public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-            return super.getLocalOffset(level, pos, state);
+        public Vec3 getLocalOffset(BlockState state) {
+            return super.getLocalOffset(state);
         }
 
         @Override

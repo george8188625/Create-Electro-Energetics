@@ -1,7 +1,7 @@
 package com.george_vi.electroenergetics.content.energy_meter;
 
 import com.george_vi.electroenergetics.content.cut_off_switch.SwitchingBehaviour;
-import com.george_vi.electroenergetics.events.datagen.CEEAdvancements;
+import com.george_vi.electroenergetics.events.advancement.CEEAdvancements;
 import com.george_vi.electroenergetics.foundation.device.SimpleElectricalDevice;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.simulation.BridgeCollector;
@@ -75,7 +75,7 @@ public class EnergyMeterDevice extends SimpleElectricalDevice {
         behaviour1.isClosed = behaviour2.isClosed = isClosed;
 
         boolean loaded = level.isLoaded(pos);
-        Vec3 pPos = loaded ? pos.getCenter() : null;
+        Vec3 pPos = loaded ? Vec3.atCenterOf(pos) : null;
 
         behaviour1.postTickNoParticles(v1, pPos, level);
         behaviour2.postTickNoParticles(v2, pPos, level);
@@ -105,10 +105,10 @@ public class EnergyMeterDevice extends SimpleElectricalDevice {
 
     @Override
     public void read(CompoundTag tag) {
-        totalEnergy = tag.getDouble("TotalEnergy");
-        isClosed = tag.getBoolean("Closed");
-        behaviour1 = new SwitchingBehaviour(tag.getCompound("Behaviour1"));
-        behaviour2 = new SwitchingBehaviour(tag.getCompound("Behaviour2"));
+        totalEnergy = tag.getDoubleOr("TotalEnergy", 0.0);
+        isClosed = tag.getBooleanOr("Closed", false);
+        behaviour1 = new SwitchingBehaviour(tag.getCompoundOrEmpty("Behaviour1"));
+        behaviour2 = new SwitchingBehaviour(tag.getCompoundOrEmpty("Behaviour2"));
     }
 
     @Override

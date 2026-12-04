@@ -2,21 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "create:andesite_alloy"
-    },
-    "C": {
-      "item": "electroenergetics:connector"
-    },
-    "M": {
-      "item": "electroenergetics:magnet"
-    },
-    "P": {
-      "item": "create:mechanical_pump"
-    },
-    "W": {
-      "item": "electroenergetics:wire_spool"
-    }
+    "A": "create:andesite_alloy",
+    "C": "electroenergetics:connector",
+    "M": "electroenergetics:magnet",
+    "P": "create:mechanical_pump",
+    "W": "electroenergetics:wire_spool"
   },
   "pattern": [
     " MC",

@@ -8,7 +8,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public class SwitchingBehaviour {
     public SwitchState state = SwitchState.OPEN;
@@ -21,10 +21,10 @@ public class SwitchingBehaviour {
     }
 
     public SwitchingBehaviour(CompoundTag tag) {
-        state = SwitchState.values()[tag.getInt("State")];
-        tick = tag.getInt("Tick");
-        isArcing = tag.getBoolean("IsArcing");
-        isClosed = tag.getBoolean("IsClosed");
+        state = SwitchState.values()[tag.getIntOr("State", 0)];
+        tick = tag.getIntOr("Tick", 0);
+        isArcing = tag.getBooleanOr("IsArcing", false);
+        isClosed = tag.getBooleanOr("IsClosed", false);
     }
 
     public CompoundTag write() {
@@ -74,7 +74,7 @@ public class SwitchingBehaviour {
 
 
         if (isArcing && posToArc != null) {
-            if (level.random.nextFloat() > 0.5)
+            if (level.getRandom().nextFloat() > 0.5)
                 ((ServerLevel) level).sendParticles(ParticleTypes.BUBBLE_POP, posToArc.x, posToArc.y, posToArc.z, 10, 0.05, 0.05, 0.05, 0);
 
             if (tick >= 10) {

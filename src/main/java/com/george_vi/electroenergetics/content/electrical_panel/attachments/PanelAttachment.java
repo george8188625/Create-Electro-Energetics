@@ -1,17 +1,19 @@
 package com.george_vi.electroenergetics.content.electrical_panel.attachments;
 
+import net.minecraft.util.LightCoordsUtil;
+
+import net.minecraft.client.renderer.SubmitNodeCollector;
+
 import com.george_vi.electroenergetics.content.electrical_panel.*;
 import com.george_vi.electroenergetics.foundation.CEELang;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.mojang.blaze3d.vertex.PoseStack;
-import dev.engine_room.flywheel.lib.transform.TransformStack;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -20,15 +22,15 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,16 +52,16 @@ public abstract class PanelAttachment {
     /**
      * Called on the logical client only when the position is loaded. Ticked by the BE.
      */
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public void tickClient(ElectricalPanelBlockEntity be) {
 
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public abstract void render(ElectricalPanelBlockEntity be, float partialTicks, PoseStack ms,
-                                MultiBufferSource buffer, int light, int overlay);
+                                SubmitNodeCollector queue, int light, int overlay);
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public void transformPose(PoseStack ms, ElectricalPanelBlockEntity be) {
         Direction facing = be.getBlockState().getValue(ElectricalPanelBlock.FACING);
         TransformStack.of(ms)
@@ -90,13 +92,13 @@ public abstract class PanelAttachment {
 
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     @SuppressWarnings("unused")
     public boolean addToTooltip(ElectricalPanelBlockEntity be, List<Component> tooltip, boolean isPlayerSneaking) {
         return false;
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public boolean addToGoggleTooltip(ElectricalPanelBlockEntity be, List<Component> tooltip, boolean isPlayerSneaking) {
         if (label != null) {
             CEELang.builder()
@@ -118,7 +120,7 @@ public abstract class PanelAttachment {
      * Called both on the logical client and server.
      * @return null if nothing changed (doesn't send BE data), otherwise the interaction result.
      */
-    public ItemInteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    public InteractionResult onInteract(ItemStack stack, Player player, InteractionHand hand, BlockHitResult hitResult) {
         return null;
     }
 
@@ -151,10 +153,10 @@ public abstract class PanelAttachment {
         return List.of(defaultDroppedStack());
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     @SuppressWarnings("unused")
     public void renderLabel(ElectricalPanelBlockEntity be, float partialTicks, PoseStack ms,
-                            MultiBufferSource buffer, int light, int overlay) {
+                            SubmitNodeCollector queue, int light, int overlay) {
         Direction facing = be.getBlockState().getValue(ElectricalPanelBlock.FACING);
         boolean isHorizontal = slot.isHorizontal;
         int fullWidth = slot.fullWidth;
@@ -178,8 +180,7 @@ public abstract class PanelAttachment {
                 )
                 .scale(-scale, -scale, -scale);
 
-        mc.font.drawInBatch(label, -fullWidth - width / 2f, 0, 0xffffff, true, ms.last().pose(), buffer,
-                Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+        queue.submitText(ms, -fullWidth - width / 2f, 0, Component.literal(label).getVisualOrderText(), true, Font.DisplayMode.NORMAL, LightCoordsUtil.FULL_BRIGHT, 0xFFFFFFFF, 0, 0);
     }
 
     public @NotNull ItemStack defaultDroppedStack() {

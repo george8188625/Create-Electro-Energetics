@@ -1,10 +1,14 @@
 package com.george_vi.electroenergetics.content.transmission_distribution.hv_capacitor;
 
+import net.minecraft.world.level.ScheduledTickAccess;
+
+import net.minecraft.world.level.LevelReader;
+
 import com.george_vi.electroenergetics.*;
 import com.george_vi.electroenergetics.foundation.base.DirectionalRolledDeviceBlock;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
-import com.simibubi.create.foundation.block.IBE;
+import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -79,19 +83,18 @@ public class HVCapacitorBlock extends DirectionalRolledDeviceBlock<HVCapacitorDe
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
-                                     LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
         BlockState aboveState = level.getBlockState(pos.relative(state.getValue(FACING)));
         boolean sliced = CEEBlocks.DOUBLE_CONNECTOR.has(aboveState) &&
                 aboveState.getValue(FACING) == state.getValue(FACING) &&
                 aboveState.getValue(ROLL) == state.getValue(ROLL);
         if (sliced != state.getValue(SLICED)) {
-            LevelTickAccess<Block> blockTicks = level.getBlockTicks();
+            LevelTickAccess<Block> blockTicks = ((net.minecraft.world.level.LevelAccessor) level).getBlockTicks();
             if (!blockTicks.hasScheduledTick(pos, this))
-                level.scheduleTick(pos, this, 1);
+                ((net.minecraft.world.level.LevelAccessor) level).scheduleTick(pos, this, 1);
         }
 
-        return super.updateShape(state, direction, neighborState, level, pos, neighborPos).setValue(SLICED, sliced);
+        return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random).setValue(SLICED, sliced);
     }
 
     @Override

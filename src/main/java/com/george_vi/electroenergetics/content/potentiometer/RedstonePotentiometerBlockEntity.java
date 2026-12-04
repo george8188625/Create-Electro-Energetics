@@ -1,14 +1,18 @@
 package com.george_vi.electroenergetics.content.potentiometer;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import com.george_vi.electroenergetics.content.variac.VariacDevice;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.foundation.CEELang;
-import com.george_vi.electroenergetics.foundation.scroll_value.ResistanceScrollValueBehaviour;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
-import net.createmod.catnip.animation.LerpedFloat;
-import net.createmod.catnip.math.VecHelper;
+import com.george_vi.electroenergetics.foundation.scroll_value.ServerResistanceScrollValueBehaviour;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
+import com.zurrtum.create.catnip.animation.LerpedFloat;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -24,7 +28,7 @@ import java.util.List;
 
 public class RedstonePotentiometerBlockEntity extends SmartBlockEntity {
 
-    protected ResistanceScrollValueBehaviour resistance;
+    protected ServerResistanceScrollValueBehaviour resistance;
     protected float progress;
     protected LerpedFloat smoothProgress = LerpedFloat.linear();
     protected float targetProgress;
@@ -34,8 +38,8 @@ public class RedstonePotentiometerBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
-        resistance = new ResistanceScrollValueBehaviour(CEELang.translate("resistor.resistance").component(), this, new ValueBox());
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
+        resistance = new ServerResistanceScrollValueBehaviour(this);
         resistance.withCallback(i -> this.updateResistance());
         behaviours.add(resistance);
     }
@@ -69,22 +73,22 @@ public class RedstonePotentiometerBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        progress = tag.getFloat("Progress");
-        targetProgress = tag.getFloat("Target");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        progress = tag.getFloatOr("Progress", 0f);
+        targetProgress = tag.getFloatOr("Target", 0f);
         if (clientPacket)
             smoothProgress.chase(progress, 0.1, LerpedFloat.Chaser.LINEAR);
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putFloat("Progress", progress);
         tag.putFloat("Target", targetProgress);
     }
 
-    static class ValueBox extends ValueBoxTransform.Sided {
+    public static class ValueBox extends ValueBoxTransform.Sided {
 
         @Override
         protected Vec3 getSouthLocation() {
@@ -92,8 +96,8 @@ public class RedstonePotentiometerBlockEntity extends SmartBlockEntity {
         }
 
         @Override
-        public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-            return super.getLocalOffset(level, pos, state);
+        public Vec3 getLocalOffset(BlockState state) {
+            return super.getLocalOffset(state);
         }
 
         @Override

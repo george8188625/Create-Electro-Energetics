@@ -15,20 +15,20 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 public class LinemansStickClientHandler {
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static OutlinesOnWireRenderer.PosOnWire linemansStickTarget = new OutlinesOnWireRenderer.PosOnWire();
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static LinemansStickMode currentMode = LinemansStickMode.NONE;
 
     public static int ticksSinceChange = 0;
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static void tick() {
         linemansStickTarget.tick();
         Minecraft mc = Minecraft.getInstance();
