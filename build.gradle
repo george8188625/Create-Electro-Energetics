@@ -93,3 +93,11 @@ tasks.named('test') {
     useJUnitPlatform()
     testLogging { events 'passed', 'failed'; exceptionFormat 'full' }
 }
+
+// Полная автоматическая проверка: property/паритет-тесты + клиентский gametest (мир, цепь, GUI, CC, ресурспак)
+tasks.register('verifyAll') {
+    group = 'verification'
+    description = 'Запускает все автоматические тесты, включая клиентский gametest со скриншотами'
+    dependsOn 'test', 'runClientGameTest'
+}
+tasks.matching { it.name == 'runClientGameTest' }.configureEach { mustRunAfter 'test' }
