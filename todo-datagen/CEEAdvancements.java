@@ -33,7 +33,7 @@ public class CEEAdvancements implements DataProvider {
     public static final CEEAdvancement START = null,
 
     ROOT = create("root", b -> b.icon(CEEBlocks.CONNECTOR)
-            .title("Create: Electro Energetics")
+            .title("Create Fly: Electro Energetics")
             .description("Welcome to the world of Electricity")
             .awardedForFree()
             .special(SILENT)),

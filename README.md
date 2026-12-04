@@ -1,11 +1,24 @@
 <div align="center">
-<img width="256" height="256" alt="rsz_cee-icon" src="https://github.com/user-attachments/assets/270cddf1-07b0-40b7-9ad0-d918386c4bdd" />
-<h1>Create: Electro Energetics</h1>
-<a href="https://modrinth.com/mod/create-electro-energetics"><img src="https://img.shields.io/modrinth/dt/create-electro-energetics?logo=modrinth&label=&suffix=%20&style=flat&color=242629&labelColor=1bd96a&logoColor=1c1c1c"></a>
-<a href="https://www.curseforge.com/minecraft/mc-mods/create-electro-energetics"><img src="https://img.shields.io/curseforge/dt/1443327?logo=curseforge&label=&suffix=%20&style=flat&color=242629&labelColor=e04e14&logoColor=1c1c1c"></a>
-<a href="https://discord.gg/pUgaSXcGEQ"><img src="https://img.shields.io/discord/1121792423836799128?logo=discord&label=&suffix=%20&style=flat&color=242629&labelColor=5865f2&logoColor=1c1c1c"></a><br>
-  
+<img width="256" height="256" alt="Create Fly: Electro Energetics" src="https://github.com/user-attachments/assets/270cddf1-07b0-40b7-9ad0-d918386c4bdd" />
+<h1>Create Fly: Electro Energetics</h1>
+<a href="https://modrinth.com/mod/create-fly-electro-energetics"><img src="https://img.shields.io/modrinth/dt/create-fly-electro-energetics?logo=modrinth&label=&suffix=%20&style=flat&color=242629&labelColor=1bd96a&logoColor=1c1c1c"></a>
 </div>
+
+> **Fork & port.** This is an unofficial **Fabric port** of [Create: Electro Energetics](https://github.com/george8188625/Create-Electro-Energetics)
+> by **George VI** (MIT), adapted for **Minecraft 26.2**, **Fabric** and [**Create Fly**](https://modrinth.com/mod/create-fly).
+> All credit for the original design, simulation and content goes to the original author; this fork only covers the port.
+> Please do not report bugs of this build to the original project.
+
+| | |
+|---|---|
+| Minecraft | 26.2 |
+| Loader | Fabric (0.20.1+), Fabric API |
+| Requires | [Create Fly](https://modrinth.com/mod/create-fly) 6.0.9+ |
+| Energy bridge | Team Reborn Energy (bundled) instead of Forge Energy |
+| Optional | CC: Tweaked, JEI |
+| Mod id | `electroenergetics` (unchanged) |
+
+Port notes and status: [`PORT_26_2.md`](PORT_26_2.md).
 
 <h3>Overview:</h3>
 <p>Most implementations of electricity in Minecraft mods are really basic, like a one-way fluid simulation.</p>
@@ -48,20 +61,10 @@ Complexity:
 
 ## Download:
 
-This mod is currently **released**.
+- **Modrinth:** https://modrinth.com/mod/create-fly-electro-energetics
+- **Dev builds:** [GitHub Releases](https://github.com/mitsuki-kagamin/Create-Fly-Electro-Energetics/releases)
+- **Original mod (NeoForge, 1.21.1):** [Modrinth](https://modrinth.com/mod/create-electro-energetics) / [CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-electro-energetics)
 
-**When beta-testing please use the latest build:**
-<br>
-Download from [here](https://github.com/george8188625/Create-Electro-Energetics/releases)
-
-**If you need a stable version:**
-<br>
-Mod page: [Curseforge](https://www.curseforge.com/minecraft/mc-mods/create-electro-energetics)
-
-**Join the discord server:**
-<br>
-<a href="https://discord.gg/crdN2xhQP2"><img src="https://img.shields.io/discord/1121792423836799128?color=5865f2&label=Discord"></a>
-<br>
 <b>Transmission lines:</b>
 <img width="1883" height="958" alt="high voltage transmission towers" src="https://github.com/user-attachments/assets/c7e5d880-700a-4162-a627-b06d8a9c2b3f" />
 <br>

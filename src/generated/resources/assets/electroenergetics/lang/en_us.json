@@ -11,7 +11,7 @@
   "advancement.electroenergetics.fuse_bypass.desc": "Use a fuse bypass\n§7(Hidden Advancement)",
   "advancement.electroenergetics.fuse_streak": "Persistence Test",
   "advancement.electroenergetics.fuse_streak.desc": "Keep replacing fuses one after another after it blows out.\n§7(Hidden Advancement)",
-  "advancement.electroenergetics.root": "Create: Electro Energetics",
+  "advancement.electroenergetics.root": "Create Fly: Electro Energetics",
   "advancement.electroenergetics.root.desc": "Welcome to the world of Electricity",
   "advancement.electroenergetics.short_circuit": "Certified Electrician",
   "advancement.electroenergetics.short_circuit.desc": "Cause a Short Circuit\n§7(Hidden Advancement)",
@@ -588,5 +588,5 @@
   "item.electroenergetics.wire_damper": "Wire Damper",
   "item.electroenergetics.wire_damper.tooltip.summary": "Just a decorative _wire attachment_",
   "item.electroenergetics.wire_spool": "Wire Spool",
-  "itemGroup.electroenergetics": "Create: Electro Energetics"
+  "itemGroup.electroenergetics": "Create Fly: Electro Energetics"
 }
