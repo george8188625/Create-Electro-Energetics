@@ -80,6 +80,7 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         if (System.getenv("CEE_SHOWCASE") == null) return;
         this.c = context;
+        if ("exp".equals(System.getenv("CEE_SHOWCASE"))) { experiment(context); return; }
         try (var world = context.worldBuilder().create()) {
             world.getConnection().waitForChunksRender();
             srv = world.getServer();
@@ -177,6 +178,56 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
             shot("Нагреватель остыл");
 
             drone("Финал: вся установка", 120, 200, 8, 6.5, 3.0);
+        }
+    }
+
+    /** Короткий эксперимент без съёмки: проверяем, что клики и загрузка чана работают, до записи ролика. */
+    void experiment(ClientGameTestContext context) {
+        try (var world = context.worldBuilder().create()) {
+            world.getConnection().waitForChunksRender();
+            srv = world.getServer();
+            srv.runCommand("gamemode creative @a");
+            srv.runCommand("forceload add 94 96 106 108");
+            srv.runCommand("setblock 100 -60 100 electroenergetics:resistive_heater[facing=south]");
+            srv.runCommand("setblock 100 -59 100 create:basin");
+            srv.runCommand("setblock 100 -57 100 create:mechanical_mixer");
+            srv.runCommand("setblock 101 -57 100 create:cogwheel[axis=y]");
+            srv.runCommand("setblock 101 -58 100 create:creative_motor[facing=up]");
+            srv.runCommand("setblock 97 -60 100 electroenergetics:creative_battery");
+            c.waitTicks(30);
+            hold(new ItemStack(com.george_vi.electroenergetics.CEEItems.WIRE_SPOOL.asItem()));
+            for (int i = 0; i < 2; i++)
+                for (var pos : new BlockPos[]{BATTERY, HEATER}) {
+                    var target = new AtomicReference<Vec3>();
+                    int id = i;
+                    srv.runOnServer(s -> target.set(new InWorldNode(id, pos).getPosition(s.overworld())));
+                    stand(98.6, -60, 102.8, target.get());
+                    rightClick();
+                    srv.runOnServer(s -> {
+                        var st = s.getPlayerList().getPlayers().get(0).getMainHandItem();
+                        System.out.println("CEE-EXP click node " + id + " " + pos.toShortString() + " target=" + target.get() + " selected=" + st.has(com.george_vi.electroenergetics.CEEDataComponents.SELECTED_NODE));
+                    });
+                }
+            srv.runOnServer(s -> {
+                var sd = InfrastructureSavedData.load(s.overworld());
+                for (int i = 0; i < 2; i++)
+                    System.out.println("CEE-EXP connected node " + i + " = " + sd.isConnected(new InWorldNode(i, BATTERY), new InWorldNode(i, HEATER)));
+            });
+            // нагрев и загрузка чана
+            srv.runOnServer(s -> {
+                var be = (ResistiveHeaterBlockEntity) s.overworld().getBlockEntity(HEATER);
+                be.heat = 1f; be.tick();
+                var basin = (BasinBlockEntity) s.overworld().getBlockEntity(BASIN);
+                var names = new java.util.TreeSet<String>();
+                for (var m : basin.itemCapability.getClass().getMethods()) names.add(m.getName());
+                System.out.println("CEE-EXP basin inventory methods " + names);
+            });
+            stand(99.2, -60, 102.4, new Vec3(100.5, -58.2, 100.5));
+            hold(new ItemStack(Items.COPPER_INGOT, 2));
+            rightClick(); c.waitTicks(4); diag("exp медь");
+            hold(new ItemStack(com.zurrtum.create.AllItems.ZINC_INGOT, 2));
+            rightClick(); c.waitTicks(4); diag("exp цинк");
+            c.waitTicks(120); diag("exp через 120 тиков");
         }
     }
 
