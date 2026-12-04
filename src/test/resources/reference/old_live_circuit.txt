@@ -1,0 +1,3 @@
+bulb_light=15
+battery_voltage=300.0
+bulb_has_device=true

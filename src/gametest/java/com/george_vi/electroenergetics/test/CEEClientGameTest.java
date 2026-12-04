@@ -50,6 +50,11 @@ public class CEEClientGameTest implements FabricClientGameTest {
                 var st = level.getBlockState(bulb);
                 System.out.println("CEE-TEST bulb state: " + st);
                 check(st.toString().contains("light=15"), "лампа должна гореть (light=15): " + st);
+                // сверка с эталоном: живой старый мод (NeoForge 1.21.1) дал те же числа
+                var ref = new java.util.Properties();
+                try (var in = java.nio.file.Files.newInputStream(java.nio.file.Path.of("../../../src/test/resources/reference/old_live_circuit.txt"))) { ref.load(in); }
+                catch (java.io.IOException ex) { throw new AssertionError("нет эталонного снимка цепи", ex); }
+                check(st.toString().contains("light=" + ref.getProperty("bulb_light")), "свет лампы отличается от старого мода: " + st);
                 var dsd = com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData.load(level).deviceSD;
                 var dev = dsd.getDevice(bulb);
                 System.out.println("CEE-TEST bulb device: " + dev);
@@ -58,6 +63,11 @@ public class CEEClientGameTest implements FabricClientGameTest {
                 System.out.println("CEE-TEST battery device: " + bdev + (bdev instanceof com.george_vi.electroenergetics.content.creative_battery.CreativeBatteryDevice cb ? " V=" + cb.voltage : ""));
                 var stats = com.george_vi.electroenergetics.simulation.simulator.SimulationTicker.allStats.get(level);
                 check(bdev instanceof com.george_vi.electroenergetics.content.creative_battery.CreativeBatteryDevice cb2 && Math.abs(cb2.voltage - 300.0) < 1e-6, "батарея должна давать 300 В");
+                {
+                    var ref2 = new java.util.Properties();
+                    try (var in = java.nio.file.Files.newInputStream(java.nio.file.Path.of("../../../src/test/resources/reference/old_live_circuit.txt"))) { ref2.load(in); } catch (java.io.IOException ex) { throw new AssertionError(ex); }
+                    check(bdev instanceof com.george_vi.electroenergetics.content.creative_battery.CreativeBatteryDevice cb3 && cb3.voltage == Double.parseDouble(ref2.getProperty("battery_voltage")), "напряжение батареи отличается от старого мода");
+                }
                 System.out.println("CEE-TEST sim stats: " + stats);
                 var sd2 = com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData.load(level);
                 System.out.println("CEE-TEST ticker: " + sd2.ticker);

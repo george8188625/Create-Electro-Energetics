@@ -59,3 +59,8 @@ NeoForge 21.1.268 + Create 6.0.10 + EE 1.21.1-1.1.4 запущены на JDK 21
 ### Числовой дифференциал решателей
 `OldModDifferentialTest` загружает классы `simulation.util.*` прямо из jar старого мода (`EE_REFERENCE_JAR=/path/electroenergetics-1.21.1-1.1.4.jar`)
 и сравнивает ответы LU, Cholesky и BiCGStab с портом на случайных SPD-матрицах (150 прогонов каждый). Без переменной тест пропускается.
+
+### Целая цепь на живом старом сервере
+`tools/reference-probe/Probe.java` — мини-мод под NeoForge 1.21.1: ставит батарею и лампу, соединяет двумя проводами (как в gametest порта) и печатает числа.
+Старый мод: `bulb light=15`, `battery V=300.0`, у лампы есть устройство. Снимок: `src/test/resources/reference/old_live_circuit.txt`;
+клиентский gametest порта сверяется с ним.
