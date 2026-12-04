@@ -1,5 +1,16 @@
 package com.george_vi.electroenergetics.content.resistive_heater;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.Direction;
+import com.zurrtum.create.catnip.math.VecHelper;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
+import com.george_vi.electroenergetics.foundation.scroll_value.IntServerScrollValueBehaviour;
+import com.zurrtum.create.client.foundation.item.TooltipHelper;
+import com.george_vi.electroenergetics.CreateElectroEnergetics;
+import com.zurrtum.create.client.foundation.utility.CreateLang;
+import com.zurrtum.create.client.catnip.lang.Lang;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.storage.ValueOutput;
 
 import net.minecraft.world.level.storage.ValueInput;
@@ -29,9 +40,36 @@ public class ResistiveHeaterBlockEntity extends SmartBlockEntity implements IHav
         super(type, pos, state);
     }
 
+    /** Режим, выбираемый игроком на блоке: 0 = Heated, 1 = Superheated. */
+    public IntServerScrollValueBehaviour mode;
+
+    public static final int MODE_HEATED = 0;
+    public static final int MODE_SUPERHEATED = 1;
+
     @Override
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
+        mode = new IntServerScrollValueBehaviour(this, 0, 1, MODE_HEATED);
+        behaviours.add(mode);
+    }
 
+    public boolean isSuperheatedMode() {
+        return mode != null && mode.getValue() == MODE_SUPERHEATED;
+    }
+
+    public static String modeName(int value) {
+        return net.minecraft.network.chat.Component.translatable("electroenergetics.resistive_heater.setting." + (value == MODE_SUPERHEATED ? "superheated" : "heated")).getString();
+    }
+
+    public static class ValueBox extends ValueBoxTransform.Sided {
+        @Override
+        protected Vec3 getSouthLocation() {
+            return VecHelper.voxelSpace(8, 5, 16);
+        }
+
+        @Override
+        protected boolean isSideActive(BlockState state, Direction direction) {
+            return direction.getAxis().isHorizontal();
+        }
     }
 
     @Override
@@ -85,10 +123,14 @@ public class ResistiveHeaterBlockEntity extends SmartBlockEntity implements IHav
         }
     }
 
+    /** Пороги нагрева: режим Heated не поднимается выше KINDLED, а для SEETHING (superheated) нужен нагрев повыше. */
+    public static final float HEATED_AT = 0.6f;
+    public static final float SUPERHEATED_AT = 0.9f;
+
     public BlazeBurnerBlock.HeatLevel calculateHeatLevel(float heat) {
-        if (heat >= 0.8)
+        if (isSuperheatedMode() && heat >= SUPERHEATED_AT)
             return BlazeBurnerBlock.HeatLevel.SEETHING;
-        if (heat >= 0.6)
+        if (heat >= HEATED_AT)
             return BlazeBurnerBlock.HeatLevel.KINDLED;
         if (heat >= 0.2)
             return BlazeBurnerBlock.HeatLevel.FADING;
@@ -97,4 +139,32 @@ public class ResistiveHeaterBlockEntity extends SmartBlockEntity implements IHav
         return BlazeBurnerBlock.HeatLevel.NONE;
     }
 
+    /** Название режима для игрока: при каком уровне нагрева что получает рецепт Create. */
+    public static String modeKey(BlazeBurnerBlock.HeatLevel level) {
+        return switch (level) {
+            case NONE -> "off";
+            case SMOULDERING, FADING -> "warming";
+            case KINDLED -> "heated";
+            case SEETHING -> "superheated";
+        };
+    }
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+        BlazeBurnerBlock.HeatLevel level = getBlockState().getValue(ResistiveHeaterBlock.HEAT_LEVEL);
+        CreateLang.translate("gui.gauge.info_header").forGoggles(tooltip);
+        Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.mode").style(ChatFormatting.GRAY).forGoggles(tooltip);
+        ChatFormatting color = switch (level) {
+            case NONE -> ChatFormatting.DARK_GRAY;
+            case SMOULDERING, FADING -> ChatFormatting.RED;
+            case KINDLED -> ChatFormatting.GOLD;
+            case SEETHING -> ChatFormatting.AQUA;
+        };
+        Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.mode." + modeKey(level)).style(color).forGoggles(tooltip, 1);
+        Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.heat").style(ChatFormatting.GRAY).forGoggles(tooltip);
+        Lang.builder(CreateElectroEnergetics.ID).text(TooltipHelper.makeProgressBar(5, Math.round(Mth.clamp(heat, 0, 1) * 5)))
+                .space().add(CreateLang.number(Math.round(heat * 100))).text("%").style(color).forGoggles(tooltip);
+        Lang.builder(CreateElectroEnergetics.ID).translate(isSuperheatedMode() ? "resistive_heater.hint.superheated" : "resistive_heater.hint.heated").style(ChatFormatting.DARK_GRAY).forGoggles(tooltip);
+        return true;
+    }
 }

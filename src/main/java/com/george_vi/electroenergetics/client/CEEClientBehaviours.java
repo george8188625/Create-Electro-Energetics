@@ -59,6 +59,11 @@ public class CEEClientBehaviours {
         add(CEEBlockEntityTypes.CURRENT_TRANSFORMER.get(), be -> new ScalingScrollValueBehaviour(CEELang.translateDirect("gauge.scaling"), be, new CurrentTransformerBlockEntity.ValueBox()));
         add(CEEBlockEntityTypes.HV_CAPACITOR.get(), be -> new CapacitanceScrollValueBehaviour(CEELang.translate("capacitor.capacitance").component(), be, new HVCapacitorBlockEntity.ValueBox()));
         add(CEEBlockEntityTypes.VOLTAGE_REGULATOR.get(), be -> new VoltageScrollValueBehaviour(CEELang.translate("voltage_regulator.voltage").component(), be, new VoltageRegulatorBlockEntity.ValueBox()));
+        add(CEEBlockEntityTypes.RESISTIVE_HEATER.get(), be -> new IntScrollValueBehaviour(CEELang.translate("resistive_heater.setting").component(), be,
+                new com.george_vi.electroenergetics.content.resistive_heater.ResistiveHeaterBlockEntity.ValueBox(), () -> 1,
+                CEELang.translate("resistive_heater.setting_symbol").component(),
+                vs -> Component.literal(com.george_vi.electroenergetics.content.resistive_heater.ResistiveHeaterBlockEntity.modeName(vs.value())),
+                com.george_vi.electroenergetics.content.resistive_heater.ResistiveHeaterBlockEntity::modeName));
         add(CEEBlockEntityTypes.TRANSFORMER.get(), be -> new IntScrollValueBehaviour(CEELang.translate("transformer.ratio").component(), be,
                 new TransformerBlockEntity.ValueBox(), () -> TransformerBlockEntity.ratios.length / 11,
                 CEELang.translate("transformer.ratio_symbol").component(),

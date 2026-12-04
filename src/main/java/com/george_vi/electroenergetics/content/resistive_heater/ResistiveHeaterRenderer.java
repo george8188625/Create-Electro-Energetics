@@ -30,12 +30,19 @@ public class ResistiveHeaterRenderer extends CEEBlockEntityRenderer<ResistiveHea
                 .rotateYCenteredDegrees(blockEntity.getBlockState().getValue(ResistiveHeaterBlock.FACING).toYRot())
                 .light(light)
                 .submit(ms, queue);
+        // Цвет свечения показывает режим: тёплый оранжевый = heated, голубой = superheated (как у блейз-горелки)
+        var level = blockEntity.getBlockState().getValue(ResistiveHeaterBlock.HEAT_LEVEL);
         if (t > 0.2) {
             int alpha = (int) Mth.clamp(((t - 0.2f)) * 255, 0, 127);
-            t /= 3;
+            int red, green, blue;
+            switch (level) {
+                case SEETHING -> { red = 110; green = 190; blue = 255; alpha = Math.max(alpha, 150); }
+                case KINDLED -> { red = 255; green = 150; blue = 50; alpha = Math.max(alpha, 110); }
+                default -> { red = 255; green = 70; blue = 40; }
+            }
             CachedBuffers.partial(CEEPartialModels.RESISTIVE_HEATER_HEATING_ELEMENT_GLOW, blockEntity.getBlockState())
                     .rotateYCenteredDegrees(blockEntity.getBlockState().getValue(ResistiveHeaterBlock.FACING).toYRot())
-                    .color(255, (int) (t * 255), (int) (t * 127), alpha)
+                    .color(red, green, blue, alpha)
                     .disableDiffuse()
                     .light(light)
                     .submit(ms, queue);

@@ -219,6 +219,69 @@ public class CEEClientGameTest implements FabricClientGameTest {
             int jeiPages = com.george_vi.electroenergetics.compat.CEEJEI.infoPagesRegistered;
             System.out.println("CEE-TEST jei info pages: " + jeiPages);
             check(jeiPages >= 17, "JEI: плагин мода не зарегистрировал страницы описаний: " + jeiPages);
+            // --- Электрический нагреватель: режим Heated/Superheated, уровень тепла для рецептов Create ---
+            world.getServer().runCommand("execute as @p at @s run setblock ~0 ~ ~60 electroenergetics:creative_battery");
+            world.getServer().runCommand("execute as @p at @s run setblock ~3 ~ ~60 electroenergetics:resistive_heater");
+            context.waitTicks(10);
+            world.getServer().runOnServer(server -> {
+                var level = server.overworld();
+                var base = server.getPlayerList().getPlayers().get(0).blockPosition();
+                var heaterPos = base.offset(3, 0, 60);
+                var be = (com.george_vi.electroenergetics.content.resistive_heater.ResistiveHeaterBlockEntity) level.getBlockEntity(heaterPos);
+                var out = new StringBuilder();
+                record Case(int mode, float heat, String expect) {}
+                for (var c : new Case[]{new Case(0, 0.95f, "KINDLED"), new Case(1, 0.95f, "SEETHING"), new Case(1, 0.7f, "KINDLED"),
+                        new Case(0, 0.7f, "KINDLED"), new Case(1, 0.5f, "FADING"), new Case(0, 0.05f, "NONE")}) {
+                    be.mode.setValue(c.mode());
+                    be.heat = c.heat();
+                    be.tick();
+                    var st = level.getBlockState(heaterPos);
+                    var lvl = st.getValue(com.george_vi.electroenergetics.content.resistive_heater.ResistiveHeaterBlock.HEAT_LEVEL);
+                    var seenByCreate = com.zurrtum.create.content.processing.basin.BasinBlockEntity.getHeatLevelOf(st);
+                    out.append(c).append(" -> ").append(lvl).append(" / Create: ").append(seenByCreate).append("\n");
+                    check(lvl.name().equals(c.expect()), "нагреватель: режим " + c.mode() + ", нагрев " + c.heat() + " дал " + lvl + ", ожидалось " + c.expect());
+                    check(seenByCreate == lvl, "чан Create видит уровень " + seenByCreate + " вместо " + lvl);
+                }
+                System.out.println("CEE-TEST heater levels:\n" + out);
+            });
+            // полная цепь: 600 В на нагреватель, в обоих режимах
+            world.getServer().runOnServer(server -> {
+                var level = server.overworld();
+                var base = server.getPlayerList().getPlayers().get(0).blockPosition();
+                var a = base.offset(0, 0, 60); var b = base.offset(3, 0, 60);
+                var sd = com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData.load(level);
+                var batt = (com.george_vi.electroenergetics.content.creative_battery.CreativeBatteryDevice) sd.deviceSD.getDevice(a);
+                batt.voltage = 600;
+                var be = (com.george_vi.electroenergetics.content.resistive_heater.ResistiveHeaterBlockEntity) level.getBlockEntity(b);
+                be.heat = 0; be.mode.setValue(0);
+                for (int i = 0; i < 2; i++)
+                    sd.connect(new com.george_vi.electroenergetics.foundation.nodes.InWorldNode(i, a), new com.george_vi.electroenergetics.foundation.nodes.InWorldNode(i, b), com.george_vi.electroenergetics.CEEWireTypes.COPPER.get());
+            });
+            context.waitTicks(400);
+            world.getServer().runOnServer(server -> {
+                var level = server.overworld();
+                var b = server.getPlayerList().getPlayers().get(0).blockPosition().offset(3, 0, 60);
+                var be = (com.george_vi.electroenergetics.content.resistive_heater.ResistiveHeaterBlockEntity) level.getBlockEntity(b);
+                var lvl = level.getBlockState(b).getValue(com.george_vi.electroenergetics.content.resistive_heater.ResistiveHeaterBlock.HEAT_LEVEL);
+                System.out.println("CEE-TEST heater @600V heated mode: heat=" + be.heat + " level=" + lvl);
+                check(lvl.name().equals("KINDLED"), "600 В в режиме Heated должны давать KINDLED, а даёт " + lvl + " (нагрев " + be.heat + ")");
+                be.mode.setValue(1);
+            });
+            context.waitTicks(100);
+            world.getServer().runOnServer(server -> {
+                var level = server.overworld();
+                var b = server.getPlayerList().getPlayers().get(0).blockPosition().offset(3, 0, 60);
+                var be = (com.george_vi.electroenergetics.content.resistive_heater.ResistiveHeaterBlockEntity) level.getBlockEntity(b);
+                var lvl = level.getBlockState(b).getValue(com.george_vi.electroenergetics.content.resistive_heater.ResistiveHeaterBlock.HEAT_LEVEL);
+                System.out.println("CEE-TEST heater @600V superheated mode: heat=" + be.heat + " level=" + lvl);
+                check(lvl.name().equals("SEETHING"), "600 В в режиме Superheated должны давать SEETHING, а даёт " + lvl + " (нагрев " + be.heat + ")");
+            });
+            world.getServer().runCommand("execute as @p at @s run tp @s ~3 ~ ~57 facing ~3 ~0.4 ~60");
+            context.waitTicks(40);
+            context.takeScreenshot("cee_heater_superheated");
+            world.getServer().runCommand("execute as @p at @s run tp @s ~-3 ~ ~-57");
+            world.getServer().runCommand("rotate @a 0 25");
+            context.waitTicks(10);
             // --- Схематика: сохранить участок с проводами в NBT, загрузить в новый шаблон, вставить, лампа должна гореть ---
             world.getServer().runOnServer(server -> {
                 var level = server.overworld();
