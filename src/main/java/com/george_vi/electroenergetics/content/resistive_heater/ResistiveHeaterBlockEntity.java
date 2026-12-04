@@ -63,12 +63,13 @@ public class ResistiveHeaterBlockEntity extends SmartBlockEntity implements IHav
     public static class ValueBox extends ValueBoxTransform.Sided {
         @Override
         protected Vec3 getSouthLocation() {
-            return VecHelper.voxelSpace(8, 5, 16);
+            return VecHelper.voxelSpace(8, 9, 16);
         }
 
+        /** Настройки на лицевой стороне, клеммы с обратной: доска не перехватывает клики катушкой по клеммам. */
         @Override
         protected boolean isSideActive(BlockState state, Direction direction) {
-            return direction.getAxis().isHorizontal();
+            return direction == state.getValue(ResistiveHeaterBlock.FACING).getOpposite();
         }
     }
 
