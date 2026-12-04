@@ -143,10 +143,11 @@ public class CEEClientGameTest implements FabricClientGameTest {
                 int i = 0;
                 for (var id : net.minecraft.core.registries.BuiltInRegistries.BLOCK.keySet()) {
                     if (!id.getNamespace().equals("electroenergetics")) continue;
-                    var p = base.offset(i * 3, 0, 0);
+                    var blk = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(id);
+                    var p = slotPos(base, i, blk);
                     level.setChunkForced(p.getX() >> 4, p.getZ() >> 4, true);
                     level.getChunk(p);
-                    level.setBlock(p, net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(id).defaultBlockState(), 3);
+                    level.setBlock(p, blk.defaultBlockState(), 3);
                     i++;
                 }
                 System.out.println("CEE-TEST all blocks placed: " + i);
@@ -160,7 +161,8 @@ public class CEEClientGameTest implements FabricClientGameTest {
                 int i = 0;
                 for (var id : net.minecraft.core.registries.BuiltInRegistries.BLOCK.keySet()) {
                     if (!id.getNamespace().equals("electroenergetics")) continue;
-                    actual.put(id.getPath(), String.valueOf(sd.deviceSD.getDevice(base.offset(i * 3, 0, 0)) != null));
+                    var p = slotPos(base, i, net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(id));
+                    actual.put(id.getPath(), String.valueOf(sd.deviceSD.getDevice(p) != null));
                     if (id.getPath().equals("ground_rod") || id.getPath().equals("rail_contact_shoe"))
                         System.out.println("CEE-TEST diag " + id.getPath() + " state=" + level.getBlockState(base.offset(i * 3, 0, 0)) + " device=" + sd.deviceSD.getDevice(base.offset(i * 3, 0, 0)));
                     i++;
@@ -333,6 +335,12 @@ public class CEEClientGameTest implements FabricClientGameTest {
             context.waitTicks(40);
             context.takeScreenshot("cee_blocks");
         }
+    }
+
+
+    /** Жидкие блоки растекаются и вытесняют соседей, поэтому ставим их в отдельный дальний ряд. */
+    private static net.minecraft.core.BlockPos slotPos(net.minecraft.core.BlockPos base, int i, net.minecraft.world.level.block.Block b) {
+        return base.offset(i * 3, 0, b instanceof net.minecraft.world.level.block.LiquidBlock ? 12 : 0);
     }
 
     private static void check(boolean ok, String msg) {
