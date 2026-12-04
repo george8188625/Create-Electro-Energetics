@@ -40,6 +40,10 @@ dependencies {
     // CC: Tweaked - опциональная интеграция (подключается только если мод установлен)
     compileOnly "maven.modrinth:cc-tweaked:P99UehrV"
     localRuntime "maven.modrinth:cc-tweaked:P99UehrV"
+    // JEI: необязательная интеграция (описания предметов, алиасы поиска); MezzConfig нужен JEI в рантайме
+    compileOnly "maven.modrinth:jei:j62WSkzi"
+    localRuntime "maven.modrinth:jei:j62WSkzi"
+    localRuntime "maven.modrinth:mezzconfig:635tQHQK"
 
     // Team Reborn Energy: общая шина энергии на сервере (её же использует Create Addition, jar-in-jar).
     // Заменяет Forge Energy из NeoForge-версии. include - чтобы мод работал и без Create Addition.

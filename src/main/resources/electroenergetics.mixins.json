@@ -6,6 +6,7 @@
   "compatibilityLevel": "JAVA_25",
   "plugin": "com.george_vi.electroenergetics.CEEMixinPlugin",
   "client": [
+    "CarriageAudioBehaviourMixin",
     "HumanoidModelMixin",
     "ItemInHandRendererMixin",
     "LevelRendererAccessor",

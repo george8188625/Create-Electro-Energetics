@@ -11,13 +11,15 @@
   "environment": "*",
   "entrypoints": {
     "main": ["com.george_vi.electroenergetics.CreateElectroEnergetics"],
-    "client": ["com.george_vi.electroenergetics.CEEClient"]
+    "client": ["com.george_vi.electroenergetics.CEEClient"],
+    "jei_mod_plugin": ["com.george_vi.electroenergetics.compat.CEEJEI"]
   },
   "mixins": [
     "electroenergetics.mixins.json"
   ],
   "suggests": {
-    "computercraft": "*"
+    "computercraft": "*",
+    "jei": "*"
   },
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",

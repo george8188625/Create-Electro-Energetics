@@ -206,6 +206,15 @@ public class CEEClientGameTest implements FabricClientGameTest {
             System.out.println("CEE-TEST ponder scenes ok|fails: " + ponder);
             check(!ponder.startsWith("0|"), "Ponder: ни одной сцены мода не зарегистрировано: " + ponder);
             check(ponder.endsWith("|[]"), "Ponder: сцены не компилируются: " + ponder);
+            // --- Звуки поездов: миксин на CarriageAudioBehaviour применился (пар электропоезда подавляется) ---
+            boolean mixinApplied = context.computeOnClient(mc -> {
+                try {
+                    var c = Class.forName("com.zurrtum.create.client.foundation.entity.behaviour.CarriageAudioBehaviour");
+                    for (var m : c.getDeclaredMethods()) if (m.getName().contains("cancelSteam")) return true;
+                    return false;
+                } catch (ClassNotFoundException e) { return false; }
+            });
+            check(mixinApplied, "миксин CarriageAudioBehaviourMixin не применился к CarriageAudioBehaviour");
             // --- Схематика: сохранить участок с проводами в NBT, загрузить в новый шаблон, вставить, лампа должна гореть ---
             world.getServer().runOnServer(server -> {
                 var level = server.overworld();
