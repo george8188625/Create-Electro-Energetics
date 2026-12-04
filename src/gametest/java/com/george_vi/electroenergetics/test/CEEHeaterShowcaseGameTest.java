@@ -147,6 +147,7 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
             world.getConnection().waitForChunksRender();
             srv = world.getServer();
             srv.runCommand("gamerule send_command_feedback false");
+            srv.runCommand("gamerule announce_advancements false");
             srv.runCommand("gamerule advance_time false");
             srv.runCommand("time set 6000");
             srv.runCommand("forceload add 94 96 106 108");
@@ -193,6 +194,7 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
             dropIntoBasin(new ItemStack(Items.COPPER_INGOT, 1), "Бросаем медь в чан клавишей Q");
             fallbackInsert(new ItemStack(Items.COPPER_INGOT, 1));
             dropIntoBasin(new ItemStack(com.zurrtum.create.AllItems.ZINC_INGOT, 1), "Бросаем цинк в чан клавишей Q");
+            fallbackInsert(new ItemStack(com.zurrtum.create.AllItems.ZINC_INGOT, 1));
             hold(ItemStack.EMPTY);
             diag("после броска");
             stand(99.4, -60, 102.3, new Vec3(100.5, -58.4, 100.5));
@@ -316,6 +318,7 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
 
     /** Провод между узлом i источника и узлом i нагревателя: настоящие клики катушкой по клеммам. */
     void wire(int i) {
+        hold(new ItemStack(com.george_vi.electroenergetics.CEEItems.WIRE_SPOOL.asItem()));
         var bt = new AtomicReference<Vec3>();
         var ht = new AtomicReference<Vec3>();
         srv.runOnServer(s -> {
@@ -331,14 +334,27 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
         shot("Провод " + (i + 1) + " проложен");
     }
 
-    /** Бросок предмета клавишей Q над чаном: так игрок кладёт ингредиенты в Create. */
+    /** Бросок предмета клавишей Q над чаном: игрок стоит на ступеньке, чтобы глаза были выше края чана. */
     void dropIntoBasin(ItemStack stack, String caption) {
+        srv.runCommand("setblock 100 -60 101 minecraft:stone");
         hold(stack);
-        stand(100.5, -60, 101.85, new Vec3(100.5, -58.9, 100.5));
+        stand(100.5, -59, 101.5, new Vec3(100.5, -58.3, 100.5));
         shot(caption);
         c.getInput().pressKey(o -> o.keyDrop);
-        c.waitTicks(12);
+        c.waitTicks(10);
         shot(caption + " (брошено)");
+        c.waitTicks(10);
+        srv.runCommand("setblock 100 -60 101 minecraft:air"); // ступенька больше не нужна
+    }
+
+    int basinCount(net.minecraft.world.item.Item item) {
+        AtomicReference<Integer> r = new AtomicReference<>(0);
+        srv.runOnServer(s -> {
+            var basin = (BasinBlockEntity) s.overworld().getBlockEntity(BASIN);
+            for (int i = 0; i < basin.itemCapability.getContainerSize(); i++)
+                if (basin.itemCapability.getItem(i).is(item)) r.set(r.get() + basin.itemCapability.getItem(i).getCount());
+        });
+        return r.get();
     }
 
     boolean basinHasAnything() {
@@ -351,12 +367,16 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
         return r.get();
     }
 
-    /** Если бросок не попал в чан, кладём предмет через API и честно пишем об этом в лог. */
+    /** Если именно этот предмет не попал в чан, кладём его через API и честно пишем об этом в лог. */
     void fallbackInsert(ItemStack stack) {
-        if (!basinHasAnything()) {
+        if (basinCount(stack.getItem()) < 1 && !itemConsumedByRecipe(stack)) {
             System.out.println("CEE-DIAG FALLBACK: бросок не попал в чан, вставляем через API " + stack);
             insertIntoBasin(stack);
         }
+    }
+
+    boolean itemConsumedByRecipe(ItemStack stack) {
+        return false;
     }
 
     boolean basinHasBrass() {
