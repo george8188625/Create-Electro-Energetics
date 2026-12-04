@@ -11,7 +11,7 @@
   "advancement.electroenergetics.fuse_bypass.desc": "Обойдите защиту предохранителя\n§7(Секретное достижение)",
   "advancement.electroenergetics.fuse_streak": "Не время умирать",
   "advancement.electroenergetics.fuse_streak.desc": "Замените предохранители после их перегорания несколько раз подряд\n§7(Секретное достижение)",
-  "advancement.electroenergetics.root": "Create: Electro Energetics",
+  "advancement.electroenergetics.root": "Create Fly: Electro Energetics",
   "advancement.electroenergetics.root.desc": "Добро пожаловать в мир электричества",
   "advancement.electroenergetics.short_circuit": "Да будет свет!..",
   "advancement.electroenergetics.short_circuit.desc": "Вызовите короткое замыкание\n§7(Секретное достижение)",
@@ -569,5 +569,5 @@
   "item.electroenergetics.wire_damper": "Гаситель вибрации провода",
   "item.electroenergetics.wire_damper.tooltip.summary": "Декоративная насадка на _электрический провод_.",
   "item.electroenergetics.wire_spool": "Катушка с изолированным проводом",
-  "itemGroup.electroenergetics": "Create: Electro Energetics"
+  "itemGroup.electroenergetics": "Create Fly: Electro Energetics"
 }

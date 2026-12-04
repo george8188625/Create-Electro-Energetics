@@ -11,7 +11,7 @@
   "advancement.electroenergetics.fuse_bypass.desc": "Använd en säkringsbrygga\n§7(Dolt Framsteg)",
   "advancement.electroenergetics.fuse_streak": "Uthållighetstest",
   "advancement.electroenergetics.fuse_streak.desc": "Fortsätt att byta säkringar en efter en när de går sönder.\n§7(Dolt Framsteg)",
-  "advancement.electroenergetics.root": "Create: Electro Energetics",
+  "advancement.electroenergetics.root": "Create Fly: Electro Energetics",
   "advancement.electroenergetics.root.desc": "Välkommen till en värld av elektricitet",
   "advancement.electroenergetics.short_circuit": "Certifierad elektriker",
   "advancement.electroenergetics.short_circuit.desc": "Framkalla en kortslutning\n§7(Dolt Framsteg)",
@@ -518,5 +518,5 @@
   "item.electroenergetics.wire_damper": "Kabeldämpare",
   "item.electroenergetics.wire_damper.tooltip.summary": "Bara ett dekorativt _kabeltillbehör_",
   "item.electroenergetics.wire_spool": "Kabelspole",
-  "itemGroup.electroenergetics": "Create: Electro Energetics"
+  "itemGroup.electroenergetics": "Create Fly: Electro Energetics"
 }

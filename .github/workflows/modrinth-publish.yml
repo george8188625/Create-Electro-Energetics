@@ -1,0 +1,45 @@
+name: Publish to Modrinth
+
+# Запуск: при публикации GitHub Release (не prerelease) или вручную.
+# Нужны: secret MODRINTH_TOKEN и variable MODRINTH_ID (id проекта на Modrinth).
+on:
+  release:
+    types: [ released ]
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-java@v4
+      with:
+        java-version: '25'
+        distribution: 'temurin'
+    - uses: gradle/actions/setup-gradle@11d4d83c63a6ce61b32d8a9c4faddbdb04fe9917 # v6
+    - run: chmod +x ./gradlew
+    - run: ./gradlew build
+    - name: Read mod version
+      id: ver
+      run: echo "version=$(grep '^mod_version=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+    - uses: Kir-Antipov/mc-publish@v3.3
+      with:
+        modrinth-id: ${{ vars.MODRINTH_ID }}
+        modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+        files: |
+          build/libs/!(*-@(dev|sources|javadoc)).jar
+          build/libs/*-sources.jar
+        name: Create Fly: Electro Energetics ${{ steps.ver.outputs.version }}
+        version: ${{ steps.ver.outputs.version }}
+        version-type: release
+        changelog: ${{ github.event.release.body }}
+        loaders: fabric
+        game-versions: 26.2
+        java: 25
+        dependencies: |
+          create-fly(required){modrinth:dKvj0eNn}
+          fabric-api(required){modrinth:P7dR8mSH}
+          cc-tweaked(optional){modrinth:gu7yAYhd}
+          jei(optional){modrinth:u6dRKJwZ}

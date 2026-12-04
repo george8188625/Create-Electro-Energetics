@@ -11,7 +11,7 @@
   "advancement.electroenergetics.fuse_bypass.desc": "퓨즈 바이패스 사용하기\n§7(숨겨진 발전 과제)",
   "advancement.electroenergetics.fuse_streak": "끈기 테스트",
   "advancement.electroenergetics.fuse_streak.desc": "퓨즈가 끊어진 뒤 계속해서 퓨즈 교체하기\n§7(숨겨진 발전 과제)",
-  "advancement.electroenergetics.root": "Create: Electro Energetics",
+  "advancement.electroenergetics.root": "Create Fly: Electro Energetics",
   "advancement.electroenergetics.root.desc": "전기의 세계에 오신 것을 환영합니다",
   "advancement.electroenergetics.short_circuit": "공인 전기 기술자",
   "advancement.electroenergetics.short_circuit.desc": "단락 일으키기\n§7(숨겨진 발전 과제)",
@@ -528,5 +528,5 @@
   "item.electroenergetics.wire_damper": "전선 댐퍼",
   "item.electroenergetics.wire_damper.tooltip.summary": "장식용 _전선 부착물_입니다",
   "item.electroenergetics.wire_spool": "전선 스풀",
-  "itemGroup.electroenergetics": "Create: Electro Energetics"
+  "itemGroup.electroenergetics": "Create Fly: Electro Energetics"
 }
