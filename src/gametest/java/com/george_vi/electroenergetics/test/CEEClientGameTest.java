@@ -161,6 +161,8 @@ public class CEEClientGameTest implements FabricClientGameTest {
                 for (var id : net.minecraft.core.registries.BuiltInRegistries.BLOCK.keySet()) {
                     if (!id.getNamespace().equals("electroenergetics")) continue;
                     actual.put(id.getPath(), String.valueOf(sd.deviceSD.getDevice(base.offset(i * 3, 0, 0)) != null));
+                    if (id.getPath().equals("ground_rod") || id.getPath().equals("rail_contact_shoe"))
+                        System.out.println("CEE-TEST diag " + id.getPath() + " state=" + level.getBlockState(base.offset(i * 3, 0, 0)) + " device=" + sd.deviceSD.getDevice(base.offset(i * 3, 0, 0)));
                     i++;
                 }
                 java.util.Map<String, String> expected = new java.util.TreeMap<>();
