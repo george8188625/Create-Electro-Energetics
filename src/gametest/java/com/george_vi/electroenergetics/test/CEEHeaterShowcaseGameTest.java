@@ -186,7 +186,7 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
             srv.runOnServer(s -> ((CreativeBatteryDevice) InfrastructureSavedData.load(s.overworld()).deviceSD.getDevice(BATTERY)).voltage = 600);
             hold(ItemStack.EMPTY);
             stand(100.5, -60, 102.7, new Vec3(100.5, -59.45, 100.9));
-            loopUntil(110, 2, "Источник 600 В: нагреватель разогревается (режим Heated)", () -> level().equals("KINDLED"));
+            loopUntil(170, 1, "Источник 600 В: нагреватель разогревается (режим Heated)", () -> level().equals("KINDLED"));
             c.waitTicks(10);
             shot("Heated: оранжевое свечение, в очках режим и шкала нагрева");
 
@@ -198,7 +198,7 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
             hold(ItemStack.EMPTY);
             diag("после броска");
             stand(99.4, -60, 102.3, new Vec3(100.5, -58.4, 100.5));
-            loopUntil(150, 2, "Миксер смешивает: медь + цинк → латунь", this::basinHasBrass);
+            loopUntil(200, 1, "Миксер смешивает: медь + цинк → латунь", this::basinHasBrass);
             diag("после смешивания");
             shot("Латунь готова");
 
@@ -211,7 +211,7 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
             srv.runOnServer(s -> ((ResistiveHeaterBlockEntity) s.overworld().getBlockEntity(HEATER)).mode.setValue(1));
             stand(100.5, -60, 102.7, new Vec3(100.5, -59.45, 100.9));
             shot("Выбран режим Superheated");
-            loopUntil(140, 2, "Superheated: нужно больше нагрева…", () -> level().equals("SEETHING"));
+            loopUntil(190, 1, "Superheated: нужно больше нагрева…", () -> level().equals("SEETHING"));
             c.waitTicks(10);
             shot("Superheated: голубое свечение, уровень «superheated»");
 
@@ -220,7 +220,7 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
             fallbackInsert(new ItemStack(Items.COBBLESTONE, 1));
             hold(ItemStack.EMPTY);
             stand(99.4, -60, 102.3, new Vec3(100.5, -58.4, 100.5));
-            loopUntil(150, 2, "Миксер плавит булыжник в лаву", this::basinHasFluid);
+            loopUntil(200, 1, "Миксер плавит булыжник в лаву", this::basinHasFluid);
             diag("после лавы");
             shot("Лава готова (только на «superheated»)");
 
@@ -228,7 +228,7 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
             srv.runOnServer(s -> ((CreativeBatteryDevice) InfrastructureSavedData.load(s.overworld()).deviceSD.getDevice(BATTERY)).voltage = 0);
             stand(100.5, -60, 102.7, new Vec3(100.5, -59.45, 100.9));
             shot("Напряжение отключено: нагреватель остывает");
-            loopUntil(60, 4, "Остывание…", () -> level().equals("NONE"));
+            loopUntil(110, 2, "Остывание…", () -> level().equals("NONE"));
             shot("Нагреватель остыл");
 
             drone("Финал: вся установка", 100, 250, 80, 3.6, 6.4, 1.2, 3.4);
@@ -325,8 +325,9 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
             bt.set(new InWorldNode(i, BATTERY).getPosition(s.overworld()));
             ht.set(new InWorldNode(i, HEATER).getPosition(s.overworld()));
         });
-        stand(98.6, -60, 102.8, bt.get());
-        shot("Провод " + (i + 1) + ": ПКМ катушкой по клемме источника");
+        // клеммы источника с двух сторон: ко второй игрок обходит блок
+        if (i == 0) stand(98.6, -60, 102.8, bt.get()); else stand(98.2, -60, 97.6, bt.get());
+        shot("Провод " + (i + 1) + ": ПКМ катушкой по клемме источника" + (i == 0 ? "" : " (с обратной стороны)"));
         rightClick();
         stand(100.5, -60, 102.6, ht.get());
         shot("Провод " + (i + 1) + ": ПКМ катушкой по клемме на задней стороне нагревателя");
