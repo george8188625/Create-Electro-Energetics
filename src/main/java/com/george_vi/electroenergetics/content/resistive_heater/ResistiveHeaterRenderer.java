@@ -25,46 +25,55 @@ public class ResistiveHeaterRenderer extends CEEBlockEntityRenderer<ResistiveHea
         float t = blockEntity.smoothHeat.getValue(partialTicks);
 
 
-        SuperByteBuffer heatingElement = CachedBuffers.partial(CEEPartialModels.RESISTIVE_HEATER_HEATING_ELEMENT, blockEntity.getBlockState());
-        heatingElement
-                .rotateYCenteredDegrees(blockEntity.getBlockState().getValue(ResistiveHeaterBlock.FACING).toYRot())
+        var state = blockEntity.getBlockState();
+        float yaw = state.getValue(ResistiveHeaterBlock.FACING).toYRot();
+        var level = state.getValue(ResistiveHeaterBlock.HEAT_LEVEL);
+
+        CachedBuffers.partial(CEEPartialModels.RESISTIVE_HEATER_HEATING_ELEMENT, state)
+                .rotateYCenteredDegrees(yaw)
                 .light(light)
                 .submit(ms, queue);
-        // Цвет свечения показывает режим: тёплый оранжевый = heated, голубой = superheated (как у блейз-горелки)
-        var level = blockEntity.getBlockState().getValue(ResistiveHeaterBlock.HEAT_LEVEL);
-        if (t > 0.2) {
-            int alpha = (int) Mth.clamp(((t - 0.2f)) * 255, 0, 127);
+
+        // Раскалённость верхней плиты: полупрозрачное свечение поверх, цвет по режиму
+        if (t > 0.12f) {
+            // Чем выше нагрев, тем ярче: от тускло-красного «тлеющего» металла к цвету режима.
+            float k = Mth.clamp((t - 0.12f) / 0.5f, 0f, 1f);
+            float hot = 0.55f + 0.45f * k;
             int red, green, blue;
             switch (level) {
-                case SEETHING -> { red = 110; green = 190; blue = 255; alpha = Math.max(alpha, 150); }
-                case KINDLED -> { red = 255; green = 150; blue = 50; alpha = Math.max(alpha, 110); }
-                default -> { red = 255; green = 70; blue = 40; }
+                case SEETHING -> { red = 120; green = 200; blue = 255; hot = Math.max(hot, 0.9f); }
+                case KINDLED -> { red = 255; green = 150; blue = 45; hot = Math.max(hot, 0.85f); }
+                default -> { red = 255; green = 55; blue = 25; }
             }
-            CachedBuffers.partial(CEEPartialModels.RESISTIVE_HEATER_HEATING_ELEMENT_GLOW, blockEntity.getBlockState())
-                    .rotateYCenteredDegrees(blockEntity.getBlockState().getValue(ResistiveHeaterBlock.FACING).toYRot())
-                    .color(red, green, blue, alpha)
-                    .disableDiffuse()
-                    .light(light)
-                    .submit(ms, queue);
-        }
-
-        // Индикатор режима на боковых гранях: виден и тогда, когда сверху стоит чан и закрывает спираль.
-        int ir = 0, ig = 0, ib = 0;
-        switch (level) {
-            case SEETHING -> { ir = 90; ig = 190; ib = 255; }                       // superheated: голубой
-            case KINDLED -> { ir = 255; ig = 140; ib = 30; }                        // heated: оранжевый
-            case FADING, SMOULDERING -> {                                           // разогрев: тёмно-красный, пульсирует
-                float pulse = 0.55f + 0.45f * (float) Math.sin((blockEntity.getLevel() == null ? 0 : blockEntity.getLevel().getGameTime() + partialTicks) / 6.0);
-                ir = (int) (200 * pulse); ig = (int) (30 * pulse); ib = (int) (20 * pulse);
-            }
-            default -> { }
-        }
-        if (ir + ig + ib > 0) {
-            CachedBuffers.partial(CEEPartialModels.RESISTIVE_HEATER_INDICATOR, blockEntity.getBlockState())
-                    .color(ir, ig, ib, 255)
+            CachedBuffers.partial(CEEPartialModels.RESISTIVE_HEATER_HEATING_ELEMENT_GLOW, state)
+                    .rotateYCenteredDegrees(yaw)
+                    .color((int) (red * hot), (int) (green * hot), (int) (blue * hot), 255)
                     .disableDiffuse()
                     .light(LightCoordsUtil.FULL_BRIGHT)
                     .submit(ms, queue);
         }
+
+        // Индикатор по центру корпуса: белый = под напряжением, но нагрева нет; тёмный = нет энергии;
+        // красный (светится) = разогрев; оранжевый = нагрето; синий = перегрето.
+        int ir, ig, ib;
+        boolean glow = true;
+        switch (level) {
+            case SEETHING -> { ir = 90; ig = 190; ib = 255; }
+            case KINDLED -> { ir = 255; ig = 140; ib = 30; }
+            case FADING, SMOULDERING -> {
+                float pulse = 0.75f + 0.25f * (float) Math.sin((blockEntity.getLevel() == null ? 0 : blockEntity.getLevel().getGameTime() + partialTicks) / 5.0);
+                ir = (int) (255 * pulse); ig = (int) (35 * pulse); ib = (int) (25 * pulse);
+            }
+            default -> {
+                if (blockEntity.powered) { ir = 245; ig = 245; ib = 245; }
+                else { ir = 38; ig = 38; ib = 42; glow = false; }
+            }
+        }
+        CachedBuffers.partial(CEEPartialModels.RESISTIVE_HEATER_INDICATOR, state)
+                .rotateYCenteredDegrees(yaw)
+                .color(ir, ig, ib, 255)
+                .disableDiffuse()
+                .light(glow ? LightCoordsUtil.FULL_BRIGHT : light)
+                .submit(ms, queue);
     }
 }

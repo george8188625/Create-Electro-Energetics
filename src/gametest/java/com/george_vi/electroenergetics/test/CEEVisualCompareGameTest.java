@@ -91,6 +91,15 @@ public class CEEVisualCompareGameTest implements FabricClientGameTest {
             shot("c3_heater_heated");
             look(109.5, -59.2, 102.8, new Vec3(109.5, -59.6, 100.5));
             shot("c4_heater_superheated");
+            c.runOnClient(mc -> {
+                for (int i = 0; i < 4; i++) {
+                    var be = mc.level.getBlockEntity(new BlockPos(100 + 3 * i, -60, 100));
+                    System.out.println("CEE-CMP client be" + i + "=" + (be == null ? null : be.getClass().getName()));
+                    if (be instanceof ResistiveHeaterBlockEntity h)
+                        System.out.println("CEE-CMP client heater" + i + " heat=" + h.heat + " smooth=" + h.smoothHeat.getValue(1f) + " level=" + h.getBlockState().getValue(com.george_vi.electroenergetics.content.resistive_heater.ResistiveHeaterBlock.HEAT_LEVEL));
+                }
+            });
+
             look(112.5, -59.0, 103.0, new Vec3(112.5, -59.4, 100.5));
             shot("c5_bulb_lit");
             look(116.5, -59.0, 103.0, new Vec3(116.5, -59.4, 100.5));

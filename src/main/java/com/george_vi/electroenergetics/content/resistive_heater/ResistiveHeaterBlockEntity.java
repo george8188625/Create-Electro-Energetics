@@ -33,6 +33,8 @@ import java.util.List;
 public class ResistiveHeaterBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
     public float heat;
     public float voltage;
+    /** Есть ли напряжение на клеммах (синхронизируется клиенту для индикатора). */
+    public boolean powered;
     public float prevSentHeat;
     public LerpedFloat smoothHeat = LerpedFloat.linear();
 
@@ -94,6 +96,7 @@ public class ResistiveHeaterBlockEntity extends SmartBlockEntity implements IHav
     protected void write(ValueOutput tag, boolean clientPacket) {
         super.write(tag, clientPacket);
         tag.putFloat("Heat", heat);
+        tag.putBoolean("Powered", powered);
         if (!clientPacket)
             tag.putFloat("Voltage", voltage);
     }
@@ -102,15 +105,21 @@ public class ResistiveHeaterBlockEntity extends SmartBlockEntity implements IHav
     protected void read(ValueInput tag, boolean clientPacket) {
         super.read(tag, clientPacket);
         heat = tag.getFloatOr("Heat", 0f);
+        powered = tag.getBooleanOr("Powered", false);
         if (!clientPacket)
             voltage = tag.getFloatOr("Voltage", 0f);
         else
-            smoothHeat.chase(heat, 0.002, LerpedFloat.Chaser.LINEAR);
+            smoothHeat.chase(heat, 0.02, LerpedFloat.Chaser.LINEAR);
 
     }
 
     public void setVoltage(float voltage) {
         this.voltage = voltage;
+        boolean nowPowered = voltage > 1f;
+        if (nowPowered != powered) {
+            powered = nowPowered;
+            sendData();
+        }
         float power = (float) (voltage * voltage / CEEConfigs.server().resistanceValues.resistiveHeaterResistance.get());
 
 
