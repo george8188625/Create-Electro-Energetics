@@ -109,6 +109,45 @@ public class CEEClientGameTest implements FabricClientGameTest {
                     check(per != null, "CC: у блока " + c[1] + " нет периферии");
                 }
             });
+            // --- CC: настоящий компьютер рядом с аккумулятором выполняет Lua-программу ---
+            world.getServer().runCommand("execute as @p at @s run setblock ~1 ~ ~4 computercraft:computer_advanced[facing=north]");
+            context.waitTicks(5);
+            world.getServer().runOnServer(server -> {
+                var level = server.overworld();
+                var pos = server.getPlayerList().getPlayers().get(0).blockPosition().offset(1, 0, 4);
+                var be = (dan200.computercraft.shared.computer.blocks.AbstractComputerBlockEntity) level.getBlockEntity(pos);
+                var sc = be.createServerComputer();
+                int id = sc.getID();
+                var dir = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("computercraft/computer/" + id);
+                try {
+                    java.nio.file.Files.createDirectories(dir);
+                    java.nio.file.Files.writeString(dir.resolve("startup.lua"),
+                            "local n = peripheral.getNames()\n" +
+                            "local out = 'names=' .. table.concat(n, ',')\n" +
+                            "for _, name in ipairs(n) do\n" +
+                            "  if peripheral.hasType(name, 'ElectroEnergetics_Accumulator') then\n" +
+                            "    out = out .. ';two=' .. tostring(peripheral.call(name, 'hasTwoCells'))\n" +
+                            "  end\n" +
+                            "end\n" +
+                            "local f = fs.open('result.txt', 'w'); f.write(out); f.close()\n");
+                } catch (java.io.IOException e) { throw new AssertionError(e); }
+                System.out.println("CEE-TEST cc computer id=" + id + " dir=" + dir);
+                sc.turnOn();
+            });
+            context.waitTicks(100);
+            world.getServer().runOnServer(server -> {
+                var level = server.overworld();
+                var pos = server.getPlayerList().getPlayers().get(0).blockPosition().offset(1, 0, 4);
+                var be = (dan200.computercraft.shared.computer.blocks.AbstractComputerBlockEntity) level.getBlockEntity(pos);
+                var dir = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("computercraft/computer/" + be.getComputerID());
+                try {
+                    var f = dir.resolve("result.txt");
+                    check(java.nio.file.Files.exists(f), "CC: программа не записала result.txt (компьютер не запустился)");
+                    var res = java.nio.file.Files.readString(f);
+                    System.out.println("CEE-TEST cc lua result: " + res);
+                    check(res.contains("two="), "CC: Lua не увидел периферию аккумулятора: " + res);
+                } catch (java.io.IOException e) { throw new AssertionError(e); }
+            });
             var packs = context.computeOnClient(mc -> String.join(",", mc.getResourcePackRepository().getAvailableIds()));
             System.out.println("CEE-TEST resource packs: " + packs);
             if (!packs.contains("alt_seed_meal")) throw new AssertionError("встроенный ресурспак alt_seed_meal не зарегистрирован: " + packs);
