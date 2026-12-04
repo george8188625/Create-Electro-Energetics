@@ -49,12 +49,15 @@ public class CEEClientGameTest implements FabricClientGameTest {
                 var bulb = player.blockPosition().offset(2, 0, 2);
                 var st = level.getBlockState(bulb);
                 System.out.println("CEE-TEST bulb state: " + st);
+                check(st.toString().contains("light=15"), "лампа должна гореть (light=15): " + st);
                 var dsd = com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData.load(level).deviceSD;
                 var dev = dsd.getDevice(bulb);
                 System.out.println("CEE-TEST bulb device: " + dev);
                 var bdev = dsd.getDevice(player.blockPosition().offset(-1, 0, 2));
+                check(dev != null, "у лампы нет устройства симуляции");
                 System.out.println("CEE-TEST battery device: " + bdev + (bdev instanceof com.george_vi.electroenergetics.content.creative_battery.CreativeBatteryDevice cb ? " V=" + cb.voltage : ""));
                 var stats = com.george_vi.electroenergetics.simulation.simulator.SimulationTicker.allStats.get(level);
+                check(bdev instanceof com.george_vi.electroenergetics.content.creative_battery.CreativeBatteryDevice cb2 && Math.abs(cb2.voltage - 300.0) < 1e-6, "батарея должна давать 300 В");
                 System.out.println("CEE-TEST sim stats: " + stats);
                 var sd2 = com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData.load(level);
                 System.out.println("CEE-TEST ticker: " + sd2.ticker);
@@ -89,6 +92,23 @@ public class CEEClientGameTest implements FabricClientGameTest {
             context.takeScreenshot("cee_gui");
             context.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE);
             context.waitTick();
+            // --- CC: Tweaked: периферия находится у каждого поддерживаемого блока ---
+            world.getServer().runOnServer(server -> {
+                var level = server.overworld();
+                var base = server.getPlayerList().getPlayers().get(0).blockPosition();
+                String[][] cases = {{"1,0,5", "accumulator"}, {"1,0,3", "voltmeter"}, {"3,0,7", "energy_meter"}};
+                for (var c : cases) {
+                    var o = c[0].split(",");
+                    var pos = base.offset(Integer.parseInt(o[0]), Integer.parseInt(o[1]), Integer.parseInt(o[2]));
+                    dan200.computercraft.api.peripheral.IPeripheral per = null;
+                    for (var d : net.minecraft.core.Direction.values()) {
+                        per = dan200.computercraft.api.peripheral.PeripheralLookup.get().find(level, pos, d);
+                        if (per != null) break;
+                    }
+                    System.out.println("CEE-TEST cc " + c[1] + " -> " + (per == null ? null : per.getType()));
+                    check(per != null, "CC: у блока " + c[1] + " нет периферии");
+                }
+            });
             var packs = context.computeOnClient(mc -> String.join(",", mc.getResourcePackRepository().getAvailableIds()));
             System.out.println("CEE-TEST resource packs: " + packs);
             if (!packs.contains("alt_seed_meal")) throw new AssertionError("встроенный ресурспак alt_seed_meal не зарегистрирован: " + packs);
@@ -97,5 +117,9 @@ public class CEEClientGameTest implements FabricClientGameTest {
             context.waitTicks(40);
             context.takeScreenshot("cee_blocks");
         }
+    }
+
+    private static void check(boolean ok, String msg) {
+        if (!ok) throw new AssertionError(msg);
     }
 }
