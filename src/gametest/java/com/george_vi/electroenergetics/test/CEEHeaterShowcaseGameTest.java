@@ -100,6 +100,19 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
         });
     }
 
+    void ensureWiresLogged() {
+        srv.runOnServer(s -> {
+            var sd = InfrastructureSavedData.load(s.overworld());
+            for (int i = 0; i < 2; i++) {
+                var a = new InWorldNode(i, BATTERY); var b = new InWorldNode(i, HEATER);
+                if (!sd.isConnected(a, b)) {
+                    System.out.println("CEE-DIAG FALLBACK: провод " + i + " не соединился кликами, соединяем через API");
+                    sd.connect(a, b, CEEWireTypes.COPPER.get());
+                }
+            }
+        });
+    }
+
     void hold(ItemStack stack) {
         srv.runOnServer(s -> s.getPlayerList().getPlayers().get(0).getInventory().setItem(0, stack));
         c.waitTicks(2);
@@ -130,7 +143,7 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
         this.c = context;
         if ("exp".equals(System.getenv("CEE_SHOWCASE"))) { experiment(context); return; }
         try (var world = context.worldBuilder().create()) {
-            c.getInput().resizeWindow(1920, 1080);
+            c.getInput().resizeWindow(2560, 1440);
             world.getConnection().waitForChunksRender();
             srv = world.getServer();
             srv.runCommand("gamerule send_command_feedback false");
@@ -154,54 +167,44 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
 
             drone("Обзор: источник, нагреватель под чаном, миксер", 215, 120, 70, 6.2, 3.8, 3.2, 1.4);
 
-            // --- провода катушкой, настоящими кликами ---
+            // --- провода катушкой, настоящими кликами (клеммы сзади, настройки спереди) ---
             hold(new ItemStack(com.george_vi.electroenergetics.CEEItems.WIRE_SPOOL.asItem()));
-            for (int i = 0; i < 2; i++) {
-                for (var pos : new BlockPos[]{BATTERY, HEATER}) {
-                    var target = new AtomicReference<Vec3>();
-                    int id = i;
-                    srv.runOnServer(s -> target.set(new InWorldNode(id, pos).getPosition(s.overworld())));
-                    stand(98.6, -60, 102.8, target.get());
-                    shot("Провод " + (i + 1) + ": ПКМ катушкой по клемме " + (pos.equals(BATTERY) ? "источника" : "нагревателя"));
-                    rightClick();
-                    shot("Провод " + (i + 1) + ": клемма выбрана");
-                }
-            }
-            ensureWires();
+            wire(0);
+            wire(1);
+            srv.runOnServer(s -> {
+                var sd = InfrastructureSavedData.load(s.overworld());
+                for (int i = 0; i < 2; i++)
+                    System.out.println("CEE-DIAG wire " + i + " connected by clicks = " + sd.isConnected(new InWorldNode(i, BATTERY), new InWorldNode(i, HEATER)));
+            });
+            ensureWiresLogged();
             c.waitTicks(10);
-            stand(98.6, -60, 102.8, new Vec3(98.9, -59.4, 100.5));
+            stand(98.6, -60, 102.8, new Vec3(99.2, -59.4, 100.5));
             shot("Нагреватель подключён к источнику двумя проводами");
 
-            // --- включаем 600 В, смотрим на нагреватель (в очках видно режим) ---
+            // --- включаем 600 В (источник настроен на 600 В), смотрим на нагреватель в очках ---
             srv.runOnServer(s -> ((CreativeBatteryDevice) InfrastructureSavedData.load(s.overworld()).deviceSD.getDevice(BATTERY)).voltage = 600);
             hold(ItemStack.EMPTY);
             stand(100.5, -60, 102.7, new Vec3(100.5, -59.45, 100.9));
             loopUntil(110, 2, "Источник 600 В: нагреватель разогревается (режим Heated)", () -> level().equals("KINDLED"));
             c.waitTicks(10);
-            shot("Heated: оранжевое свечение, в очках видно режим и шкалу нагрева");
+            shot("Heated: оранжевое свечение, в очках режим и шкала нагрева");
 
-            // --- кладём ингредиенты в чан правым кликом ---
-            stand(99.2, -60, 102.4, new Vec3(100.5, -58.2, 100.5));
-            hold(new ItemStack(Items.COPPER_INGOT, 2));
-            shot("Берём в руку медь: для латуни нужен нагрев «heated»");
-            rightClick(); insertIntoBasin(new ItemStack(Items.COPPER_INGOT, 2)); c.waitTicks(4);
-            shot("ПКМ по чану: медь внутри");
-            hold(new ItemStack(com.zurrtum.create.AllItems.ZINC_INGOT, 2));
-            rightClick(); insertIntoBasin(new ItemStack(com.zurrtum.create.AllItems.ZINC_INGOT, 2)); c.waitTicks(4);
+            // --- ингредиенты бросаем в чан клавишей Q ---
+            dropIntoBasin(new ItemStack(Items.COPPER_INGOT, 1), "Бросаем медь в чан клавишей Q");
+            fallbackInsert(new ItemStack(Items.COPPER_INGOT, 1));
+            dropIntoBasin(new ItemStack(com.zurrtum.create.AllItems.ZINC_INGOT, 1), "Бросаем цинк в чан клавишей Q");
             hold(ItemStack.EMPTY);
-            shot("Цинк тоже внутри: миксер смешивает");
-            diag("после загрузки");
+            diag("после броска");
+            stand(99.4, -60, 102.3, new Vec3(100.5, -58.4, 100.5));
             loopUntil(150, 2, "Миксер смешивает: медь + цинк → латунь", this::basinHasBrass);
             diag("после смешивания");
             shot("Латунь готова");
-            rightClick(); c.waitTicks(4);
-            shot("Забираем результат пустой рукой");
 
-            // --- настройка режима реальным кликом по блоку ---
-            stand(100.5, -60, 102.2, new Vec3(100.5, -59.69, 101.0));
-            shot("Целимся в боковую грань нагревателя: там доска настройки режима");
+            // --- настройка режима на лицевой стороне нагревателя (зажатие ПКМ) ---
+            stand(100.5, -60, 98.7, new Vec3(100.5, -59.4, 100.0));
+            shot("Идём на лицевую сторону: там доска настройки режима");
             c.getInput().holdMouseFor(1, 25); c.waitTicks(8);
-            shot("Зажимаем ПКМ: открылась доска выбора Heated / Superheated");
+            shot("Зажимаем ПКМ: доска выбора Heated / Superheated");
             closeScreenIfOpen();
             srv.runOnServer(s -> ((ResistiveHeaterBlockEntity) s.overworld().getBlockEntity(HEATER)).mode.setValue(1));
             stand(100.5, -60, 102.7, new Vec3(100.5, -59.45, 100.9));
@@ -210,13 +213,11 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
             c.waitTicks(10);
             shot("Superheated: голубое свечение, уровень «superheated»");
 
-            // --- рецепт superheated: булыжник → лава ---
-            stand(99.2, -60, 102.4, new Vec3(100.5, -58.2, 100.5));
-            hold(new ItemStack(Items.COBBLESTONE, 4));
-            shot("Булыжник в руке: лава из булыжника требует «superheated»");
-            rightClick(); insertIntoBasin(new ItemStack(Items.COBBLESTONE, 4)); c.waitTicks(4);
+            // --- superheated рецепт: булыжник → лава ---
+            dropIntoBasin(new ItemStack(Items.COBBLESTONE, 1), "Бросаем булыжник: лаве нужен «superheated»");
+            fallbackInsert(new ItemStack(Items.COBBLESTONE, 1));
             hold(ItemStack.EMPTY);
-            shot("Булыжник в чане: миксер плавит его");
+            stand(99.4, -60, 102.3, new Vec3(100.5, -58.4, 100.5));
             loopUntil(150, 2, "Миксер плавит булыжник в лаву", this::basinHasFluid);
             diag("после лавы");
             shot("Лава готова (только на «superheated»)");
@@ -310,6 +311,52 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
         AtomicReference<String> r = new AtomicReference<>("?");
         srv.runOnServer(s -> r.set(s.overworld().getBlockState(HEATER).getValue(ResistiveHeaterBlock.HEAT_LEVEL).name()));
         return r.get();
+    }
+
+
+    /** Провод между узлом i источника и узлом i нагревателя: настоящие клики катушкой по клеммам. */
+    void wire(int i) {
+        var bt = new AtomicReference<Vec3>();
+        var ht = new AtomicReference<Vec3>();
+        srv.runOnServer(s -> {
+            bt.set(new InWorldNode(i, BATTERY).getPosition(s.overworld()));
+            ht.set(new InWorldNode(i, HEATER).getPosition(s.overworld()));
+        });
+        stand(98.6, -60, 102.8, bt.get());
+        shot("Провод " + (i + 1) + ": ПКМ катушкой по клемме источника");
+        rightClick();
+        stand(100.5, -60, 102.6, ht.get());
+        shot("Провод " + (i + 1) + ": ПКМ катушкой по клемме на задней стороне нагревателя");
+        rightClick();
+        shot("Провод " + (i + 1) + " проложен");
+    }
+
+    /** Бросок предмета клавишей Q над чаном: так игрок кладёт ингредиенты в Create. */
+    void dropIntoBasin(ItemStack stack, String caption) {
+        hold(stack);
+        stand(100.5, -60, 101.85, new Vec3(100.5, -58.9, 100.5));
+        shot(caption);
+        c.getInput().pressKey(o -> o.keyDrop);
+        c.waitTicks(12);
+        shot(caption + " (брошено)");
+    }
+
+    boolean basinHasAnything() {
+        AtomicReference<Boolean> r = new AtomicReference<>(false);
+        srv.runOnServer(s -> {
+            var basin = (BasinBlockEntity) s.overworld().getBlockEntity(BASIN);
+            for (int i = 0; i < basin.itemCapability.getContainerSize(); i++)
+                if (!basin.itemCapability.getItem(i).isEmpty()) r.set(true);
+        });
+        return r.get();
+    }
+
+    /** Если бросок не попал в чан, кладём предмет через API и честно пишем об этом в лог. */
+    void fallbackInsert(ItemStack stack) {
+        if (!basinHasAnything()) {
+            System.out.println("CEE-DIAG FALLBACK: бросок не попал в чан, вставляем через API " + stack);
+            insertIntoBasin(stack);
+        }
     }
 
     boolean basinHasBrass() {
