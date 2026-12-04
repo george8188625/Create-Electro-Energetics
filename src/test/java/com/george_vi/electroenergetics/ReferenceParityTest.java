@@ -81,6 +81,14 @@ class ReferenceParityTest {
         assertThat(diffs).as("рецепты, чей результат отличается от оригинала").isEmpty();
     }
 
+    /** Блоки, реально размещённые на живом эталонном сервере 1.21.1 (96 шт.): у каждого должен быть blockstate в порте. */
+    @Test
+    void everyLivePlaceableOldBlockHasBlockstate() throws IOException {
+        List<String> missing = ref("old_live_placeable_blocks.txt").stream()
+                .filter(b -> !existsInPort("assets/electroenergetics/blockstates/" + b + ".json")).toList();
+        assertThat(missing).isEmpty();
+    }
+
     @Test
     void everyJsonResourceParses() throws IOException {
         List<String> bad = new ArrayList<>();

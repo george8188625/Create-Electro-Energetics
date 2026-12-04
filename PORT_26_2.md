@@ -49,3 +49,9 @@ CarriageSoundsMixin: в Create Fly нет CarriageSounds — отключён, �
 ComparatorBlockMixin удалён: в 26.2 ваниль уже передаёт Direction в getAnalogOutputSignal
 plant_oil: семена -> дробилка -> жмых (seed_meal); 2 жмыха + вода (подогрев) -> масло в миксере
 CC: Tweaked: опциональная интеграция (compat/computercraft), peripherals: energy meter, accumulator, voltmeter/ammeter
+
+## Эталонный сервер (живой прогон старого мода)
+
+NeoForge 21.1.268 + Create 6.0.10 + EE 1.21.1-1.1.4 запущены на JDK 21 (`Done` за ~1.8 с). Через консоль проверено: все 96 блоков
+из blockstates старого мода размещаются (`setblock`), снимок id лежит в `src/test/resources/reference/old_live_placeable_blocks.txt`
+и используется в `ReferenceParityTest`. Числовое сравнение напряжений/токов (нужен зонд-мод под NeoForge) пока не сделано.
