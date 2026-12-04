@@ -69,7 +69,7 @@ public class CEEClientGameTest implements FabricClientGameTest {
                 var type = com.george_vi.electroenergetics.CEERegistries.PANEL_ATTACHMENT_TYPE.stream()
                         .filter(t -> com.george_vi.electroenergetics.CEERegistries.PANEL_ATTACHMENT_TYPE.getKey(t).getPath().contains("cut_off"))
                         .findFirst().orElseThrow(() -> new AssertionError("нет вложения cut_off_switch"));
-                var slot = com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelSlot.values()[0];
+                var slot = type.mode.possibleSlots().keySet().iterator().next();
                 var att = type.createNew(panel, type.mode.getNodesFor(panel, slot), level, slot, face, level.registryAccess());
                 var arr = be.getAttachments();
                 arr[slot.ordinal()] = att;
@@ -89,6 +89,9 @@ public class CEEClientGameTest implements FabricClientGameTest {
             context.takeScreenshot("cee_gui");
             context.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE);
             context.waitTick();
+            var packs = context.computeOnClient(mc -> String.join(",", mc.getResourcePackRepository().getAvailableIds()));
+            System.out.println("CEE-TEST resource packs: " + packs);
+            if (!packs.contains("alt_seed_meal")) throw new AssertionError("встроенный ресурспак alt_seed_meal не зарегистрирован: " + packs);
             world.getServer().runCommand("rotate @a 0 5");
             context.waitTicks(40);
             context.waitTicks(40);

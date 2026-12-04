@@ -5,6 +5,12 @@ import net.fabricmc.api.ClientModInitializer;
 public class CEEClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        // Необязательные встроенные ресурспаки (включаются в меню ресурспаков): альтернативные текстуры.
+        net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("electroenergetics").ifPresent(mod ->
+                net.fabricmc.fabric.api.resource.v1.ResourceLoader.registerBuiltinPack(
+                        CreateElectroEnergetics.rl("alt_seed_meal"), mod,
+                        net.minecraft.network.chat.Component.literal("EE: альтернативный жмых семян"),
+                        net.fabricmc.fabric.api.resource.v1.pack.PackActivationType.NORMAL));
         CEEPackets.registerClient();
         com.george_vi.electroenergetics.client.CEEClientBehaviours.register();
         com.george_vi.electroenergetics.events.GameEventsClient.registerClient();
