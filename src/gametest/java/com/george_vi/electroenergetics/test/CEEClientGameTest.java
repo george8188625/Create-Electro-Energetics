@@ -147,11 +147,13 @@ public class CEEClientGameTest implements FabricClientGameTest {
             context.takeScreenshot("cee_gui");
             context.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE);
             context.waitTick();
+            world.getServer().runCommand("execute as @p at @s run setblock ~5 ~ ~3 electroenergetics:ammeter");
+            context.waitTicks(5);
             // --- CC: Tweaked: периферия находится у каждого поддерживаемого блока ---
             world.getServer().runOnServer(server -> {
                 var level = server.overworld();
                 var base = server.getPlayerList().getPlayers().get(0).blockPosition();
-                String[][] cases = {{"1,0,5", "accumulator"}, {"1,0,3", "voltmeter"}, {"3,0,7", "energy_meter"}};
+                String[][] cases = {{"1,0,5", "accumulator"}, {"1,0,3", "voltmeter"}, {"3,0,7", "energy_meter"}, {"5,0,3", "ammeter"}};
                 for (var c : cases) {
                     var o = c[0].split(",");
                     var pos = base.offset(Integer.parseInt(o[0]), Integer.parseInt(o[1]), Integer.parseInt(o[2]));
