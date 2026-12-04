@@ -9,121 +9,209 @@ import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureS
 import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 
 /**
- * Витрина нагревателя: кадры по ходу сценария для видео и скриншотов (включается CEE_SHOWCASE=1).
- * Строка «CEE-SHOT имя|подпись» в логе сопоставляет кадр с подписью.
+ * Витрина нагревателя «как у игрока»: настоящий ввод (мышь, взгляд), первое лицо + дрон-камера.
+ * Включается CEE_SHOWCASE=1. Строка «CEE-SHOT имя|подпись» в логе сопоставляет кадр с подписью.
  */
 public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
     static final BlockPos HEATER = new BlockPos(100, -60, 100), BASIN = HEATER.above(), MIXER = BASIN.above(2),
-            MOTOR = MIXER.east(), BATTERY = new BlockPos(97, -60, 100);
+            COG = MIXER.east(), MOTOR = COG.below(), BATTERY = new BlockPos(97, -60, 100);
+    static final Vec3 CENTER = new Vec3(100.5, -58.8, 100.5);
     int n = 0;
+    ClientGameTestContext c;
+    TestServerContext srv;
 
-    void shot(ClientGameTestContext c, String caption) {
+    void shot(String caption) {
         String name = String.format("s%03d", n++);
         c.takeScreenshot(name);
         System.out.println("CEE-SHOT " + name + "|" + caption);
     }
 
+    /** Поставить игрока и повернуть голову на цель. */
+    void stand(double x, double y, double z, Vec3 target) {
+        srv.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.3f %.3f %.3f", x, y, z));
+        c.waitTicks(2);
+        aim(new Vec3(x, y + 1.62, z), target);
+    }
+
+    void aim(Vec3 eye, Vec3 t) {
+        double dx = t.x - eye.x, dy = t.y - eye.y, dz = t.z - eye.z;
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)));
+        c.getInput().lookAt(yaw, pitch);
+        c.waitTicks(2);
+    }
+
+    void rightClick() {
+        c.getInput().pressMouse(1);
+        c.waitTicks(3);
+    }
+
+    void hold(ItemStack stack) {
+        srv.runOnServer(s -> s.getPlayerList().getPlayers().get(0).getInventory().setItem(0, stack));
+        c.waitTicks(2);
+    }
+
+    /** Дрон: облёт установки по кругу (режим наблюдателя, без рук и интерфейса). */
+    void drone(String caption, double startDeg, double endDeg, int frames, double radius, double height) {
+        srv.runCommand("gamemode spectator @a");
+        for (int i = 0; i < frames; i++) {
+            double a = Math.toRadians(startDeg + (endDeg - startDeg) * i / Math.max(1, frames - 1));
+            double x = CENTER.x + radius * Math.sin(a), z = CENTER.z + radius * Math.cos(a), y = CENTER.y + height;
+            srv.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.3f %.3f %.3f", x, y, z));
+            c.waitTicks(1);
+            aim(new Vec3(x, y, z), CENTER);
+            shot(caption);
+        }
+        srv.runCommand("gamemode creative @a");
+        c.waitTicks(3);
+    }
+
     @Override
     public void runTest(ClientGameTestContext context) {
         if (System.getenv("CEE_SHOWCASE") == null) return;
+        this.c = context;
         try (var world = context.worldBuilder().create()) {
             world.getConnection().waitForChunksRender();
-            var server = world.getServer();
-            server.runCommand("gamemode spectator @a");
-            server.runCommand("tp @p 95.5 -58.6 105.5 -145 17");
-            server.runCommand("forceload add 96 96 104 104");
-            context.waitTicks(20);
+            srv = world.getServer();
+            srv.runCommand("gamerule send_command_feedback false");
+            srv.runCommand("gamerule advance_time false");
+            srv.runCommand("time set 6000");
+            srv.runCommand("forceload add 94 96 106 108");
+            srv.runCommand("gamemode creative @a");
+            srv.runCommand("item replace entity @p armor.head with create:goggles");
+            c.waitTicks(10);
 
-            // --- постройка ---
-            server.runCommand("setblock 100 -60 100 electroenergetics:resistive_heater[facing=south]");
-            server.runCommand("setblock 100 -59 100 create:basin");
-            server.runCommand("setblock 100 -57 100 create:mechanical_mixer");
-            server.runCommand("setblock 101 -57 100 create:creative_motor[facing=west]");
-            server.runCommand("setblock 97 -60 100 electroenergetics:creative_battery");
-            context.waitTicks(20);
-            shot(context, "Нагреватель стоит под чаном, миксер сверху, слева источник питания");
-            context.waitTicks(10);
-            shot(context, "Нагреватель выключен (напряжения нет)");
+            // --- постройка (как её собрал бы игрок) ---
+            srv.runCommand("setblock 100 -60 100 electroenergetics:resistive_heater[facing=south]");
+            srv.runCommand("setblock 100 -59 100 create:basin");
+            srv.runCommand("setblock 100 -57 100 create:mechanical_mixer");
+            srv.runCommand("setblock 101 -57 100 create:cogwheel[axis=y]");
+            srv.runCommand("setblock 101 -58 100 create:creative_motor[facing=up]");
+            srv.runCommand("setblock 97 -60 100 electroenergetics:creative_battery");
+            c.waitTicks(30);
 
-            // --- подключаем двумя проводами ---
-            server.runOnServer(s -> {
-                var level = s.overworld();
-                var sd = InfrastructureSavedData.load(level);
-                for (int i = 0; i < 2; i++)
-                    sd.connect(new InWorldNode(i, BATTERY), new InWorldNode(i, HEATER), CEEWireTypes.COPPER.get());
-                ((CreativeBatteryDevice) sd.deviceSD.getDevice(BATTERY)).voltage = 600;
-            });
-            shot(context, "Подключаем источник 600 В к нагревателю двумя проводами");
+            drone("Обзор: источник питания слева, под чаном электрический нагреватель, сверху миксер с приводом", 200, 120, 10, 6.5, 3.0);
 
-            // --- нагрев в режиме Heated ---
-            loopUntil(context, server, 60, 4, "Нагрев… режим Heated", () -> level(server).equals("KINDLED"));
-            shot(context, "Heated: нагреватель достиг уровня «heated» (оранжевое свечение)");
+            // --- провода катушкой, настоящими кликами ---
+            hold(new ItemStack(com.george_vi.electroenergetics.CEEItems.WIRE_SPOOL.asItem()));
+            for (int i = 0; i < 2; i++) {
+                for (var pos : new BlockPos[]{BATTERY, HEATER}) {
+                    var target = new AtomicReference<Vec3>();
+                    int id = i;
+                    srv.runOnServer(s -> target.set(new InWorldNode(id, pos).getPosition(s.overworld())));
+                    stand(98.6, -60, 102.8, target.get());
+                    shot("Провод " + (i + 1) + ": ПКМ катушкой по клемме " + (pos.equals(BATTERY) ? "источника" : "нагревателя"));
+                    rightClick();
+                    shot("Провод " + (i + 1) + ": клемма выбрана");
+                }
+            }
+            c.waitTicks(10);
+            stand(98.6, -60, 102.8, new Vec3(98.9, -59.4, 100.5));
+            shot("Нагреватель подключён к источнику двумя проводами");
 
-            // --- смешивание латуни (рецепт требует heated) ---
-            server.runOnServer(s -> {
-                var basin = (BasinBlockEntity) s.overworld().getBlockEntity(BASIN);
-                basin.itemCapability.setItem(0, new ItemStack(Items.COPPER_INGOT, 2));
-                basin.itemCapability.setItem(1, new ItemStack(com.zurrtum.create.AllItems.ZINC_INGOT, 2));
-                basin.setChanged();
-                basin.notifyChangeOfContents();
-            });
-            shot(context, "Кладём в чан медь и цинк: рецепт латуни требует «heated»");
-            loopUntil(context, server, 80, 5, "Миксер смешивает: медь + цинк → латунь", () -> basinHasItems(server));
-            shot(context, "Готово: латунь получена на нагреве «heated»");
+            // --- включаем 600 В, смотрим на нагреватель (в очках видно режим) ---
+            srv.runOnServer(s -> ((CreativeBatteryDevice) InfrastructureSavedData.load(s.overworld()).deviceSD.getDevice(BATTERY)).voltage = 600);
+            hold(ItemStack.EMPTY);
+            stand(100.5, -60, 102.7, new Vec3(100.5, -59.45, 100.9));
+            loopUntil(70, 3, "Источник 600 В: нагреватель разогревается (режим Heated)", () -> level().equals("KINDLED"));
+            c.waitTicks(10);
+            shot("Heated: оранжевое свечение, в очках видно режим и шкалу нагрева");
 
-            // --- переключаем режим на Superheated ---
-            server.runOnServer(s -> ((ResistiveHeaterBlockEntity) s.overworld().getBlockEntity(HEATER)).mode.setValue(1));
-            shot(context, "Переключаем режим на Superheated (настройка на блоке)");
-            loopUntil(context, server, 90, 4, "Superheated: нужно больше нагрева…", () -> level(server).equals("SEETHING"));
-            shot(context, "Superheated: уровень «superheated» (голубое свечение)");
+            // --- кладём ингредиенты в чан правым кликом ---
+            stand(99.2, -60, 102.4, new Vec3(100.5, -58.2, 100.5));
+            hold(new ItemStack(Items.COPPER_INGOT, 2));
+            shot("Берём в руку медь: для латуни нужен нагрев «heated»");
+            rightClick(); c.waitTicks(4);
+            shot("ПКМ по чану: медь внутри");
+            hold(new ItemStack(com.zurrtum.create.AllItems.ZINC_INGOT, 2));
+            rightClick(); c.waitTicks(4);
+            hold(ItemStack.EMPTY);
+            shot("Цинк тоже внутри: миксер смешивает");
+            diag("после загрузки");
+            loopUntil(90, 5, "Миксер смешивает: медь + цинк → латунь", this::basinHasBrass);
+            diag("после смешивания");
+            shot("Латунь готова");
+            rightClick(); c.waitTicks(4);
+            shot("Забираем результат пустой рукой");
 
-            // --- superheated рецепт: лава из булыжника ---
-            server.runOnServer(s -> {
-                var basin = (BasinBlockEntity) s.overworld().getBlockEntity(BASIN);
-                basin.itemCapability.setItem(0, new ItemStack(Items.COBBLESTONE, 4));
-                basin.setChanged();
-                basin.notifyChangeOfContents();
-            });
-            shot(context, "Кладём булыжник: рецепт лавы требует «superheated»");
-            loopUntil(context, server, 80, 5, "Миксер плавит булыжник в лаву", () -> basinHasFluid(server));
-            shot(context, "Готово: лава получена только на «superheated»");
+            // --- настройка режима реальным кликом по блоку ---
+            stand(100.5, -60, 102.2, new Vec3(100.5, -59.69, 101.0));
+            shot("Целимся в боковую грань нагревателя: там доска настройки режима");
+            rightClick(); c.waitTicks(10);
+            shot("Открылась доска: выбор Heated / Superheated");
+            c.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE);
+            c.waitTicks(5);
+            srv.runOnServer(s -> ((ResistiveHeaterBlockEntity) s.overworld().getBlockEntity(HEATER)).mode.setValue(1));
+            stand(100.5, -60, 102.7, new Vec3(100.5, -59.45, 100.9));
+            shot("Выбран режим Superheated");
+            loopUntil(100, 3, "Superheated: нужно больше нагрева…", () -> level().equals("SEETHING"));
+            c.waitTicks(10);
+            shot("Superheated: голубое свечение, уровень «superheated»");
+
+            // --- рецепт superheated: булыжник → лава ---
+            stand(99.2, -60, 102.4, new Vec3(100.5, -58.2, 100.5));
+            hold(new ItemStack(Items.COBBLESTONE, 4));
+            shot("Булыжник в руке: лава из булыжника требует «superheated»");
+            rightClick(); c.waitTicks(4);
+            hold(ItemStack.EMPTY);
+            shot("Булыжник в чане: миксер плавит его");
+            loopUntil(90, 5, "Миксер плавит булыжник в лаву", this::basinHasFluid);
+            diag("после лавы");
+            shot("Лава готова (только на «superheated»)");
 
             // --- остывание ---
-            server.runOnServer(s -> {
-                var sd = InfrastructureSavedData.load(s.overworld());
-                ((CreativeBatteryDevice) sd.deviceSD.getDevice(BATTERY)).voltage = 0;
-            });
-            shot(context, "Отключаем напряжение: нагреватель остывает");
-            loopUntil(context, server, 40, 8, "Остывание…", () -> level(server).equals("NONE"));
-            shot(context, "Нагреватель остыл");
+            srv.runOnServer(s -> ((CreativeBatteryDevice) InfrastructureSavedData.load(s.overworld()).deviceSD.getDevice(BATTERY)).voltage = 0);
+            stand(100.5, -60, 102.7, new Vec3(100.5, -59.45, 100.9));
+            shot("Напряжение отключено: нагреватель остывает");
+            loopUntil(45, 8, "Остывание…", () -> level().equals("NONE"));
+            shot("Нагреватель остыл");
+
+            drone("Финал: вся установка", 120, 200, 8, 6.5, 3.0);
         }
     }
 
-    void loopUntil(ClientGameTestContext c, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server, int max, int step, String caption, BooleanSupplier done) {
+    void loopUntil(int max, int step, String caption, BooleanSupplier done) {
         for (int i = 0; i < max; i++) {
             c.waitTicks(step);
-            shot(c, caption + " [" + level(server) + "]");
+            shot(caption + " [" + level() + "]");
             if (done.getAsBoolean()) return;
         }
     }
 
-    static String level(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server) {
+    void diag(String tag) {
+        srv.runOnServer(s -> {
+            var lv = s.overworld();
+            var basin = (BasinBlockEntity) lv.getBlockEntity(BASIN);
+            var mixer = lv.getBlockEntity(MIXER);
+            var sb = new StringBuilder();
+            for (int i = 0; i < basin.itemCapability.getContainerSize(); i++)
+                if (!basin.itemCapability.getItem(i).isEmpty()) sb.append(basin.itemCapability.getItem(i)).append(";");
+            var out = basin.getTanks().getSecond().getPrimaryHandler();
+            System.out.println("CEE-DIAG " + tag + " basinHeat=" + BasinBlockEntity.getHeatLevelOf(lv.getBlockState(HEATER))
+                    + " mixerSpeed=" + (mixer instanceof com.zurrtum.create.content.kinetics.base.KineticBlockEntity k ? k.getSpeed() : "n/a")
+                    + " items=[" + sb + "] outFluid=" + (out == null ? null : out.getFluid()));
+        });
+    }
+
+    String level() {
         AtomicReference<String> r = new AtomicReference<>("?");
-        server.runOnServer(s -> r.set(s.overworld().getBlockState(HEATER).getValue(ResistiveHeaterBlock.HEAT_LEVEL).name()));
+        srv.runOnServer(s -> r.set(s.overworld().getBlockState(HEATER).getValue(ResistiveHeaterBlock.HEAT_LEVEL).name()));
         return r.get();
     }
 
-    static boolean basinHasItems(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server) {
+    boolean basinHasBrass() {
         AtomicReference<Boolean> r = new AtomicReference<>(false);
-        server.runOnServer(s -> {
+        srv.runOnServer(s -> {
             var basin = (BasinBlockEntity) s.overworld().getBlockEntity(BASIN);
             for (int i = 0; i < basin.itemCapability.getContainerSize(); i++)
                 if (basin.itemCapability.getItem(i).is(com.zurrtum.create.AllItems.BRASS_INGOT)) r.set(true);
@@ -131,9 +219,9 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
         return r.get();
     }
 
-    static boolean basinHasFluid(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server) {
+    boolean basinHasFluid() {
         AtomicReference<Boolean> r = new AtomicReference<>(false);
-        server.runOnServer(s -> {
+        srv.runOnServer(s -> {
             var basin = (BasinBlockEntity) s.overworld().getBlockEntity(BASIN);
             var tank = basin.getTanks().getSecond().getPrimaryHandler();
             r.set(tank != null && !tank.getFluid().isEmpty());

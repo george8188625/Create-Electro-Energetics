@@ -28,4 +28,5 @@ repo
 .profileconfig.json
 profile.jfr
 err_profile.jfr
-err_profile.jfr.txtshowcase/
+err_profile.jfr.txt
+showcase/
