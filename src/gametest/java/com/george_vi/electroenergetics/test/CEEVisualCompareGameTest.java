@@ -19,9 +19,9 @@ public class CEEVisualCompareGameTest implements FabricClientGameTest {
     void look(double x, double y, double z, Vec3 t) {
         srv.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.3f %.3f %.3f", x, y, z));
         c.waitTicks(2);
-        double dx = t.x - x, dy = t.y - (y + 1.62), dz = t.z - z;
-        c.getInput().lookAt((float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
-        c.waitTicks(4);
+        c.getInput().lookAt(BlockPos.containing(t));
+        c.waitTicks(12);
+        c.runOnClient(mc -> System.out.println("CEE-CMP pos=" + mc.player.position() + " yaw=" + mc.player.getYRot() + " pitch=" + mc.player.getXRot() + " blk=" + mc.level.getBlockState(BlockPos.containing(t)).getBlock()));
     }
 
     void shot(String name) {
@@ -46,6 +46,7 @@ public class CEEVisualCompareGameTest implements FabricClientGameTest {
             // четыре нагревателя в разных состояниях
             for (int i = 0; i < 4; i++) srv.runCommand("setblock " + (100 + 3 * i) + " -60 100 electroenergetics:resistive_heater[facing=south]");
             // лампа с питанием и вольтметр на источнике
+            for (int i = 1; i < 4; i++) srv.runCommand("setblock " + (100 + 3 * i) + " -60 97 electroenergetics:creative_battery");
             srv.runCommand("setblock 112 -60 97 electroenergetics:creative_battery");
             srv.runCommand("setblock 112 -60 100 electroenergetics:bulb");
             srv.runCommand("setblock 116 -60 97 electroenergetics:creative_battery");
@@ -58,27 +59,37 @@ public class CEEVisualCompareGameTest implements FabricClientGameTest {
                 for (int i = 0; i < 4; i++) {
                     var be = (ResistiveHeaterBlockEntity) level.getBlockEntity(new BlockPos(100 + 3 * i, -60, 100));
                     be.mode.setValue(mode[i]);
-                    be.heat = heat[i];
-                    be.tick();
-                    be.sendData();
                 }
                 var sd = InfrastructureSavedData.load(level);
-                for (int[] pair : new int[][]{{112, 112}, {116, 116}}) {
+                for (int[] pair : new int[][]{{103, 103}, {106, 106}, {109, 109}, {112, 112}, {116, 116}}) {
                     var a = new BlockPos(pair[0], -60, 97);
                     var b = new BlockPos(pair[1], -60, 100);
                     for (int i = 0; i < 2; i++)
                         sd.connect(new InWorldNode(i, a), new InWorldNode(i, b), CEEWireTypes.COPPER.get());
                 }
             });
-            c.waitTicks(200);
+            c.waitTicks(10);
+            srv.runOnServer(s -> {
+                var d = InfrastructureSavedData.load(s.overworld()).deviceSD;
+                double[] volts = {0, 300, 500, 600};
+                for (int i = 1; i < 4; i++)
+                    ((CreativeBatteryDevice) d.getDevice(new BlockPos(100 + 3 * i, -60, 97))).voltage = volts[i];
+            });
+            c.waitTicks(300);
+            srv.runOnServer(s -> {
+                for (int i = 0; i < 4; i++) {
+                    var be = (ResistiveHeaterBlockEntity) s.overworld().getBlockEntity(new BlockPos(100 + 3 * i, -60, 100));
+                    System.out.println("CEE-CMP heater" + i + " heat=" + be.heat + " level=" + be.calculateHeatLevel(be.heat));
+                }
+            });
 
-            look(105.5, -59.4, 105.0, new Vec3(105.5, -59.5, 100.5));
+            look(105.0, -59.4, 106.0, new Vec3(105.0, -59.5, 100.5));
             shot("c1_heaters_wide");
-            look(101.0, -59.2, 102.6, new Vec3(101.0, -59.6, 100.5));
+            look(100.5, -59.2, 102.8, new Vec3(100.5, -59.6, 100.5));
             shot("c2_heater_off");
-            look(107.0, -59.4, 102.4, new Vec3(107.0, -59.6, 100.5));
+            look(106.5, -59.2, 102.8, new Vec3(106.5, -59.6, 100.5));
             shot("c3_heater_heated");
-            look(110.0, -59.4, 102.4, new Vec3(110.0, -59.6, 100.5));
+            look(109.5, -59.2, 102.8, new Vec3(109.5, -59.6, 100.5));
             shot("c4_heater_superheated");
             look(112.5, -59.0, 103.0, new Vec3(112.5, -59.4, 100.5));
             shot("c5_bulb_lit");
