@@ -93,6 +93,30 @@ public class CEEClientGameTest implements FabricClientGameTest {
                 System.out.println("CEE-TEST spool-wired bulb: " + st);
                 check(st.toString().contains("light=15"), "лампа, соединённая катушкой, должна гореть: " + st);
             });
+            // --- Схематика: сохранить участок с проводами в NBT, загрузить в новый шаблон, вставить, лампа должна гореть ---
+            world.getServer().runOnServer(server -> {
+                var level = server.overworld();
+                var base = server.getPlayerList().getPlayers().get(0).blockPosition();
+                var from = base.offset(-1, 0, 10);
+                var tpl = new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate();
+                tpl.fillFromWorld(level, from, new net.minecraft.core.Vec3i(4, 1, 1), false, java.util.List.of());
+                var tag = tpl.save(new net.minecraft.nbt.CompoundTag());
+                check(tag.contains("electroenergetics_data"), "схематика не сохранила провода (нет electroenergetics_data)");
+                var loaded = new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate();
+                loaded.load(level.holderLookup(net.minecraft.core.registries.Registries.BLOCK), tag);
+                var dest = base.offset(-1, 0, 14);
+                boolean ok = loaded.placeInWorld(level, dest, dest, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), level.getRandom(), 2);
+                System.out.println("CEE-TEST schematic placed=" + ok + " at " + dest.toShortString());
+                check(ok, "схематика не вставилась");
+            });
+            context.waitTicks(200);
+            world.getServer().runOnServer(server -> {
+                var level = server.overworld();
+                var bulb = server.getPlayerList().getPlayers().get(0).blockPosition().offset(2, 0, 14);
+                var st = level.getBlockState(bulb);
+                System.out.println("CEE-TEST schematic bulb: " + st);
+                check(st.toString().contains("light=15"), "лампа из схематики с проводами должна гореть: " + st);
+            });
             // --- GUI: вложение панели + экран Redstone Link (автоматическая проверка) ---
             world.getServer().runOnServer(server -> {
                 var level = server.overworld();
