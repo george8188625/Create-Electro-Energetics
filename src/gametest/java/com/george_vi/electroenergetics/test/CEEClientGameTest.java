@@ -182,6 +182,23 @@ public class CEEClientGameTest implements FabricClientGameTest {
                 check(onlyOld.isEmpty(), "блоки старого мода, которых нет в порте: " + onlyOld);
                 check(diff.isEmpty(), "устройства симуляции отличаются от старого мода: " + diff);
             });
+            // --- Ponder: все сцены мода компилируются без исключений и привязаны к блокам ---
+            String ponder = context.computeOnClient(mc -> {
+                var access = com.zurrtum.create.client.ponder.foundation.PonderIndex.getSceneAccess();
+                int ok = 0; var fails = new java.util.ArrayList<String>();
+                for (var e : access.getRegisteredEntries()) {
+                    if (!e.getKey().getNamespace().equals("electroenergetics")) continue;
+                    try {
+                        var scenes = access.compile(java.util.List.of(e.getValue()));
+                        if (scenes.isEmpty()) fails.add(e.getKey() + ": пусто");
+                        else ok += scenes.size();
+                    } catch (Throwable t) { fails.add(e.getKey() + ": " + t); }
+                }
+                return ok + "|" + fails;
+            });
+            System.out.println("CEE-TEST ponder scenes ok|fails: " + ponder);
+            check(!ponder.startsWith("0|"), "Ponder: ни одной сцены мода не зарегистрировано: " + ponder);
+            check(ponder.endsWith("|[]"), "Ponder: сцены не компилируются: " + ponder);
             // --- Схематика: сохранить участок с проводами в NBT, загрузить в новый шаблон, вставить, лампа должна гореть ---
             world.getServer().runOnServer(server -> {
                 var level = server.overworld();
