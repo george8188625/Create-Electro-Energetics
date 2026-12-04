@@ -189,6 +189,7 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
             loopUntil(170, 1, "Источник 600 В: нагреватель разогревается (режим Heated)", () -> level().equals("KINDLED"));
             c.waitTicks(10);
             shot("Heated: оранжевое свечение, в очках режим и шкала нагрева");
+            drone("Heated: оранжевая индикация видна со всех сторон", 150, 235, 55, 3.4, 2.6, 0.1, 0.7);
 
             // --- ингредиенты бросаем в чан клавишей Q ---
             dropIntoBasin(new ItemStack(Items.COPPER_INGOT, 1), "Бросаем медь в чан клавишей Q");
@@ -214,6 +215,7 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
             loopUntil(190, 1, "Superheated: нужно больше нагрева…", () -> level().equals("SEETHING"));
             c.waitTicks(10);
             shot("Superheated: голубое свечение, уровень «superheated»");
+            drone("Superheated: голубая индикация видна со всех сторон", 235, 150, 55, 3.4, 2.6, 0.1, 0.7);
 
             // --- superheated рецепт: булыжник → лава ---
             dropIntoBasin(new ItemStack(Items.COBBLESTONE, 1), "Бросаем булыжник: лаве нужен «superheated»");

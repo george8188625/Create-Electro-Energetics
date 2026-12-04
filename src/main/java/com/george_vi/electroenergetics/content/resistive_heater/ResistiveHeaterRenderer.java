@@ -47,5 +47,24 @@ public class ResistiveHeaterRenderer extends CEEBlockEntityRenderer<ResistiveHea
                     .light(light)
                     .submit(ms, queue);
         }
+
+        // Индикатор режима на боковых гранях: виден и тогда, когда сверху стоит чан и закрывает спираль.
+        int ir = 0, ig = 0, ib = 0;
+        switch (level) {
+            case SEETHING -> { ir = 90; ig = 190; ib = 255; }                       // superheated: голубой
+            case KINDLED -> { ir = 255; ig = 140; ib = 30; }                        // heated: оранжевый
+            case FADING, SMOULDERING -> {                                           // разогрев: тёмно-красный, пульсирует
+                float pulse = 0.55f + 0.45f * (float) Math.sin((blockEntity.getLevel() == null ? 0 : blockEntity.getLevel().getGameTime() + partialTicks) / 6.0);
+                ir = (int) (200 * pulse); ig = (int) (30 * pulse); ib = (int) (20 * pulse);
+            }
+            default -> { }
+        }
+        if (ir + ig + ib > 0) {
+            CachedBuffers.partial(CEEPartialModels.RESISTIVE_HEATER_INDICATOR, blockEntity.getBlockState())
+                    .color(ir, ig, ib, 255)
+                    .disableDiffuse()
+                    .light(LightCoordsUtil.FULL_BRIGHT)
+                    .submit(ms, queue);
+        }
     }
 }
