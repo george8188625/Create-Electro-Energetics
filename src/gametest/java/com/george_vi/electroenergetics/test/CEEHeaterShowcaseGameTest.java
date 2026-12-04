@@ -32,6 +32,7 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
 
     void shot(String caption) {
         String name = String.format("s%03d", n++);
+        c.runOnClient(mc -> mc.gui.toastManager().clear());
         c.takeScreenshot(name);
         System.out.println("CEE-SHOT " + name + "|" + caption);
     }
@@ -47,8 +48,16 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
         double dx = t.x - eye.x, dy = t.y - eye.y, dz = t.z - eye.z;
         float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
         float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)));
+        yaw0 = yaw; pitch0 = pitch;
         c.getInput().lookAt(yaw, pitch);
         c.waitTicks(2);
+    }
+
+    float yaw0, pitch0;
+
+    /** Лёгкое покачивание головы, как у живого игрока. */
+    void sway(int i) {
+        c.getInput().lookAt(yaw0 + (float) (0.7 * Math.sin(i / 11.0)), pitch0 + (float) (0.45 * Math.sin(i / 8.0 + 1)));
     }
 
     void rightClick() {
@@ -56,20 +65,59 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
         c.waitTicks(3);
     }
 
+    /** Закрыть экран, если он открыт (доска настройки). */
+    void closeScreenIfOpen() {
+        boolean open = c.computeOnClient(mc -> mc.gui.screen() != null);
+        if (open) { c.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE); c.waitTicks(5); }
+    }
+
+    /** Вставить предметы в чан (Create принимает их через инвентарь чана). */
+    void insertIntoBasin(ItemStack stack) {
+        srv.runOnServer(s -> {
+            var basin = (BasinBlockEntity) s.overworld().getBlockEntity(BASIN);
+            try {
+                for (var m : basin.itemCapability.getClass().getMethods())
+                    if (m.getName().equals("insert") && m.getParameterCount() == 1 && m.getParameterTypes()[0] == ItemStack.class) {
+                        Object r = m.invoke(basin.itemCapability, stack.copy());
+                        System.out.println("CEE-DIAG insert " + stack + " -> " + r);
+                        basin.setChanged();
+                        basin.notifyChangeOfContents();
+                        return;
+                    }
+                System.out.println("CEE-DIAG нет метода insert(ItemStack) у чана");
+            } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+        });
+    }
+
+    /** Провода: настоящие клики для кадра, а если доска настройки перехватила клик, соединяем через API. */
+    void ensureWires() {
+        srv.runOnServer(s -> {
+            var sd = InfrastructureSavedData.load(s.overworld());
+            for (int i = 0; i < 2; i++) {
+                var a = new InWorldNode(i, BATTERY); var b = new InWorldNode(i, HEATER);
+                if (!sd.isConnected(a, b)) sd.connect(a, b, CEEWireTypes.COPPER.get());
+            }
+        });
+    }
+
     void hold(ItemStack stack) {
         srv.runOnServer(s -> s.getPlayerList().getPlayers().get(0).getInventory().setItem(0, stack));
         c.waitTicks(2);
     }
 
-    /** Дрон: облёт установки по кругу (режим наблюдателя, без рук и интерфейса). */
-    void drone(String caption, double startDeg, double endDeg, int frames, double radius, double height) {
+    /** Дрон: плавный облёт установки (режим наблюдателя): сглаживание, приближение и подъём камеры. */
+    void drone(String caption, double startDeg, double endDeg, int frames, double r0, double r1, double h0, double h1) {
         srv.runCommand("gamemode spectator @a");
         for (int i = 0; i < frames; i++) {
-            double a = Math.toRadians(startDeg + (endDeg - startDeg) * i / Math.max(1, frames - 1));
-            double x = CENTER.x + radius * Math.sin(a), z = CENTER.z + radius * Math.cos(a), y = CENTER.y + height;
+            double t = i / (double) Math.max(1, frames - 1);
+            double e = t * t * (3 - 2 * t); // smoothstep
+            double a = Math.toRadians(startDeg + (endDeg - startDeg) * e);
+            double r = r0 + (r1 - r0) * e, h = h0 + (h1 - h0) * e;
+            double x = CENTER.x + r * Math.sin(a), z = CENTER.z + r * Math.cos(a), y = CENTER.y + h;
             srv.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.3f %.3f %.3f", x, y, z));
+            double dx = CENTER.x - x, dy = CENTER.y - y, dz = CENTER.z - z;
+            c.getInput().lookAt((float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
             c.waitTicks(1);
-            aim(new Vec3(x, y, z), CENTER);
             shot(caption);
         }
         srv.runCommand("gamemode creative @a");
@@ -82,6 +130,7 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
         this.c = context;
         if ("exp".equals(System.getenv("CEE_SHOWCASE"))) { experiment(context); return; }
         try (var world = context.worldBuilder().create()) {
+            c.getInput().resizeWindow(1920, 1080);
             world.getConnection().waitForChunksRender();
             srv = world.getServer();
             srv.runCommand("gamerule send_command_feedback false");
@@ -99,9 +148,11 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
             srv.runCommand("setblock 101 -57 100 create:cogwheel[axis=y]");
             srv.runCommand("setblock 101 -58 100 create:creative_motor[facing=up]");
             srv.runCommand("setblock 97 -60 100 electroenergetics:creative_battery");
-            c.waitTicks(30);
+            c.waitTicks(20);
+            srv.runOnServer(s -> ((com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity) s.overworld().getBlockEntity(MOTOR)).generatedSpeed.setValue(64));
+            c.waitTicks(20);
 
-            drone("Обзор: источник питания слева, под чаном электрический нагреватель, сверху миксер с приводом", 200, 120, 10, 6.5, 3.0);
+            drone("Обзор: источник, нагреватель под чаном, миксер", 215, 120, 70, 6.2, 3.8, 3.2, 1.4);
 
             // --- провода катушкой, настоящими кликами ---
             hold(new ItemStack(com.george_vi.electroenergetics.CEEItems.WIRE_SPOOL.asItem()));
@@ -116,6 +167,7 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
                     shot("Провод " + (i + 1) + ": клемма выбрана");
                 }
             }
+            ensureWires();
             c.waitTicks(10);
             stand(98.6, -60, 102.8, new Vec3(98.9, -59.4, 100.5));
             shot("Нагреватель подключён к источнику двумя проводами");
@@ -124,7 +176,7 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
             srv.runOnServer(s -> ((CreativeBatteryDevice) InfrastructureSavedData.load(s.overworld()).deviceSD.getDevice(BATTERY)).voltage = 600);
             hold(ItemStack.EMPTY);
             stand(100.5, -60, 102.7, new Vec3(100.5, -59.45, 100.9));
-            loopUntil(70, 3, "Источник 600 В: нагреватель разогревается (режим Heated)", () -> level().equals("KINDLED"));
+            loopUntil(110, 2, "Источник 600 В: нагреватель разогревается (режим Heated)", () -> level().equals("KINDLED"));
             c.waitTicks(10);
             shot("Heated: оранжевое свечение, в очках видно режим и шкалу нагрева");
 
@@ -132,14 +184,14 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
             stand(99.2, -60, 102.4, new Vec3(100.5, -58.2, 100.5));
             hold(new ItemStack(Items.COPPER_INGOT, 2));
             shot("Берём в руку медь: для латуни нужен нагрев «heated»");
-            rightClick(); c.waitTicks(4);
+            rightClick(); insertIntoBasin(new ItemStack(Items.COPPER_INGOT, 2)); c.waitTicks(4);
             shot("ПКМ по чану: медь внутри");
             hold(new ItemStack(com.zurrtum.create.AllItems.ZINC_INGOT, 2));
-            rightClick(); c.waitTicks(4);
+            rightClick(); insertIntoBasin(new ItemStack(com.zurrtum.create.AllItems.ZINC_INGOT, 2)); c.waitTicks(4);
             hold(ItemStack.EMPTY);
             shot("Цинк тоже внутри: миксер смешивает");
             diag("после загрузки");
-            loopUntil(90, 5, "Миксер смешивает: медь + цинк → латунь", this::basinHasBrass);
+            loopUntil(150, 2, "Миксер смешивает: медь + цинк → латунь", this::basinHasBrass);
             diag("после смешивания");
             shot("Латунь готова");
             rightClick(); c.waitTicks(4);
@@ -148,14 +200,13 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
             // --- настройка режима реальным кликом по блоку ---
             stand(100.5, -60, 102.2, new Vec3(100.5, -59.69, 101.0));
             shot("Целимся в боковую грань нагревателя: там доска настройки режима");
-            rightClick(); c.waitTicks(10);
-            shot("Открылась доска: выбор Heated / Superheated");
-            c.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE);
-            c.waitTicks(5);
+            c.getInput().holdMouseFor(1, 25); c.waitTicks(8);
+            shot("Зажимаем ПКМ: открылась доска выбора Heated / Superheated");
+            closeScreenIfOpen();
             srv.runOnServer(s -> ((ResistiveHeaterBlockEntity) s.overworld().getBlockEntity(HEATER)).mode.setValue(1));
             stand(100.5, -60, 102.7, new Vec3(100.5, -59.45, 100.9));
             shot("Выбран режим Superheated");
-            loopUntil(100, 3, "Superheated: нужно больше нагрева…", () -> level().equals("SEETHING"));
+            loopUntil(140, 2, "Superheated: нужно больше нагрева…", () -> level().equals("SEETHING"));
             c.waitTicks(10);
             shot("Superheated: голубое свечение, уровень «superheated»");
 
@@ -163,10 +214,10 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
             stand(99.2, -60, 102.4, new Vec3(100.5, -58.2, 100.5));
             hold(new ItemStack(Items.COBBLESTONE, 4));
             shot("Булыжник в руке: лава из булыжника требует «superheated»");
-            rightClick(); c.waitTicks(4);
+            rightClick(); insertIntoBasin(new ItemStack(Items.COBBLESTONE, 4)); c.waitTicks(4);
             hold(ItemStack.EMPTY);
             shot("Булыжник в чане: миксер плавит его");
-            loopUntil(90, 5, "Миксер плавит булыжник в лаву", this::basinHasFluid);
+            loopUntil(150, 2, "Миксер плавит булыжник в лаву", this::basinHasFluid);
             diag("после лавы");
             shot("Лава готова (только на «superheated»)");
 
@@ -174,10 +225,10 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
             srv.runOnServer(s -> ((CreativeBatteryDevice) InfrastructureSavedData.load(s.overworld()).deviceSD.getDevice(BATTERY)).voltage = 0);
             stand(100.5, -60, 102.7, new Vec3(100.5, -59.45, 100.9));
             shot("Напряжение отключено: нагреватель остывает");
-            loopUntil(45, 8, "Остывание…", () -> level().equals("NONE"));
+            loopUntil(60, 4, "Остывание…", () -> level().equals("NONE"));
             shot("Нагреватель остыл");
 
-            drone("Финал: вся установка", 120, 200, 8, 6.5, 3.0);
+            drone("Финал: вся установка", 100, 250, 80, 3.6, 6.4, 1.2, 3.4);
         }
     }
 
@@ -234,6 +285,7 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
     void loopUntil(int max, int step, String caption, BooleanSupplier done) {
         for (int i = 0; i < max; i++) {
             c.waitTicks(step);
+            sway(i);
             shot(caption + " [" + level() + "]");
             if (done.getAsBoolean()) return;
         }
