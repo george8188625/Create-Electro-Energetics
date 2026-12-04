@@ -191,7 +191,14 @@ public class CEEClientGameTest implements FabricClientGameTest {
                     try {
                         var scenes = access.compile(java.util.List.of(e.getValue()));
                         if (scenes.isEmpty()) fails.add(e.getKey() + ": пусто");
-                        else ok += scenes.size();
+                        else {
+                            ok += scenes.size();
+                            for (var sc : scenes) {
+                                var title = sc.getTitle();
+                                if (title == null || title.isBlank() || title.contains("electroenergetics.ponder"))
+                                    fails.add(e.getKey() + ": нет перевода заголовка (" + title + ")");
+                            }
+                        }
                     } catch (Throwable t) { fails.add(e.getKey() + ": " + t); }
                 }
                 return ok + "|" + fails;
