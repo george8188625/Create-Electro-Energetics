@@ -136,6 +136,48 @@ public class CEEClientGameTest implements FabricClientGameTest {
                 check(Math.abs(amm.voltage - ea) <= 1e-6 * Math.max(1, Math.abs(ea)) + 1e-9, "ток амперметра отличается от старого мода: " + amm.voltage + " vs " + ea);
                 check(Math.abs(vol.voltage - ev) <= 1e-6 * Math.max(1, Math.abs(ev)), "напряжение вольтметра отличается от старого мода: " + vol.voltage + " vs " + ev);
             });
+            // --- Все блоки мода: ставим каждый, ждём, сверяем «есть ли устройство симуляции» с живым старым модом ---
+            world.getServer().runOnServer(server -> {
+                var level = server.overworld();
+                var base = server.getPlayerList().getPlayers().get(0).blockPosition().offset(0, 0, 40);
+                int i = 0;
+                for (var id : net.minecraft.core.registries.BuiltInRegistries.BLOCK.keySet()) {
+                    if (!id.getNamespace().equals("electroenergetics")) continue;
+                    var p = base.offset(i * 3, 0, 0);
+                    level.setChunkForced(p.getX() >> 4, p.getZ() >> 4, true);
+                    level.getChunk(p);
+                    level.setBlock(p, net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(id).defaultBlockState(), 3);
+                    i++;
+                }
+                System.out.println("CEE-TEST all blocks placed: " + i);
+            });
+            context.waitTicks(100);
+            world.getServer().runOnServer(server -> {
+                var level = server.overworld();
+                var base = server.getPlayerList().getPlayers().get(0).blockPosition().offset(0, 0, 40);
+                var sd = com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData.load(level);
+                java.util.Map<String, String> actual = new java.util.TreeMap<>();
+                int i = 0;
+                for (var id : net.minecraft.core.registries.BuiltInRegistries.BLOCK.keySet()) {
+                    if (!id.getNamespace().equals("electroenergetics")) continue;
+                    actual.put(id.getPath(), String.valueOf(sd.deviceSD.getDevice(base.offset(i * 3, 0, 0)) != null));
+                    i++;
+                }
+                java.util.Map<String, String> expected = new java.util.TreeMap<>();
+                try {
+                    for (var line : java.nio.file.Files.readAllLines(java.nio.file.Path.of("../../../src/test/resources/reference/old_live_devices.txt")))
+                        if (line.contains("=")) expected.put(line.substring(0, line.indexOf('=')), line.substring(line.indexOf('=') + 1));
+                } catch (java.io.IOException ex) { throw new AssertionError(ex); }
+                var onlyOld = new java.util.TreeSet<>(expected.keySet()); onlyOld.removeAll(actual.keySet());
+                var onlyNew = new java.util.TreeSet<>(actual.keySet()); onlyNew.removeAll(expected.keySet());
+                var diff = new java.util.ArrayList<String>();
+                for (var e : expected.entrySet())
+                    if (actual.containsKey(e.getKey()) && !actual.get(e.getKey()).equals(e.getValue()))
+                        diff.add(e.getKey() + ": старый=" + e.getValue() + ", порт=" + actual.get(e.getKey()));
+                System.out.println("CEE-TEST devices: старый=" + expected.size() + " порт=" + actual.size() + " только в старом=" + onlyOld + " только в порте=" + onlyNew + " отличаются=" + diff);
+                check(onlyOld.isEmpty(), "блоки старого мода, которых нет в порте: " + onlyOld);
+                check(diff.isEmpty(), "устройства симуляции отличаются от старого мода: " + diff);
+            });
             // --- Схематика: сохранить участок с проводами в NBT, загрузить в новый шаблон, вставить, лампа должна гореть ---
             world.getServer().runOnServer(server -> {
                 var level = server.overworld();

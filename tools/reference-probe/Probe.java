@@ -60,6 +60,28 @@ public class Probe {
             System.out.println("EE-PROBE series voltmeter=" + vol.voltage);
             System.out.println("EE-PROBE series bulb=" + level.getBlockState(PB));
         }
+        if (t == 120) {
+            int i = 0;
+            for (var id : BuiltInRegistries.BLOCK.keySet()) {
+                if (!id.getNamespace().equals("electroenergetics")) continue;
+                BlockPos p = new BlockPos(i * 3, 100, 40);
+                level.setChunkForced(p.getX() >> 4, p.getZ() >> 4, true);
+                level.getChunk(p);
+                level.setBlock(p, BuiltInRegistries.BLOCK.get(id).defaultBlockState(), 3);
+                i++;
+            }
+            System.out.println("EE-DEV placed " + i);
+        }
+        if (t == 220) {
+            InfrastructureSavedData sd = InfrastructureSavedData.load(level);
+            int i = 0;
+            for (var id : BuiltInRegistries.BLOCK.keySet()) {
+                if (!id.getNamespace().equals("electroenergetics")) continue;
+                BlockPos p = new BlockPos(i * 3, 100, 40);
+                System.out.println("EE-DEV " + id.getPath() + "=" + (sd.deviceSD.getDevice(p) != null));
+                i++;
+            }
+        }
         if (t == 300) {
             InfrastructureSavedData sd = InfrastructureSavedData.load(level);
             var batt = sd.deviceSD.getDevice(A);
