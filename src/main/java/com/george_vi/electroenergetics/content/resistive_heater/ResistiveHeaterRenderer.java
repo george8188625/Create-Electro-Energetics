@@ -46,10 +46,21 @@ public class ResistiveHeaterRenderer extends CEEBlockEntityRenderer<ResistiveHea
                 .submit(ms, queue);
         // Свечение только на кромках и рёбрах (маска с вырезом)
         if (glowK > 0f) {
-            float f = glowK * pulse;
+            float f = glowK * pulse * 0.9f;
             CachedBuffers.partial(CEEPartialModels.RESISTIVE_HEATER_HEATING_ELEMENT_GLOW, state)
                     .rotateYCenteredDegrees(yaw)
                     .color((int) (hotc[0] * f), (int) (hotc[1] * f), (int) (hotc[2] * f), 255)
+                    .disableDiffuse()
+                    .light(LightCoordsUtil.FULL_BRIGHT)
+                    .submit(ms, queue);
+        }
+
+        // Отсвет раскалённой плиты на верхней грани корпуса (редкий пиксельный узор, только вырез)
+        if (glowK > 0f) {
+            float hf = glowK * pulse * 0.75f;
+            CachedBuffers.partial(CEEPartialModels.RESISTIVE_HEATER_HALO, state)
+                    .rotateYCenteredDegrees(yaw)
+                    .color((int) (hotc[0] * hf), (int) (hotc[1] * hf), (int) (hotc[2] * hf), 255)
                     .disableDiffuse()
                     .light(LightCoordsUtil.FULL_BRIGHT)
                     .submit(ms, queue);
@@ -73,7 +84,7 @@ public class ResistiveHeaterRenderer extends CEEBlockEntityRenderer<ResistiveHea
 
     private static final float[][] STOPS = {
             {0.10f, 122, 14, 14}, {0.30f, 176, 30, 16}, {0.50f, 220, 42, 26},
-            {0.65f, 255, 122, 26}, {0.85f, 255, 170, 60}, {0.95f, 255, 240, 192}, {1.00f, 255, 255, 255}};
+            {0.65f, 255, 122, 26}, {0.85f, 255, 170, 60}, {0.95f, 255, 232, 170}, {1.00f, 255, 244, 214}};
 
     /** Цвет раскала по нагреву t (0..1), плавная интерполяция между опорными точками. */
     static float[] heatColor(float t) {
