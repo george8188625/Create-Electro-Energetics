@@ -26,7 +26,9 @@ public abstract class BlockStateBaseMixin {
 
         DevicesSavedData sd = DevicesSavedData.load(level);
         BlockState oldState = asState();
-        if (newState.getBlock() != oldState.getBlock()) {
+        // В 26.2 вызывается ПОСЛЕ установки нового блока: если новый блок - тоже устройство, оно уже
+        // зарегистрировано (LevelChunkMixin), удалять его нельзя.
+        if (newState.getBlock() != oldState.getBlock() && !(newState.getBlock() instanceof com.george_vi.electroenergetics.devices.device.DeviceBlock<?>)) {
             SimulatedDevice device = sd.getDevice(pos);
             if (device == null || !device.shouldRemove(oldState, newState))
                 return;
