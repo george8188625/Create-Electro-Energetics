@@ -62,6 +62,37 @@ public class CEEClientGameTest implements FabricClientGameTest {
                 var sd2 = com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData.load(level);
                 System.out.println("CEE-TEST ticker: " + sd2.ticker);
             });
+            // --- Провода «как у игрока»: катушка по двум блокам через useItemOn ---
+            world.getServer().runCommand("execute as @p at @s run setblock ~-1 ~ ~10 electroenergetics:creative_battery");
+            world.getServer().runCommand("execute as @p at @s run setblock ~2 ~ ~10 electroenergetics:bulb");
+            context.waitTicks(10);
+            world.getServer().runOnServer(server -> {
+                var level = server.overworld();
+                var player = server.getPlayerList().getPlayers().get(0);
+                var a = player.blockPosition().offset(-1, 0, 10);
+                var b = player.blockPosition().offset(2, 0, 10);
+                for (int i = 0; i < 2; i++) { // два провода: по одному на каждый узел (как строит игрок)
+                    player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                            new net.minecraft.world.item.ItemStack(com.george_vi.electroenergetics.CEEItems.WIRE_SPOOL.asItem()));
+                    for (var pos : new net.minecraft.core.BlockPos[]{a, b}) {
+                        var spool = player.getItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND);
+                        var click = new com.george_vi.electroenergetics.foundation.nodes.InWorldNode(i, pos).getPosition(level);
+                        var hit = new net.minecraft.world.phys.BlockHitResult(click, net.minecraft.core.Direction.UP, pos, false);
+                        var r = player.gameMode.useItemOn(player, level, spool, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+                        System.out.println("CEE-TEST spool node " + i + " " + pos.toShortString() + " -> " + r.getClass().getSimpleName());
+                    }
+                }
+                var sd = com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData.load(level);
+                check(!sd.getNodes().isEmpty(), "нет узлов");
+            });
+            context.waitTicks(200);
+            world.getServer().runOnServer(server -> {
+                var level = server.overworld();
+                var bulb = server.getPlayerList().getPlayers().get(0).blockPosition().offset(2, 0, 10);
+                var st = level.getBlockState(bulb);
+                System.out.println("CEE-TEST spool-wired bulb: " + st);
+                check(st.toString().contains("light=15"), "лампа, соединённая катушкой, должна гореть: " + st);
+            });
             // --- GUI: вложение панели + экран Redstone Link (автоматическая проверка) ---
             world.getServer().runOnServer(server -> {
                 var level = server.overworld();
