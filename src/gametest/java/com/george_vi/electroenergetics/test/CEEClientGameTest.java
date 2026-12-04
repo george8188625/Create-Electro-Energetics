@@ -145,6 +145,39 @@ public class CEEClientGameTest implements FabricClientGameTest {
             System.out.println("CEE-TEST client screen: " + screenName);
             if (screenName.equals("null")) throw new AssertionError("клиент не открыл экран");
             context.takeScreenshot("cee_gui");
+            // --- Поведение GUI: кладём частоты в ghost-слоты кликами по меню, закрываем, проверяем сохранение ---
+            world.getServer().runOnServer(server -> {
+                var level = server.overworld();
+                var player = server.getPlayerList().getPlayers().get(0);
+                var menu = player.containerMenu;
+                check(menu instanceof com.george_vi.electroenergetics.content.electrical_panel.link.AbstractLinkMenu, "ожидалось меню связи: " + menu);
+                var items = new net.minecraft.world.item.Item[]{net.minecraft.world.item.Items.DIAMOND, net.minecraft.world.item.Items.EMERALD};
+                int ghostStart = menu.slots.size() - 2;
+                for (int i = 0; i < 2; i++) {
+                    menu.setCarried(new net.minecraft.world.item.ItemStack(items[i]));
+                    menu.clicked(ghostStart + i, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+                }
+                player.closeContainer(); // removed() -> saveData()
+                var panel = player.blockPosition().offset(3, 0, 3);
+                var be = (com.george_vi.electroenergetics.content.electrical_panel.ElectricalPanelBlockEntity) level.getBlockEntity(panel);
+                com.george_vi.electroenergetics.content.electrical_panel.link.ElectricalPanelLink link = null;
+                for (var a : be.getAttachments())
+                    if (a instanceof com.george_vi.electroenergetics.content.electrical_panel.link.ElectricalPanelLink l) link = l;
+                check(link != null, "в панели нет вложения со связью");
+                var f = link.getLinkFrequencies();
+                System.out.println("CEE-TEST gui freqs: " + f[0] + " / " + f[1]);
+                check(f[0].is(net.minecraft.world.item.Items.DIAMOND) && f[1].is(net.minecraft.world.item.Items.EMERALD),
+                        "частоты не сохранились после закрытия GUI: " + f[0] + " / " + f[1]);
+                // сохранение в NBT и чтение обратно
+                var att = (com.george_vi.electroenergetics.content.electrical_panel.attachments.PanelAttachment) link;
+                var tag = new net.minecraft.nbt.CompoundTag();
+                att.write(tag, false, level.registryAccess());
+                var copy = att.type.createNew(att.pos, att.nodes, level, att.slot, att.panelFacing, level.registryAccess());
+                copy.read(tag, false, level.registryAccess());
+                var f2 = ((com.george_vi.electroenergetics.content.electrical_panel.link.ElectricalPanelLink) copy).getLinkFrequencies();
+                check(f2[0].is(net.minecraft.world.item.Items.DIAMOND) && f2[1].is(net.minecraft.world.item.Items.EMERALD),
+                        "частоты потерялись при записи/чтении NBT: " + f2[0] + " / " + f2[1]);
+            });
             context.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE);
             context.waitTick();
             world.getServer().runCommand("execute as @p at @s run setblock ~5 ~ ~3 electroenergetics:ammeter");
