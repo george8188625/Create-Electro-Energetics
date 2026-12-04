@@ -27,53 +27,63 @@ public class ResistiveHeaterRenderer extends CEEBlockEntityRenderer<ResistiveHea
 
         var state = blockEntity.getBlockState();
         float yaw = state.getValue(ResistiveHeaterBlock.FACING).toYRot();
-        var level = state.getValue(ResistiveHeaterBlock.HEAT_LEVEL);
+        float time = (blockEntity.getLevel() == null ? 0 : blockEntity.getLevel().getGameTime()) + partialTicks;
+        float pw = blockEntity.smoothPowered.getValue(partialTicks);
 
+        // Цвет раскала плавно зависит от сглаженного нагрева: тёмно-красный -> красный -> оранжевый -> жёлто-белый -> белый
+        float[] hotc = heatColor(t);
+        float glowK = Mth.clamp((t - 0.1f) / 0.15f, 0f, 1f);   // плавное появление свечения
+        float pulse = t < 0.55f ? 0.8f + 0.2f * (float) Math.sin(time * 0.31f)          // разогрев: ~0.5 Гц
+                : t < 0.9f ? 0.93f + 0.07f * (float) Math.sin(time * 0.63f)             // нагрето: мелкий пульс
+                : 0.9f + 0.1f * (float) Math.sin(time * 0.38f);                         // белый накал: медленный
+
+        // Плита: остаётся тёмным металлом; цвет лишь слегка отсвечивает по нему
+        float tint = 0.35f * glowK;
         CachedBuffers.partial(CEEPartialModels.RESISTIVE_HEATER_HEATING_ELEMENT, state)
                 .rotateYCenteredDegrees(yaw)
-                .light(light)
+                .color((int) Mth.lerp(tint, 255, hotc[0]), (int) Mth.lerp(tint, 255, hotc[1]), (int) Mth.lerp(tint, 255, hotc[2]), 255)
+                .light(glowK > 0.5f ? LightCoordsUtil.FULL_BRIGHT : light)
                 .submit(ms, queue);
-
-        // Раскалённость верхней плиты: полупрозрачное свечение поверх, цвет по режиму
-        if (t > 0.12f) {
-            // Чем выше нагрев, тем ярче: от тускло-красного «тлеющего» металла к цвету режима.
-            float k = Mth.clamp((t - 0.12f) / 0.5f, 0f, 1f);
-            float hot = 0.55f + 0.45f * k;
-            int red, green, blue;
-            switch (level) {
-                case SEETHING -> { red = 120; green = 200; blue = 255; hot = Math.max(hot, 0.9f); }
-                case KINDLED -> { red = 255; green = 150; blue = 45; hot = Math.max(hot, 0.85f); }
-                default -> { red = 255; green = 55; blue = 25; }
-            }
+        // Свечение только на кромках и рёбрах (маска с вырезом)
+        if (glowK > 0f) {
+            float f = glowK * pulse;
             CachedBuffers.partial(CEEPartialModels.RESISTIVE_HEATER_HEATING_ELEMENT_GLOW, state)
                     .rotateYCenteredDegrees(yaw)
-                    .color((int) (red * hot), (int) (green * hot), (int) (blue * hot), 255)
+                    .color((int) (hotc[0] * f), (int) (hotc[1] * f), (int) (hotc[2] * f), 255)
                     .disableDiffuse()
                     .light(LightCoordsUtil.FULL_BRIGHT)
                     .submit(ms, queue);
         }
 
-        // Индикатор по центру корпуса: белый = под напряжением, но нагрева нет; тёмный = нет энергии;
-        // красный (светится) = разогрев; оранжевый = нагрето; синий = перегрето.
-        int ir, ig, ib;
-        boolean glow = true;
-        switch (level) {
-            case SEETHING -> { ir = 90; ig = 190; ib = 255; }
-            case KINDLED -> { ir = 255; ig = 140; ib = 30; }
-            case FADING, SMOULDERING -> {
-                float pulse = 0.75f + 0.25f * (float) Math.sin((blockEntity.getLevel() == null ? 0 : blockEntity.getLevel().getGameTime() + partialTicks) / 5.0);
-                ir = (int) (255 * pulse); ig = (int) (35 * pulse); ib = (int) (25 * pulse);
-            }
-            default -> {
-                if (blockEntity.powered) { ir = 245; ig = 245; ib = 245; }
-                else { ir = 38; ig = 38; ib = 42; glow = false; }
-            }
-        }
+        // Индикатор: тёмный (нет энергии) -> серо-белый (энергии мало) -> цвет раскала, всё плавными переходами
+        float[] idle = {Mth.lerp(pw, 43, 190), Mth.lerp(pw, 46, 194), Mth.lerp(pw, 51, 200)};
+        float ik = glowK;
+        float ip = Mth.lerp(ik, 1f, pulse);
+        int ir = (int) (Mth.lerp(ik, idle[0], hotc[0]) * ip);
+        int ig = (int) (Mth.lerp(ik, idle[1], hotc[1]) * ip);
+        int ib = (int) (Mth.lerp(ik, idle[2], hotc[2]) * ip);
+        boolean glow = pw > 0.5f || ik > 0f;
         CachedBuffers.partial(CEEPartialModels.RESISTIVE_HEATER_INDICATOR, state)
                 .rotateYCenteredDegrees(yaw)
-                .color(ir, ig, ib, 255)
+                .color(Mth.clamp(ir, 0, 255), Mth.clamp(ig, 0, 255), Mth.clamp(ib, 0, 255), 255)
                 .disableDiffuse()
                 .light(glow ? LightCoordsUtil.FULL_BRIGHT : light)
                 .submit(ms, queue);
+    }
+
+    private static final float[][] STOPS = {
+            {0.10f, 122, 14, 14}, {0.30f, 176, 30, 16}, {0.50f, 220, 42, 26},
+            {0.65f, 255, 122, 26}, {0.85f, 255, 170, 60}, {0.95f, 255, 240, 192}, {1.00f, 255, 255, 255}};
+
+    /** Цвет раскала по нагреву t (0..1), плавная интерполяция между опорными точками. */
+    static float[] heatColor(float t) {
+        if (t <= STOPS[0][0]) return new float[]{STOPS[0][1], STOPS[0][2], STOPS[0][3]};
+        for (int i = 1; i < STOPS.length; i++) {
+            if (t <= STOPS[i][0]) {
+                float k = (t - STOPS[i - 1][0]) / (STOPS[i][0] - STOPS[i - 1][0]);
+                return new float[]{Mth.lerp(k, STOPS[i - 1][1], STOPS[i][1]), Mth.lerp(k, STOPS[i - 1][2], STOPS[i][2]), Mth.lerp(k, STOPS[i - 1][3], STOPS[i][3])};
+            }
+        }
+        return new float[]{255, 255, 255};
     }
 }

@@ -84,6 +84,7 @@ public class CEEVisualCompareGameTest implements FabricClientGameTest {
             });
 
             look(105.0, -59.4, 106.0, new Vec3(105.0, -59.5, 100.5));
+            c.waitTicks(90); // клиенту нужно время, чтобы плавно «догнать» нагрев
             shot("c1_heaters_wide");
             look(100.5, -59.2, 102.8, new Vec3(100.5, -59.6, 100.5));
             shot("c2_heater_off");

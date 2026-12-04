@@ -35,6 +35,7 @@ public class ResistiveHeaterBlockEntity extends SmartBlockEntity implements IHav
     public float voltage;
     /** Есть ли напряжение на клеммах (синхронизируется клиенту для индикатора). */
     public boolean powered;
+    public LerpedFloat smoothPowered = LerpedFloat.linear();
     public float prevSentHeat;
     public LerpedFloat smoothHeat = LerpedFloat.linear();
 
@@ -80,6 +81,7 @@ public class ResistiveHeaterBlockEntity extends SmartBlockEntity implements IHav
         super.tick();
         if (level.isClientSide()) {
             smoothHeat.tickChaser();
+            smoothPowered.tickChaser();
             return;
         }
 
@@ -110,6 +112,8 @@ public class ResistiveHeaterBlockEntity extends SmartBlockEntity implements IHav
             voltage = tag.getFloatOr("Voltage", 0f);
         else
             smoothHeat.chase(heat, 0.02, LerpedFloat.Chaser.LINEAR);
+        if (clientPacket)
+            smoothPowered.chase(powered ? 1 : 0, 0.07, LerpedFloat.Chaser.LINEAR);
 
     }
 
