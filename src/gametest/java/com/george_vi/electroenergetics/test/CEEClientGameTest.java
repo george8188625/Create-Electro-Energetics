@@ -23,6 +23,34 @@ public class CEEClientGameTest implements FabricClientGameTest {
             world.getServer().runCommand("execute as @p at @s run setblock ~-1 ~ ~7 electroenergetics:connector");
             world.getServer().runCommand("execute as @p at @s run setblock ~1 ~ ~7 electroenergetics:converter");
             world.getServer().runCommand("execute as @p at @s run setblock ~3 ~ ~7 electroenergetics:energy_meter");
+            // --- Цепь: батарея + лампа, соединённые проводами ---
+            world.getServer().runCommand("execute as @p at @s run setblock ~0 ~ ~12 electroenergetics:creative_battery");
+            world.getServer().runCommand("execute as @p at @s run setblock ~3 ~ ~12 electroenergetics:bulb");
+            context.waitTicks(10);
+            world.getServer().runOnServer(server -> {
+                var level = server.overworld();
+                var player = server.getPlayerList().getPlayers().get(0);
+                var base = player.blockPosition();
+                var batt = base.offset(0, 0, 12);
+                var bulb = base.offset(3, 0, 12);
+                var sd = com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData.load(level);
+                System.out.println("CEE-TEST nodes before: " + sd.getNodes().size());
+                for (int i = 0; i < 2; i++) {
+                    var n1 = new com.george_vi.electroenergetics.foundation.nodes.InWorldNode(i, batt);
+                    var n2 = new com.george_vi.electroenergetics.foundation.nodes.InWorldNode(i, bulb);
+                    System.out.println("CEE-TEST has " + n1 + "=" + sd.getNodes().contains(n1) + " " + n2 + "=" + sd.getNodes().contains(n2));
+                    sd.connect(n1, n2, com.george_vi.electroenergetics.CEEWireTypes.COPPER.get());
+                }
+            });
+            context.waitTicks(200);
+            world.getServer().runOnServer(server -> {
+                var level = server.overworld();
+                var player = server.getPlayerList().getPlayers().get(0);
+                var bulb = player.blockPosition().offset(3, 0, 12);
+                var st = level.getBlockState(bulb);
+                System.out.println("CEE-TEST bulb state: " + st);
+            });
+            world.getServer().runCommand("rotate @a 0 5");
             context.waitTicks(40);
             context.waitTicks(40);
             context.takeScreenshot("cee_blocks");
