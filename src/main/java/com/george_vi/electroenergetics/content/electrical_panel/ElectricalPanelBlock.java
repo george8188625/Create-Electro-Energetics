@@ -299,6 +299,16 @@ public class ElectricalPanelBlock extends SimpleElectricalDeviceBlock<Electrical
 
 
     @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!level.isClientSide
+                && state.getBlock().getClass() != newState.getBlock().getClass()
+                && level.getBlockEntity(pos) instanceof ElectricalPanelBlockEntity be) {
+            be.beAttachments = be.getAttachments().clone();
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    @Override
     protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         List<ItemStack> drops = new ArrayList<>(super.getDrops(state, params));
         if (!(params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof ElectricalPanelBlockEntity be))
