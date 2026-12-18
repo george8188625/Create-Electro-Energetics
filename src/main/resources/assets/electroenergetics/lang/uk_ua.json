@@ -308,7 +308,7 @@
   "electroenergetics.ponder.connectors.text_1": "З'єднувачі та проводи передають електрику.",
   "electroenergetics.ponder.connectors.text_2": "Щоб зняти наявний провід, скористайтеся порожньою котушкою.",
   "electroenergetics.ponder.connectors.text_3": "Ізольовані проводи можна фарбувати.",
-  "electroenergetics.ponder.connectors.text_4": "Контактам можна давати назви биркою.",
+  "electroenergetics.ponder.connectors.text_4": "Контактам можна давати назви ярликом.",
   "electroenergetics.ponder.connectors.text_5": "Назву контакту видно, коли наводите на нього котушку з проводом.",
   "electroenergetics.ponder.connectors_chunks.header": "Проводи в незавантажених чанках",
   "electroenergetics.ponder.connectors_chunks.text_1": "Електрика працює й за межами завантажених чанків.",
