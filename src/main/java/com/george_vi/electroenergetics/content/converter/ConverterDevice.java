@@ -61,8 +61,12 @@ public class ConverterDevice extends SimpleElectricalDevice {
                         Capabilities.EnergyStorage.BLOCK,
                         pos.relative(state.getValue(ConverterBlock.FACING).getOpposite()),
                         state.getValue(ConverterBlock.FACING));
-                if (energyStorage != null)
-                    this.storedEnergy += energyStorage.extractEnergy((int) ((getMaxEnergy() - this.storedEnergy) / CEEConfigs.server().wattFeTConversionRate.get()), false) * CEEConfigs.server().wattFeTConversionRate.get();
+                if (energyStorage != null) {
+                    double wattPerFe = CEEConfigs.server().wattFeTConversionRate.get();
+                    int energyToExtract = (int) Math.ceil((getMaxEnergy() - this.storedEnergy) / wattPerFe);
+                    int extractedEnergy = energyStorage.extractEnergy(energyToExtract, false);
+                    this.storedEnergy += extractedEnergy * wattPerFe;
+                }
             }
 
             displayedPower = power;
