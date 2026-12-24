@@ -153,9 +153,11 @@ public class TransformerBlockEntity extends SmartBlockEntity implements IHaveGog
             return "1 / 1";
         if (i > ratios.length) {
             i -= ratios.length + 1;
+            i = Mth.clamp(i, 0, ratios.length - 1);
             return ratios[i].getFirst() + " / " + ratios[i].getSecond();
         } else {
             i = ratios.length - i - 1;
+            i = Mth.clamp(i, 0, ratios.length - 1);
             return ratios[i].getSecond() + " / " + ratios[i].getFirst();
         }
     }
@@ -165,9 +167,11 @@ public class TransformerBlockEntity extends SmartBlockEntity implements IHaveGog
             return 1;
         if (i > ratios.length) {
             i -= ratios.length + 1;
+            i = Mth.clamp(i, 0, ratios.length - 1);
             return (double) ratios[i].getFirst() / ratios[i].getSecond();
         } else {
             i = ratios.length - i - 1;
+            i = Mth.clamp(i, 0, ratios.length - 1);
             return (double) ratios[i].getSecond() / ratios[i].getFirst();
         }
     }

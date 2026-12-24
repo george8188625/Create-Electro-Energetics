@@ -116,7 +116,7 @@ dependencies {
     runtimeOnly("dev.ryanhcode.offroad:offroad-neoforge-${minecraft_version}:${offroad_version}")
 
     runtimeOnly "curse.maven:createaddition-439890:7262496"
-    compileOnly "curse.maven:supplementaries-412082:7688722"
+    compileOnly "curse.maven:supplementaries-412082:10462478"
     compileOnly "curse.maven:selene-499980:7522321"
     implementation("cc.tweaked:cc-tweaked-1.21.1-forge:1.116.1")
     runtimeOnly("curse.maven:spark-361579:6225208")

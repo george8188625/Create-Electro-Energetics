@@ -43,7 +43,7 @@ public class BuntingAttachmentType extends WireAttachmentType {
         msr.translate(0.25, -0.19, 0);
 
         DyeColor color = DyeColor.byName(attachment.data.getString("BaseColor"), DyeColor.WHITE);
-        BuntingBlockTileRenderer.renderBunting(color, Direction.WEST, 0, pose, null, buffer, light, OverlayTexture.NO_OVERLAY, BlockPos.containing(pos), mc.level.getGameTime());
+        BuntingBlockTileRenderer.renderBunting(color, Direction.WEST, 0, pose, null, buffer, light, OverlayTexture.NO_OVERLAY, BlockPos.containing(pos), mc.level.getGameTime(), Vec3.ZERO);
     }
 
     @Override
